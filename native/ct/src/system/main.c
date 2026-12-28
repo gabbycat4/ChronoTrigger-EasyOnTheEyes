@@ -137,7 +137,7 @@ int main(int argc, char **argv)
 {
     static const nshvc_game game = {
         .title = "Chrono Trigger",
-        .id = "chrono-trigger",         /* where the saved games are */
+        .id = "chrono-trigger-eote",    /* where the saved games are: a folder of our own */
         .update_hz = 60,
         .init = init,
         .update = update,
