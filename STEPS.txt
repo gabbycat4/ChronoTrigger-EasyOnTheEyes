@@ -1,0 +1,71 @@
+# CHRONO TRIGGER - commands (fish), one block at a time. If something stops: send Claude the last lines.
+# NEVER "git pull" here, and never "git add ." or "git add -A".
+
+# 1. save the Builder's saves, and give our game its own copy (BEFORE it is started the first time)
+cp -a ~/.local/share/chrono-trigger ~/Projects/ChronoTrigger_work/before-step1/
+cp -a ~/.local/share/chrono-trigger ~/.local/share/chrono-trigger-eote
+ls ~/.local/share/chrono-trigger-eote
+
+# 2. your fork of the game
+cd ~/Projects/ChronoTriggerRecomp
+gh repo fork jeff-strutb/chronotrigger --clone=false --fork-name ChronoTrigger-EasyOnTheEyes
+git remote rename origin upstream
+git remote add origin https://github.com/gabbycat4/ChronoTrigger-EasyOnTheEyes.git
+git checkout -b easy-on-the-eyes
+git remote -v
+
+# 3. save our work in git (only on your PC so far), then put in the author's repair of fights
+#    (healing, Aura Whirl, beaten enemies that come back)
+cd ~/Projects/ChronoTriggerRecomp
+git add .gitignore notes.txt STEPS.txt
+git status --short
+git commit -m "Easy on the Eyes: notes, steps, and what never goes to GitHub"
+git add native/ct/src/system/main.c
+git commit -m "A save folder of our own"
+git fetch --depth 30 upstream main
+git cherry-pick -x 1bebb31
+git log --oneline -4
+#    the first line must say: Fix healing, the Aura Whirl lock-up and beaten enemies that reappear
+
+# 4. the engine, beside it
+cd ~/Projects
+gh repo fork jeff-strutb/nativeshvc --clone=false
+git clone https://github.com/jeff-strutb/nativeshvc.git
+cd ~/Projects/nativeshvc
+git remote rename origin upstream
+git remote add origin https://github.com/gabbycat4/nativeshvc.git
+git checkout -b easy-on-the-eyes 220ddd1
+
+# 5. tools, game data (some minutes), build
+sudo pacman -S --needed clang cmake ninja python glslang spirv-cross vulkan-headers
+cd ~/Projects/ChronoTriggerRecomp
+mkdir -p references
+cp ChronoTrigger.smc "references/Chrono Trigger (USA).sfc"
+cp "Chrono Trigger.sfc" "references/Chrono Trigger (Japan).sfc"
+python3 native/ct/tools/convert.py 2>&1 | tail -5
+ls -la native/ct/assets/game.dat
+env CC=clang ../nativeshvc/tools/nshvc-build linux native/ct 2>&1 | tail -5
+ls native/ct/build/linux
+
+# 6. play 10 minutes, a new game or your old one: it looks exactly like the game you know (that is the "before")
+#    in a fight: a Tonic must heal about 50, not 1
+cd ~/Projects/ChronoTriggerRecomp
+./native/ct/build/linux/ct
+#    good? then send it to GitHub. The first line must print NOTHING.
+cd ~/Projects/ChronoTriggerRecomp
+git ls-files | grep -iE '\.(sav|sfc|smc|appimage)$|game\.dat'
+git push -u origin easy-on-the-eyes
+
+# 7. STEP 2, MEASURING ONLY: it will not look different
+cd ~/Projects/nativeshvc
+git apply ~/Projects/ChronoTrigger_work/step2-log/pace_log.patch
+git status --short
+cd ~/Projects/ChronoTriggerRecomp
+env CC=clang ../nativeshvc/tools/nshvc-build linux native/ct 2>&1 | tail -5
+#    your screens, and which kind of desktop
+xrandr | grep '\*'
+echo $XDG_SESSION_TYPE
+#    walk 5 minutes, full screen, also diagonals. End with Escape, "Quit Game" (Ctrl+C would lose the log)
+cd ~/Projects/ChronoTriggerRecomp
+env NSHVC_PACE_LOG=$HOME/Projects/ChronoTrigger_work/step2-log/pace1.txt ./native/ct/build/linux/ct
+head -30 ~/Projects/ChronoTrigger_work/step2-log/pace1.txt

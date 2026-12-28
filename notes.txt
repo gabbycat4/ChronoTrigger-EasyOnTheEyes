@@ -1,0 +1,30 @@
+CHRONO TRIGGER, EASY ON THE EYES: notes
+=======================================
+The plan (rules, steps, reasons): ~/Projects/Chrono Trigger Recomp.txt      The commands: STEPS.txt
+Based on jeff-strutb/chronotrigger 62fd5bc (v1.0) and the engine jeff-strutb/nativeshvc 220ddd1 (6.36.1).
+
+STEP 1, Dec 28 2026: prepared, waits for the build and the look on the real PC
+  .gitignore   saves, states, game.dat, AppImages, logs and dumps can not be committed by accident.
+  main.c       the save folder is ~/.local/share/chrono-trigger-eote. The Builder's game keeps its own, chrono-trigger.
+               With the repair below, the only change to the game. The picture is the author's.
+  Backup       ~/Projects/ChronoTrigger_work/before-step1 (ROMs, saves, the files before the edit).
+  Tested in a scratch copy, not on the real PC:
+    game data made from both ROMs (with the C converter of the Builder; the Python one was too slow there to finish)
+    the Linux/Vulkan program compiles and links with Clang
+    without a window: a copy of quick.sav loads, 1000 frames of walking run to the end
+    a push from this clone (it holds only the last commit) to a full copy of his project works
+
+FOUND ON THE WAY: v1.0 HAS THREE BUGS IN FIGHTS, repaired by the author on Dec 28 (his commit 1bebb31)
+  Healing gives far too little (a Tonic heals 1).  Aura Whirl never ends, the game hangs.  Larger beaten enemies come back.
+  Only that commit, put on v1.0: applies cleanly, quick.sav loads, walking is the same in all 1000 frames.
+  It needs no new game data. gabbycat4 said yes (Dec 28): it goes in before the first build (STEPS.txt, block 3).
+  His other 7 commits of that day (new texts, wide scenery, pause screen, CRT filter ...) are left out: some need new game data.
+
+STEP 2, the measuring part only: ready, not put in
+  ~/Projects/ChronoTrigger_work/step2-log/pace_log.patch, for the engine. It changes no timing and no picture.
+  Off unless NSHVC_PACE_LOG names a file. Kept in memory, written when the game is quit in the usual way (not with Ctrl+C).
+  It says: the screen's real rate, how many pictures and refreshes every game step stayed, late pictures, steps never shown.
+  Tested with made-up screens whose answer is known (plog_test.c), and in a real window with the engine's own demo.
+    240.00 Hz, perfect: all steps 4.   A picture late every 100: 4 % of the steps 5.
+    239.76 Hz with the clock as it is now: 2 % of the steps are 3 or 5 with little jitter, 8 % with 1 ms of jitter.
+  So the plan's guess (2 to 8 in 100) is possible. What the real PC does is not known yet.
