@@ -63,11 +63,15 @@ static void BattleGfxSpecialBandGrow(ScreenScript *own)
 
 /*
  * @routine CD:2D39 BattleGfxSpecialBandOnSprites
- * WHAT IT DOES: Lets the colour band grow brighter over the effect's layer and the sprites.
+ * WHAT IT DOES: Lets the colour band grow brighter over the effect's layer and the sprites, and tells the figures'
+ *   script that it does: Aura Whirl's fighters wait for that before they go on.
  */
 static void BattleGfxSpecialBandOnSprites(ScreenScript *own)
 {
+    enum { VARIABLE_BAND_SHOWS = 26 };
+
     (void)own;
+    script.variables[VARIABLE_BAND_SHOWS] = 1;
     BattleGfxDrawColorBand(SHOW_3 | SHOW_SPRITES);
 }
 

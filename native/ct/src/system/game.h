@@ -180,8 +180,8 @@ enum { SAVED_PLACES = 3, NO_SAVED_PLACE = 0xFF };
 /* A battle asked for, and what the field tells of the place and of those on it ($7E2980 to $7E2C7B). The battle is fought on
    the field's own picture, which field/field_video.h has with all there is to say of it. As it ends, the battle writes the
    places and poses of everybody back into `party` and `enemies` (BattleGfxClose), beaten or not, and how it ended into
-   game.story[STORY_BATTLE_RESULT]; the field puts them on the map there (field/battle_return.c). Whether an enemy is taken off
-   the map is for the field to say, by what it wrote itself; the battle leaves everything else in here alone. */
+   game.story[STORY_BATTLE_RESULT]; the field puts them on the map there (field/battle_return.c). It also says which enemies
+   are still on the map then (`remains`), and leaves everything else in here alone. */
 typedef struct BattlePlace {
     u8 column, row, dot_x, dot_y;       /* on the screen: map tiles of 16 dots, and dots in the tile */
     u8 pose;                            /* of the figure's poses (data/field_figures_tables.h) */
@@ -200,6 +200,7 @@ typedef struct BattleEnemyPlace {
     u8 picture_set;                     /* +9: whose tiles it is drawn with: a figure (figure_tiles) */
     u16 colours;                        /* its own row of figure_colours, whoever has the palette */
     bool seen;                          /* the battle's answer: it was in the picture as the battle ended */
+    bool remains;                       /* and: it is on the map afterwards (in the original, any bit left of +7) */
 } BattleEnemyPlace;
 typedef enum BattleOption {             /* $7E2A1F */
     BATTLE_PARTY_STAYS_APART = 0x80,    /* the followers do not come back to the leader after it */

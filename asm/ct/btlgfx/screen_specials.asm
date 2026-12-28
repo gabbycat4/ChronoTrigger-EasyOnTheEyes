@@ -600,7 +600,8 @@ BattleGfxSpecialBandScroll:
 ; @routine CD:2D39 BattleGfxSpecialBandOnSprites
 ; WHAT IT DOES: Special effect 19: lets the colour band grow brighter over the effect's layer and the
 ; sprites.
-; HOW: Sets a byte nothing else in the game reads, then the layers, and goes on in the common routine.
+; HOW: Sets variable 26 of the animation scripts, which wait for it, then the layers, and goes on in the
+; common routine.
 ; WAITS: no.
 ; Entry: nothing. Exit: 0.
     %at($CD2D39, $CD2D39)

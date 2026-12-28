@@ -1739,7 +1739,7 @@
 #define title_group_sprites              VER(0x7E5D5Du, 0x7E5D26u)  /* u16[5]: where the sprites of each sliding group are described */
 #define title_group_speeds               VER(0x7E5D67u, 0x7E5D30u)  /* u16[5]: how fast each group slides */
 #define script_variables                 0x7E5D80u  /* u8[141]: variables that all parts of an animation script share; the first sixteen also serve as points */
-#define band_on_sprites_mark             0x7E5D9Au  /* u8: set when the colour band also lies over the sprites; not seen read */
+#define band_on_sprites_mark             0x7E5D9Au  /* u8: set when the colour band also lies over the sprites; variable 26 of the scripts, which wait for it */
 #define effect_running                   0x7E5D9Bu  /* u8: an effect of the screen is still under way */
 #define script_number_1                  0x7E5D9Cu  /* u8: first of the four numbers a script works with */
 #define script_number_2                  0x7E5D9Du  /* u8: second of these numbers */

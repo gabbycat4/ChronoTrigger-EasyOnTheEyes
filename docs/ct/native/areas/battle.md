@@ -15,8 +15,8 @@ Each is merged into the routine named, or left out for the reason given. The lot
 - `C1:FDCF` BattleFarReturnItem: BattleGiveBackChosenItem is called itself
 - `C1:CFC2` BattleItemMoneyService: the services have their own names (battle.h)
 - `C1:CE36` BattleListWeaponsAndSetUpFigures: merged into BattleSetUp
-- `C1:B3BB` BattleClearEnemyMarks: the marks are read by nothing
-- `C1:B3D2` BattleMarkEnemiesMet: the marks are read by nothing
+- `C1:B3BB` BattleClearEnemyMarks, `C1:B3D2` BattleMarkEnemiesMet: tell_who_remains (battle_main.c). The marks are byte 7 of the field's records
+  (`battle_enemy_records`), and C0:07EC takes an enemy without any off the map
 - `FD:B121` BattleNoteEnemyKinds: the display reads Fighter.enemy_kind itself
 - `C1:CFBE` BattleEnemyTurnUnused: nothing reaches it
 

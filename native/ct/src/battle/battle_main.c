@@ -58,6 +58,19 @@ static Flow prepare_battle(void)
     return flow_done();
 }
 
+/*
+ * @routine C1:B3BB BattleClearEnemyMarks, C1:B3D2 BattleMarkEnemiesMet
+ * WHAT IT DOES: Tells the field which enemies are on the map after the battle. Whether it was won, lost or fled from,
+ *   those alone that stay lying there; the others are gone, whatever their size, and so are those that were kept back.
+ *   After a battle that plays by itself they are all there.
+ */
+static void tell_who_remains(bool all)
+{
+    for (unsigned enemy = 0; enemy < BATTLE_ENEMIES; enemy++) {
+        battle_request.enemies[enemy].remains = all || battle_request.enemies[enemy].stays;
+    }
+}
+
 /* The party is beaten: the pictures of it. */
 static Flow show_defeat(void)
 {
@@ -69,6 +82,7 @@ static Flow show_defeat(void)
     switch (step->at) {
     case START:
         BattleEndPartyStates();
+        tell_who_remains(false);
         game.story[STORY_BATTLE_RESULT] = BATTLE_LOST;
         BattleCloseAllMenus();
         defeat_shown = true;
@@ -99,6 +113,7 @@ static Flow show_victory(void)
 
     switch (step->at) {
     case START:
+        tell_who_remains(false);
         game.story[STORY_BATTLE_RESULT] = BATTLE_WON;
         BattleEndPartyStates();
         step->at = POSES;
@@ -138,6 +153,7 @@ static Flow show_flight(void)
         BattleLiftTheFallen();
         BattleKeepPartyRecords();
         BattleKeepItems();
+        tell_who_remains(false);
     }
     return flow_done();
 }
@@ -256,6 +272,7 @@ static Flow run_rounds(Ending *ending)
                 }
             }
             if (is_show()) {
+                tell_who_remains(true);
                 *ending = ENDING_NO_REWARDS;
                 return flow_done();
             }
@@ -267,6 +284,7 @@ static Flow run_rounds(Ending *ending)
                 return FLOW_WAITS;
             }
             if (is_show()) {
+                tell_who_remains(true);
                 *ending = ENDING_NO_REWARDS;
                 return flow_done();
             }
