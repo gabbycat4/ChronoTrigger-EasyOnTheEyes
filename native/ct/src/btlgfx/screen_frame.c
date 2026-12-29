@@ -360,6 +360,9 @@ void BattleGfxShowScreen(void)
         show_windows();
     }
     FieldCutShow();
+    picture.layer[LAYER_2].stays = BattleGfxSceneWavesNow();
+    picture.layer[LAYER_3].stays = screen_effect.layers_taken;
+    picture.glides = GLIDES_PLACE;
 }
 
 /* ---- the frame's work ---- */

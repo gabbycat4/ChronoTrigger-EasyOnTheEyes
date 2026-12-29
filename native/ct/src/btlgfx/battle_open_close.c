@@ -219,6 +219,7 @@ static void open_battle(void)
     figure_show.sprite_priority = battle_request.setup & SETUP_SPRITES_FRONT ? 3 : 2;
     ask_field_who_fights();
     BattleGfxClearSprites();
+    BattleGfxForgetWays();
     frame_work_before = system_frame_work(&battle_frame_work);
 }
 

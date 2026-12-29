@@ -143,6 +143,9 @@ GlideWay glide_layer(unsigned layer)
         return (GlideWay){ 0, 0 };
     }
     way = layer_way(layer);
+    if (picture.layer[layer].stays) {
+        return (GlideWay){ 0, 0 };
+    }
     if (back == 0 || is_jump(way, layer == ground() ? JUMP_DOTS : DRIFT_DOTS)) {
         return fine;
     }

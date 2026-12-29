@@ -500,6 +500,7 @@ void BattleGfxSetLayerDefaults(void);
    and SCROLL_Y: the place's from field_screen with field_slide (FieldLayerSlideX, FieldRowScroll), what drifts, shakes
    and waves (scroll_way), the effect's own layer 3 while layers_taken (EFFECT_PICTURE_ROWS), and effect_line_scroll in
    LAYOUT_LINES. BattleGfxShowScreen calls it, once a frame and behind FieldScreenShow. */
+bool BattleGfxSceneWavesNow(void);      /* layer 2 is the living background of the last battle on its own waves */
 void BattleGfxBuildScrollTables(void);
 /* A byte that looks random and changes every frame: the one of random_numbers at `at` and battle_screen.frames. */
 u8 BattleGfxScatteredByte(u8 at);

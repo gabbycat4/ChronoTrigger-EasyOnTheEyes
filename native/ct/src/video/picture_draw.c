@@ -705,7 +705,8 @@ void picture_draw(void)
         .show_left = wide ? 0 : margin, .show_right = SCREEN_WIDTH + (wide ? 2 : 1) * margin,
         .show_top = tall ? 0 : picture_rows_above(),
         .show_bottom = SCREEN_LINES + (tall ? 2 * rows : picture_rows_above()),
-        .brightness = picture.brightness, .blank = picture.off
+        .brightness = picture.brightness, .blank = picture.off,
+        .at_window = glide_on()         /* what stands still looks the same whether somebody goes or not */
     };
 
     if (picture.cut_on) {

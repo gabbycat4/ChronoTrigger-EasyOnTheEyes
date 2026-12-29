@@ -11,6 +11,7 @@
 #include "btlgfx/btlgfx_scripts.h"
 #include "data/btlgfx_actions_tables.h"
 #include "data/btlgfx_figures_tables.h"
+#include "eyes/even_way.h"
 
 #include <string.h>
 
@@ -18,6 +19,83 @@ enum { TILE_SHADOW = COMMON_TILES + 2 };
 
 static unsigned sprite_count;           /* in the frame's list so far */
 static unsigned front_place, front_count;       /* battle_sprites_in_front: where its sprites are in it, and how many */
+
+/* ---- a picture that glides (eyes/glide.h) ----
+ *
+ * Whose the next sprites are, and the spot that their maker is at. The parts of a figure go by the spot where it is drawn,
+ * its leap with it; its shadow and the mark of its state by where it stands on the ground. */
+typedef enum GlideOf {                  /* Sprite.figure: behind those of the field */
+    OF_NOBODY = 0, OF_FIGURE = FIELD_OBJECTS + 1, OF_GROUND = OF_FIGURE + FIGHTERS, OF_NUMBER = OF_GROUND + FIGHTERS,
+    OF_EFFECT = OF_NUMBER + FIGHTERS, OF_HAND = OF_EFFECT + EFFECT_SPRITES
+} GlideOf;
+static struct { u16 figure; s16 x, y, fine_x, fine_y; } now_of;
+
+static void sprites_of(unsigned figure, int x, int y, const EvenWay *way)
+{
+    now_of.figure = (u16)figure;
+    now_of.x = (s16)x;
+    now_of.y = (s16)y;
+    now_of.fine_x = way != NULL ? way->fine_x : 0;
+    now_of.fine_y = way != NULL ? way->fine_y : 0;
+}
+
+/* Where the figures are drawn, and where they stand. */
+static EvenWay drawn_ways[FIGHTERS], ground_ways[FIGHTERS], effect_ways[EFFECT_SPRITES];
+
+void BattleGfxForgetWays(void)
+{
+    memset(drawn_ways, 0, sizeof drawn_ways);
+    memset(ground_ways, 0, sizeof ground_ways);
+    memset(effect_ways, 0, sizeof effect_ways);
+}
+
+/* A mover's place in 16ths of a dot. */
+static u16 even(int dots) { return (u16)(dots * EVEN_DOT); }
+
+/* An enemy between actions goes so many dots every so many frames, and those who move as one do as their leader. While an
+   action is shown everybody goes at the pace of the script, and is only shown evenly between two steps of it. Whoever is
+   one body with others goes as they do. */
+static unsigned frames_of(unsigned n)
+{
+    const BattleFigure *figure = &figures[n];
+    const Mover *mover = figure_mover(n);
+
+    if (action_show.playing) {
+        return mover->moving && mover->step_delay <= EVEN_FRAMES_KEPT / 2 && mover->step_delay != 0 ? mover->step_delay : 1;
+    }
+    if (!is_enemy((u8)n) || figure->part_of_special_enemy || figure_show.joined_enemy) {
+        return 1;
+    }
+    if (figure_show.leader_present) {
+        figure = enemy_figure(figure_show.leader);
+    }
+    return even_way_frames(figure->usual_delay,
+                           figure->usual_speed * EVEN_DOT / (figure->usual_delay != 0 ? figure->usual_delay : 1));
+}
+
+static void find_ways(void)
+{
+    for (unsigned n = 0; n < FIGHTERS; n++) {
+        const Mover *mover = figure_mover(n);
+        const BattleFigure *figure = &figures[n];
+        unsigned frames = frames_of(n);
+
+        even_way_goes_on(&drawn_ways[n], figure->present, even(mover->x + figure->shift_x), even(mover->y + figure->shift_y),
+                         frames);
+        even_way_goes_on(&ground_ways[n], figure->present, even(mover->x), even(mover->y), frames);
+    }
+    for (unsigned n = 0; n < EFFECT_SPRITES; n++) {
+        const Mover *mover = sprite_mover(n);
+        const EffectSprite *effect = &effect_sprites[n];
+        bool hangs = effect->leader < FIGHTERS;
+        unsigned frames = hangs ? frames_of(effect->leader)
+                        : mover->moving && mover->step_delay != 0 && mover->step_delay <= EVEN_FRAMES_KEPT / 2
+                        ? mover->step_delay : 1;
+
+        even_way_goes_on(&effect_ways[n], action_show.playing && effect->shown && effect->play.frames_left != 0,
+                         even(mover->x + effect->shift_x), even(mover->y + effect->shift_y), frames);
+    }
+}
 
 /* A sprite whose place is one of the battle's, as the picture has it: moved along with the ground. */
 static Sprite on_ground(const Sprite *sprite)
@@ -27,6 +105,13 @@ static Sprite on_ground(const Sprite *sprite)
     moved.x = (s16)(moved.x + field_slide_x);
     moved.y = (s16)(moved.y + field_slide_y);
     moved.shown = true;
+    moved.figure = now_of.figure;
+    moved.figure_since = 0;
+    moved.on_ground = true;
+    moved.stands_x = (s16)(now_of.x + field_slide_x);
+    moved.stands_y = (s16)(now_of.y + field_slide_y);
+    moved.fine_x = (s16)(now_of.fine_x - picture.layer[LAYER_1].fine_x);
+    moved.fine_y = (s16)(now_of.fine_y - picture.layer[LAYER_1].fine_y);
     return moved;
 }
 
@@ -119,6 +204,7 @@ static void BattleGfxDrawTrail(unsigned n)
         return;
     }
     figure->trail.countdown = figure->trail.delay;
+    sprites_of(OF_NOBODY, 0, 0, NULL);
     for (unsigned copy = 0; copy < TRAIL_COPIES; copy++) {
         draw_picture(n, figure->trail.places[copy].x, figure->trail.places[copy].y);
     }
@@ -131,6 +217,7 @@ static void BattleGfxDrawTrail(unsigned n)
 static void BattleGfxDrawShadow(unsigned n)
 {
     if (figures[n].has_shadow && figures[n].hiding == FIGURE_SEEN) {
+        sprites_of(OF_GROUND + n, figure_mover(n)->x, figure_mover(n)->y, &ground_ways[n]);
         add(figure_mover(n)->x - 8, figure_mover(n)->y - 4, TILE_SHADOW, PALETTE_HANDS, figure_show.sprite_priority,
             false, false);
     }
@@ -156,6 +243,7 @@ static void BattleGfxDrawStateMark(unsigned n)
             figure->mark.picture = 0;
         }
     }
+    sprites_of(OF_GROUND + n, figure_mover(n)->x, figure_mover(n)->y, &ground_ways[n]);
     mark = &state_marks[figure->mark.kind][figure->mark.picture];
     add(figure_mover(n)->x + mark->x, figure_mover(n)->y + mark->y, COMMON_TILES + mark->tile,
         mark->second_palette ? PALETTE_MARKS_2 : PALETTE_MARKS, figure_show.sprite_priority, false, false);
@@ -165,12 +253,15 @@ static void BattleGfxDrawStateMark(unsigned n)
  * @routine CF:EE9F BattleGfxDrawDamageNumber
  * WHAT IT DOES: Draws the number over a figure that has one: four finished digits, which are small sprites.
  */
-static void BattleGfxDrawDamageNumber(const BattleFigure *figure)
+static void BattleGfxDrawDamageNumber(unsigned of)
 {
+    const BattleFigure *figure = &figures[of];
+
     for (unsigned n = 0; n < 4 && figure->number.on; n++) {
         const Sprite *digit = &figure->number.digits[n];
 
         if (digit->shown) {
+            sprites_of(OF_NUMBER + of, figure->number.digits[3].x, figure->number.digits[3].y, NULL);  /* they go alike */
             add_sprite(digit);
         }
     }
@@ -190,6 +281,7 @@ static void BattleGfxDrawEffect(unsigned n)
     if (effect->play.frames_left == 0) {
         return;
     }
+    sprites_of(OF_EFFECT + n, x, y, &effect_ways[n]);
     for (unsigned at = layout->first; at < (unsigned)(layout->first + layout->count); at++) {
         const EffectPiece *piece = &effect_pieces[at];
 
@@ -220,12 +312,13 @@ static void draw_figure(unsigned n)
     bool effects = action_show.playing && !action_show.numbers_shown;
 
     if (action_show.numbers_shown) {
-        BattleGfxDrawDamageNumber(figure);
+        BattleGfxDrawDamageNumber(n);
     } else if (!action_show.playing && !figure_show.battle_over) {
         BattleGfxDrawStateMark(n);
     } else {
         draw_effects(n, ORDER_BEFORE);
     }
+    sprites_of(OF_FIGURE + n, figure_mover(n)->x + figure->shift_x, figure_mover(n)->y + figure->shift_y, &drawn_ways[n]);
     draw_picture(n, figure_mover(n)->x + figure->shift_x, figure_mover(n)->y + figure->shift_y);
     if (effects) {
         draw_effects(n, ORDER_BEHIND);
@@ -251,6 +344,7 @@ void battle_sprites_in_front(const Sprite *sprites, unsigned count)
     Sprite *place = &picture.sprites[front_place];
     unsigned room = SPRITES - front_place, most;
 
+    sprites_of(OF_NOBODY, 0, 0, NULL);
     count = count < room ? count : room;
     most = count > front_count ? count : front_count;
     memmove(&place[count], &place[front_count], (room - most) * sizeof *place);
@@ -273,12 +367,14 @@ void BattleGfxBuildSpriteList(void)
     Turn turns[TURNS_MOST];
     unsigned count = list_turns(turns);
 
+    find_ways();
     picture.sprite_tiles = &battle_sprite_tiles;
     picture.side_sprite_count = 0;
     sprite_count = 0;
     for (unsigned n = 0; n < menu_sprite_count; n++) {
         const Sprite *hand = &menu_sprites[n];
 
+        sprites_of(OF_HAND + n, hand->x, hand->y, NULL);
         add(hand->x, hand->y, hand->tile, hand->palette, figure_show.sprite_priority, hand->hflip, hand->vflip);
     }
     front_place = sprite_count;

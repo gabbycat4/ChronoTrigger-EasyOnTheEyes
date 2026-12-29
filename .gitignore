@@ -24,3 +24,6 @@ pace*.txt
 run*.txt
 *.mp4
 *.mkv
+Savefiles/
+*.srm
+*.zip

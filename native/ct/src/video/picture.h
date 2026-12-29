@@ -163,6 +163,7 @@ typedef struct Layer {
     s16 scroll_x, scroll_y;
     u8 scroll_x_part, scroll_y_part;    /* 256ths of a dot more */
     s16 fine_x, fine_y;                 /* the same for a picture that glides alone (eyes/glide.h) */
+    bool stays;                         /* it does not glide in such a picture: it shows something of its own */
     u8 mosaic;                          /* blocks of so many dots, 0 or 1 for none */
     bool by_column;                     /* mode 2, layers 1 and 2: each column of 8 dots has its own scroll down */
     s16 column_scroll_y[SCREEN_COLUMNS];    /* in place of scroll_y, from the screen's second column on */

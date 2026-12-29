@@ -63,7 +63,7 @@ static void place_lines(int layer)
 }
 
 /* Whether layer 2 is the living background of the last battle on its own waves now. */
-static bool scene_waves_now(void)
+bool BattleGfxSceneWavesNow(void)
 {
     return living_scene.darkened && battle_screen.layout != LAYOUT_OPENING && battle_screen.layout != LAYOUT_LEAVING
         && battle_screen.layout != LAYOUT_CLOSING;
@@ -126,7 +126,7 @@ static void effect_lines(void)
 void BattleGfxBuildScrollTables(void)
 {
     place_lines(LAYER_1);
-    if (scene_waves_now()) {
+    if (BattleGfxSceneWavesNow()) {
         scene_lines();
     } else {
         place_lines(LAYER_2);

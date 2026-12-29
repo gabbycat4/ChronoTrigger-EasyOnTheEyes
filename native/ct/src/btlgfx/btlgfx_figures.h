@@ -319,5 +319,6 @@ void BattleGfxTakeWeaponColours(void);
    There is room for all that a battle can show; nothing is left out. */
 void BattleGfxBuildSpriteList(void);
 void BattleGfxClearSprites(void);
+void BattleGfxForgetWays(void);         /* as a battle opens: nobody has been anywhere yet */
 
 #endif

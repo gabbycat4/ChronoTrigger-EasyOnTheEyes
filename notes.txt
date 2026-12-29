@@ -85,7 +85,7 @@ STEP 3b, SECOND PART: WALKERS WHO HALT: DONE Dec 28. She says: it looked good, c
   Also mended: in a rare case somebody who stood rocked to and fro by 1/16 dot for good (1 % of the looks). Now 0 of 594,054 who stand are between dots.
   OPEN: party members whom a story scene walks have the same halts; they are not smoothed, as the camera belongs to them. Look at it with step 4.
 
-STEP 3d, THE WORLD MAP (Dec 28): written and tested, waits for her eyes
+STEP 3d, THE WORLD MAP: DONE Dec 28. She says: everything seemed great
   The same glide (eyes/glide.c). A world's objects know their places in fractions already (16.16), and so do its clouds.
   New: picture.glides says of which kind the picture is (a place goes round after 1024 dots, a world at its map's edges, 1536 by 1024).
   Sprites have a name with a number for each who has had it (WorldObject.since), as places for objects are used again; and on_ground: signs, the year and
@@ -95,4 +95,22 @@ STEP 3d, THE WORLD MAP (Dec 28): written and tested, waits for her eyes
     evenly by their own speeds, over the world's edge too; nobody who stands moves against the ground.
     CT_GLIDE=0: 300 of 300 pictures as before. Places: 150 of 150 as before, with and without the glide; 120 places, 143,234 looks at who stands: none slides.
     Found and mended before it came here: a division by zero as a world opened.
-  NOT TESTED: flying (Epoch, Dactyls), scenes on the world map.
+  Flying with the Epoch TESTED afterwards with a downloaded save: 1/2 dot in every picture, all directions, clouds even, nothing slides.
+  NOT TESTED: the Dactyls, scenes on the world map.
+
+STEP 3e, BATTLES (Dec 28): written and tested, waits for her eyes
+  Fighters stand on whole dots, and most enemies go one dot every 4 frames (usual_delay, usual_speed). They get the same evening-out as walkers.
+  That code moved out of field/sprite_list.c into eyes/even_way.c, used by both; its state stays with field/ and btlgfx/, so run-ahead and quick saves have it.
+  btlgfx/battle_sprite_list.c: every sprite has a name: figure (with its leap), shadow and state mark (by the ground), effects, damage numbers, menu hands.
+  While an action is shown the attackers go at the script's own pace, only drawn between its steps. Trail copies, and what a script draws in front, do not glide.
+  Layer.stays: layer 2 on the waves of the last battle and layer 3 taken by an effect do not glide. Shaking and flashes are the author's (step 8).
+  FOUND ON THE WAY, in towns and on the map too since 3a: the engine has two ways to draw. All on whole dots: at the picture's own size, then enlarged. Anything
+    between two dots: at the window's size. They mix the pixels at the edges differently (up to 61 of 255 on 9 % of the ground's pixels at 960x540), so the
+    whole picture changed a little whenever anybody set out or stopped. New nshvc_screen.at_window (engine) keeps it on the second way while the game glides.
+  TESTED in a scratch copy: 20 battles in 20 places. Changes of speed of wandering enemies, squares summed, in battles of about 2000 steps: 16-273 before, 0-29 now;
+    in one place (044) 324-472 before, 61-108 now. Crono's dashes as before.
+    239.79 Hz, 11 battles, 293,796 looks at who stands (979 pictures with the camera moving): none slides.
+    CT_GLIDE=0: 1100 of 1100 battle pictures as before, bit for bit. Places 350 of 350 and world 300 of 300 as before with the glide (before at_window came in).
+    --ahead-check: the same as before this step.
+  NOT TESTED: bosses made of several parts, the last battle, most techs, the real graphics card.
+  Her downloaded saves (.srm of the SNES) are converted: ChronoTrigger_work/srm-converter, copies to play with in ChronoTrigger_work/test-saves.

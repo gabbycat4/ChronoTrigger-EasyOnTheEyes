@@ -82,6 +82,7 @@ static void show_layer(int layer)
 
     shown->scroll_x = (s16)(across & (ROWS - 1));
     shown->scroll_y = (s16)scroll;
+    shown->stays = false;
     shown->fine_x = fine_place(&field_map.layers[layer], field_map.layers[layer].x, field_map.layers[layer].rest_x,
                                field_screen.scroll_x[layer]);
     shown->fine_y = fine_place(&field_map.layers[layer], field_map.layers[layer].y, field_map.layers[layer].rest_y,
