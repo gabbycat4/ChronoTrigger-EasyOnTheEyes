@@ -91,6 +91,10 @@ typedef struct Sprite {
     u8 wide, high;                      /* its size in tiles, any; 0: by `large` */
     u8 set;                             /* 0: picture.sprite_tiles; else picture.more_sprite_tiles[set - 1] */
     u8 x_part, y_part;                  /* 256ths of a dot more to the right and down */
+    /* for a picture that glides (eyes/glide.h) */
+    u8 figure;                          /* whose part it is; 0: nobody's, and it stays */
+    s16 stands_x, stands_y;             /* the spot on the screen that the figure stands on */
+    s16 fine_x, fine_y;                 /* and what its true place is more, in 256ths of a dot */
 } Sprite;
 
 /* None of these is a number of the console's: nothing has to be left out or to take turns. */
@@ -156,6 +160,7 @@ typedef struct Layer {
     bool big_tiles;                     /* 16 by 16 */
     s16 scroll_x, scroll_y;
     u8 scroll_x_part, scroll_y_part;    /* 256ths of a dot more */
+    s16 fine_x, fine_y;                 /* the same for a picture that glides alone (eyes/glide.h) */
     u8 mosaic;                          /* blocks of so many dots, 0 or 1 for none */
     bool by_column;                     /* mode 2, layers 1 and 2: each column of 8 dots has its own scroll down */
     s16 column_scroll_y[SCREEN_COLUMNS];    /* in place of scroll_y, from the screen's second column on */
@@ -190,6 +195,9 @@ enum { WINDOW_HAS_COLUMNS, WINDOW_HAS_EDGES, WINDOW_HAS_ROWS };
 typedef struct Picture {
     u8 brightness;                      /* 0 to 15 */
     bool off;                           /* the screen is black */
+
+    bool glides;                        /* it is a place's, and may be drawn between two steps (eyes/glide.h) */
+    u16 scene;                          /* another number after each cut */
 
     bool cut_on;                        /* all outside `cut` is black, whatever layers, lines and windows say: a place that
                                            is smaller than the picture */

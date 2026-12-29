@@ -21,6 +21,7 @@ static void show(void)
     FieldEffectShow();
     FieldSpritesShow();
     FieldCutShow();
+    picture.glides = true;
 }
 
 /*

@@ -1,4 +1,5 @@
 /* main.c: the game's entry on the engine, and the frame (system.h). */
+#include "eyes/glide.h"
 #include "field/field.h"
 #include "input/controls.h"
 #include "input/pads.h"
@@ -115,7 +116,7 @@ static void run_ahead(const nshvc_input *input)
 
 static void draw(float between)
 {
-    (void)between;
+    glide_start(between);
     if (movie_shows()) {
         picture_black_off();
         movie_draw();

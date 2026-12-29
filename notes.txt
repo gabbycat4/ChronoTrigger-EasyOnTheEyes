@@ -47,3 +47,19 @@ STEP 2, THE FIX: DONE Dec 28. In the engine (step2-log/screen_clock.patch); gabb
   ON THE REAL PC (pace2.txt, 1,233 s, 73,906 steps): 99.96 % stayed 4 refreshes (before: 98.76 %). Steps of 3 or 5: 9 (before: 250 in 351 s).
     21 steps of 8: each time a menu or the world map opens (the run ahead goes from 1 to 0), the game's own.
     14 late pictures. Two short stops, 0.07 s at 296 s and 0.05 s at 963 s. The screen was the clock from the first second to the last.
+
+STEP 3a, THE GLIDE: THE MAP AND THE PARTY (Dec 28): written and tested, waits for her eyes
+  native/ct/src/eyes/glide.c, glide.h. Each picture is drawn on the way from the last step but one to the last, by "between" (1/4, 2/4, 3/4, 1).
+  Never past it, nothing guessed. The picture is up to one step (17 ms) later for it.
+  Layers go by their true place (256ths of a dot), so backgrounds of half speed and drifting clouds and water are even too (that was step 3c).
+  All sprites of one figure go by the spot it stands on: poses change at once and cannot tear. (Sprite.figure, set in field/sprite_list.c.)
+  A new place, a menu, a jump of more than 16 dots: a cut. Lines of a text box stay where they are.
+  PEOPLE still go by whole dots, only smoother from dot to dot: their even walk is step 3b. World map 3d, battles 3e: as before.
+  CT_GLIDE=0 is the author's picture. A screen of 60 Hz gets no glide and no delay.
+  TESTED in a scratch copy, 240 Hz made-up screen:
+    walking: the ground and Crono go exactly 1/4 dot in every picture, running 2/4, all directions; diagonals the same in both
+    all 495 places, 480 steps each, halfway between two steps: 226,907 pictures judged, 695,965 looks at people who stand: none moves against the ground;
+      the black edges of rooms never moved
+    CT_GLIDE=0: 950 of 950 pictures the same as the author's, bit for bit
+    a text box while the camera moves: still (1 of 255 in brightness on a tenth of its dots, some edge pixels a little more)
+  NOT TESTED: the real graphics card, story scenes that move the camera, spot lights that follow somebody. Tools: ChronoTrigger_work/step3a-tools.

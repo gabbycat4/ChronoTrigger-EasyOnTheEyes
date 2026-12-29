@@ -42,7 +42,10 @@ u8 FieldMixingByte(ColourMixing mixing)
  */
 void FieldPictureStart(void)
 {
+    static u16 scene;
+
     picture_reset();
+    picture.scene = ++scene;
     picture.wide = true;
     picture.tall = true;
     picture.mode = 1;
@@ -56,6 +59,16 @@ void FieldPictureStart(void)
     picture.sprite_large = 16;
     picture.window[0] = picture.window[1] = (nshvc_window){ .left = 1, .right = 0 };
     picture.math_with_sub = true;
+}
+
+/* What a layer's true place is more than its whole dots, in 256ths of a dot: what it has still to go, and the half of a dot
+   that one of half speed can stand at. Nothing where something else than the map has placed it. */
+static s16 fine_place(const MapLayer *of, s32 place, s8 rest, s32 shown_at)
+{
+    enum { PARTS_A_STEP = 256 / STEP_DOT };
+    s32 parts = of->half_speed ? (place & 1) * 128 + rest * PARTS_A_STEP / 2 : rest * PARTS_A_STEP;
+
+    return shown_at == (of->half_speed ? place >> 1 : place) ? (s16)parts : 0;
 }
 
 /* A layer's scroll. The rows of the windows lie below the place's own in the same map, so that the place can not go round
@@ -72,6 +85,10 @@ static void show_layer(int layer)
 
     shown->scroll_x = (s16)(across & (ROWS - 1));
     shown->scroll_y = (s16)scroll;
+    shown->fine_x = fine_place(&field_map.layers[layer], field_map.layers[layer].x, field_map.layers[layer].rest_x,
+                               field_screen.scroll_x[layer]);
+    shown->fine_y = fine_place(&field_map.layers[layer], field_map.layers[layer].y, field_map.layers[layer].rest_y,
+                               field_screen.scroll_y[layer]);
     if (scroll + last + 1 >= ROWS) {
         s32 *lines = picture_lines_tall((nshvc_line_field)(NSHVC_LINE_SCROLL_Y + layer));
 
@@ -99,6 +116,7 @@ void FieldScreenShow(void)
     memset(picture.window_use, 0, sizeof picture.window_use);
     picture.window_main = picture.window_sub = 0;
     picture.cut_on = false;
+    picture.glides = false;
 
     FieldViewFit();
     for (int layer = 0; layer < FIELD_LAYERS; layer++) {
@@ -140,6 +158,10 @@ void FieldSpritesShow(void)
         *sprite = field_sprites[n];
         sprite->x = (s16)(sprite->x + right);
         sprite->y = (s16)(sprite->y + down);
+        sprite->stands_x = (s16)(sprite->stands_x + right);
+        sprite->stands_y = (s16)(sprite->stands_y + down);
+        sprite->fine_x = (s16)-picture.layer[LAYER_1].fine_x;   /* the ground's */
+        sprite->fine_y = (s16)-picture.layer[LAYER_1].fine_y;
     }
     picture.side_sprite_count = 0;
     for (unsigned object = 0; object < FIELD_OBJECTS; object++) {

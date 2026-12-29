@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "eyes/glide.h"
+#include "field/field_video.h"
 #include "video/picture.h"
 #include "video/picture_lines.h"
 
@@ -136,6 +138,34 @@ static nshvc_map columns_send(const Layer *layer, unsigned number)
     return tables[number].handle;
 }
 
+/* ---- a picture that glides (eyes/glide.h) ---- */
+
+enum { PARTS = 256 };
+
+/* A scroll in 256ths of a dot as the engine has it: whole dots, and the parts of one. */
+static s32 whole_of(s32 place) { return place >> 8; }
+static s32 parts_of(s32 place) { return place & (PARTS - 1); }
+
+/* Whether a layer shows, somewhere in the picture, rows past the foot of the place's own, so that it needs its scroll by
+   line to go round. */
+static bool goes_round_in_sight(s32 scroll)
+{
+    return FieldRowScroll(scroll, picture_first_line(), FIELD_MAP_CELLS) + picture_last_line() + 2 >= FIELD_MAP_CELLS * 8;
+}
+
+static s32 glide_scroll_y(unsigned layer)
+{
+    return picture.layer[layer].scroll_y * PARTS + picture.layer[layer].scroll_y_part + glide_layer(layer).y;
+}
+
+/* Whether a layer that glides has another scroll on some lines than on others. */
+static bool glides_by_line(unsigned layer)
+{
+    return line_on[NSHVC_LINE_SCROLL_X + layer] || line_on[NSHVC_LINE_SCROLL_Y + layer]
+        || line_on[NSHVC_LINE_SCROLL_X_SUB + layer] || line_on[NSHVC_LINE_SCROLL_Y_SUB + layer]
+        || goes_round_in_sight(whole_of(glide_scroll_y(layer)));
+}
+
 /* What of the windows is drawn as shapes in this picture (picture_windows.c). */
 static ShapesDrawn shapes;
 
@@ -165,6 +195,14 @@ static void draw_layers(void)
             to.scroll_y = from->scroll_y - picture_rows_above();
             to.scroll_x_sub = from->scroll_x_part;
             to.scroll_y_sub = from->scroll_y_part;
+            if (glide_on()) {
+                s32 across = from->scroll_x * PARTS + from->scroll_x_part + glide_layer(i).x, down = glide_scroll_y(i);
+
+                to.scroll_x = whole_of(across);
+                to.scroll_x_sub = (s16)parts_of(across);
+                to.scroll_y = FieldRowScroll(whole_of(down), picture_first_line(), FIELD_MAP_CELLS) - picture_rows_above();
+                to.scroll_y_sub = (s16)parts_of(down);
+            }
             to.mosaic = from->mosaic;
             to.wrap = 1;
             if (from->by_column && i <= LAYER_2) {
@@ -206,11 +244,13 @@ static nshvc_sprite sprite_send(const Sprite *from)
 {
     const TileSet *tiles = from->set == 0 ? picture.sprite_tiles : picture.more_sprite_tiles[from->set - 1];
     u16 size = (from->large ? picture.sprite_large : picture.sprite_small) / 8;
+    GlideWay way = glide_sprite(from);
+    s32 across = from->x_part + way.x, down = from->y_part + way.y;
 
     return (nshvc_sprite){
-        .x = from->x + view.margin, .y = from->y + picture_rows_above(),
+        .x = from->x + view.margin + whole_of(across), .y = from->y + picture_rows_above() + whole_of(down),
         .width = from->wide != 0 ? from->wide : size, .height = from->high != 0 ? from->high : size,
-        .x_sub = from->x_part, .y_sub = from->y_part, .tiles = tiles->handle, .tile = from->tile,
+        .x_sub = (s16)parts_of(across), .y_sub = (s16)parts_of(down), .tiles = tiles->handle, .tile = from->tile,
         .palette = from->palette, .priority = from->priority, .hflip = from->hflip, .vflip = from->vflip
     };
 }
@@ -384,6 +424,71 @@ static void draw_lines(nshvc_line_field field)
     }
     draw_rows(field, sides);
     draw_middle(field, middle, sides);
+}
+
+/* A field's value on a line, in its middle or at its sides, wherever it is said. */
+static s32 value_there(unsigned field, int line, bool beside)
+{
+    if (!line_on[field]) {
+        return line_present_value((nshvc_line_field)field);
+    }
+    if (!tall_on[field]) {
+        line = line < 0 ? 0 : line < SCREEN_LINES ? line : SCREEN_LINES - 1;
+    }
+    return (beside && beside_on[field] ? beside_values : line_values)[field][MARGIN_ROWS_MOST + line];
+}
+
+/* A gliding layer's scrolls by line. A line that shows the rows of a window stays where it is: they lie below the place's
+   own (field_video.h). */
+static void draw_gliding_lines(unsigned layer)
+{
+    enum { ACROSS, ACROSS_PARTS, DOWN, DOWN_PARTS, KINDS, PLACE_ROWS = FIELD_MAP_CELLS * 8 };
+    static const u8 fields[KINDS] = {
+        NSHVC_LINE_SCROLL_X, NSHVC_LINE_SCROLL_X_SUB, NSHVC_LINE_SCROLL_Y, NSHVC_LINE_SCROLL_Y_SUB
+    };
+    static s32 rooms[2][KINDS][LINES_KEPT];
+    const Layer *of = &picture.layer[layer];
+    GlideWay way = glide_layer(layer);
+
+    for (int beside = 0; beside < 2; beside++) {
+        for (int line = picture_first_line(); line <= picture_last_line(); line++) {
+            s32 x = value_there(NSHVC_LINE_SCROLL_X + layer, line, beside);
+            s32 y = value_there(NSHVC_LINE_SCROLL_Y + layer, line, beside);
+            s32 x_parts = line_on[NSHVC_LINE_SCROLL_X_SUB + layer]
+                        ? value_there(NSHVC_LINE_SCROLL_X_SUB + layer, line, beside) : of->scroll_x_part;
+            s32 y_parts = line_on[NSHVC_LINE_SCROLL_Y_SUB + layer]
+                        ? value_there(NSHVC_LINE_SCROLL_Y_SUB + layer, line, beside) : of->scroll_y_part;
+            bool place = y + line + 1 < PLACE_ROWS || !line_on[NSHVC_LINE_SCROLL_Y + layer];
+            s32 across = x * PARTS + x_parts + (place ? way.x : 0), down = y * PARTS + y_parts + (place ? way.y : 0);
+            int at = MARGIN_ROWS_MOST + line;
+
+            rooms[beside][ACROSS][at] = whole_of(across);
+            rooms[beside][ACROSS_PARTS][at] = parts_of(across);
+            rooms[beside][DOWN][at] = place ? FieldRowScroll(whole_of(down), line, FIELD_MAP_CELLS) : whole_of(down);
+            rooms[beside][DOWN_PARTS][at] = parts_of(down);
+        }
+    }
+    for (unsigned kind = 0; kind < KINDS; kind++) {
+        nshvc_line_field field = (nshvc_line_field)(fields[kind] + layer);
+
+        draw_rows(field, rooms[1][kind] + MARGIN_ROWS_MOST);
+        draw_middle(field, rooms[0][kind] + MARGIN_ROWS_MOST, rooms[1][kind] + MARGIN_ROWS_MOST);
+    }
+}
+
+static bool field_of_scrolls(unsigned field)
+{
+    return field < NSHVC_LINE_SCROLL_Y + LAYERS
+        || (field >= NSHVC_LINE_SCROLL_X_SUB && field < NSHVC_LINE_SCROLL_Y_SUB + LAYERS);
+}
+
+static void draw_glide(void)
+{
+    for (unsigned layer = 0; layer < LAYERS; layer++) {
+        if (picture.layer[layer].tiles != NULL && picture.layer[layer].map != NULL && glides_by_line(layer)) {
+            draw_gliding_lines(layer);
+        }
+    }
 }
 
 /* What a field of the screen's own lines has on one of them. */
@@ -566,11 +671,12 @@ static s32 kept_between(s32 value, s32 least, s32 most)
 static void cut_screen(nshvc_screen *screen)
 {
     s32 left = screen->show_left, right = screen->show_right, top = screen->show_top, bottom = screen->show_bottom;
+    PictureCut cut = glide_cut();
 
-    screen->show_left = kept_between(view.margin + picture.cut.left, left, right);
-    screen->show_right = kept_between(view.margin + picture.cut.right + 1, screen->show_left, right);
-    screen->show_top = kept_between(picture_rows_above() + picture.cut.top, top, bottom);
-    screen->show_bottom = kept_between(picture_rows_above() + picture.cut.foot + 1, screen->show_top, bottom);
+    screen->show_left = kept_between(view.margin + cut.left, left, right);
+    screen->show_right = kept_between(view.margin + cut.right + 1, screen->show_left, right);
+    screen->show_top = kept_between(picture_rows_above() + cut.top, top, bottom);
+    screen->show_bottom = kept_between(picture_rows_above() + cut.foot + 1, screen->show_top, bottom);
 }
 
 void picture_draw(void)
@@ -600,9 +706,12 @@ void picture_draw(void)
         if (ground && draw_side_ground((nshvc_line_field)field)) {
             continue;
         }
-        if (line_on[field] && !field_replaced(field)) {
+        if (line_on[field] && !field_replaced(field) && !(glide_on() && field_of_scrolls(field))) {
             draw_lines((nshvc_line_field)field);
         }
+    }
+    if (glide_on()) {
+        draw_glide();
     }
     draw_shifts();
     if (picture.ground.on && !picture.ground.keeps_mode) {
