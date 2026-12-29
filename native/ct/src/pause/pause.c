@@ -1,4 +1,5 @@
 /* pause.c: the pause screen: when it opens and closes, moving about on it, and what choosing does (pause.h). */
+#include "eyes/comfort.h"
 #include "input/controls.h"
 #include "input/touch.h"
 #include "movie/movie.h"
@@ -81,6 +82,10 @@ static void move(u8 moves)
     if (moves == 0) {
         return;
     }
+    if (shows.chosen == ITEM_FLASHES && !(moves & (PAUSE_UP | PAUSE_DOWN))) {    /* from one of the two to the other */
+        comfort_switch_flashes();
+        return;
+    }
     shows.asks_again = ITEM_NONE;
     shows.says = SAYS_NOTHING;
     shows.chosen = panel_next(shows.page, shows.chosen, moves);
@@ -139,10 +144,11 @@ static void ask_to_load(void)
     }
 }
 
-/* From the quick save's page back to where the screen was. */
+/* From another page back to where the screen was. */
 static void leave_page(void)
 {
-    go_to(PAGE_FIRST, shows.page == PAGE_SAVE ? ITEM_SAVE : shows.page == PAGE_LOAD ? ITEM_LOAD : ITEM_RESUME);
+    go_to(PAGE_FIRST, shows.page == PAGE_SAVE ? ITEM_SAVE : shows.page == PAGE_LOAD ? ITEM_LOAD
+                      : shows.page == PAGE_EYES ? ITEM_EYES : ITEM_RESUME);
 }
 
 /* It is loaded while the sound still stands, which then goes on with the one that was loaded. A quick save made in
@@ -184,6 +190,7 @@ static void choose(PauseItem item)
         answer_yes();
         break;
     case ITEM_NO:
+    case ITEM_BACK:
         leave_page();
         break;
     case ITEM_WINDOW:
@@ -191,6 +198,12 @@ static void choose(PauseItem item)
         break;
     case ITEM_LANGUAGE:
         settings_switch_language();
+        break;
+    case ITEM_EYES:
+        go_to(PAGE_EYES, ITEM_FLASHES);
+        break;
+    case ITEM_FLASHES:
+        comfort_switch_flashes();
         break;
     case ITEM_TITLE:
         if (chosen_twice(item)) {

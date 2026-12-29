@@ -46,6 +46,7 @@ typedef struct MovingColours {
     u16 list;                           /* COLOURS_BY_LIST: the first of its order in moving_colour_lists */
     u8 object;                          /* the object that a script began it for with command $88, or NO_OBJECT. It
                                            goes by its palette number then, and only by the object where that has none */
+    bool unseen;                        /* a fade to a level that takes its time and is not shown (eyes/comfort.h) */
 } MovingColours;
 extern MovingColours moving_colours[MOVING_COLOURS];
 

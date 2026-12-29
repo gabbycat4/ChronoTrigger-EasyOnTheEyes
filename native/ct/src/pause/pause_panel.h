@@ -14,8 +14,10 @@ typedef enum PauseItem {
     ITEM_SAVE, ITEM_LOAD,               /* the quick save (system/quick_save.h) */
     ITEM_WINDOW,                        /* full screen, or a window */
     ITEM_LANGUAGE,                      /* English or Japanese */
+    ITEM_EYES,                          /* to the page Easy on the Eyes */
     ITEM_TITLE, ITEM_QUIT,
     ITEM_YES, ITEM_NO,                  /* the answers on the quick save's page */
+    ITEM_FLASHES, ITEM_BACK,            /* the rows of the page Easy on the Eyes (eyes/comfort.h) */
     ITEMS, ITEM_NONE = ITEMS
 } PauseItem;
 
@@ -25,7 +27,8 @@ typedef enum PausePage {
     PAGE_FIRST,
     PAGE_SAVE,                          /* asks whether it may be written over */
     PAGE_LOAD,                          /* asks whether it is to be loaded */
-    PAGE_SAVED                          /* it was just made */
+    PAGE_SAVED,                         /* it was just made */
+    PAGE_EYES                           /* Easy on the Eyes: a row for each choice */
 } PausePage;
 
 /* What the line at the foot says in place of what the chosen item is, until something else is done. */

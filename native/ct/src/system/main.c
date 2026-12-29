@@ -1,4 +1,5 @@
 /* main.c: the game's entry on the engine, and the frame (system.h). */
+#include "eyes/comfort.h"
 #include "eyes/glide.h"
 #include "field/field.h"
 #include "input/controls.h"
@@ -47,6 +48,7 @@ static void init(void)
 {
     state_start();
     settings_start();
+    comfort_start();
     language_start();
     sound_state_start();
     quick_save_start();
@@ -69,6 +71,9 @@ static void run_frame(void)
         frame_work->run();
     }
     flow_run(GameMain);
+    if (frame_work != NULL && frame_work->ends != NULL) {
+        frame_work->ends();
+    }
     picture_send();
 }
 

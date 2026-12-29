@@ -114,7 +114,7 @@ void FieldDarkToLevel(MovingColours *move)
  */
 void FieldLightToLevel(MovingColours *move)
 {
-    fade(move, PAST_BOTTOM, show_lightened);
+    fade(move, PAST_BOTTOM, move->unseen ? show_plain : show_lightened);
 }
 
 /* ---- without end ---- */

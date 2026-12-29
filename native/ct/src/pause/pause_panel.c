@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "eyes/comfort.h"
 #include "pause/pause_art.h"
 #include "pause/pause_panel.h"
 #include "pause/pause_saved.h"
@@ -55,6 +56,9 @@ static const ItemWords item_words[ITEMS] = {
     },
     [ITEM_WINDOW] = { { { "Fullscreen", "ぜんがめん" }, { "Windowed", "ウィンドウ" } }, { "Screen", "がめん" } },
     [ITEM_LANGUAGE] = { { { "English", "English" }, { "にほんご", "にほんご" } }, { "Language", "ことば" } },
+    [ITEM_EYES] = { { { "Comfort", "Comfort" } }, { "Easy on the Eyes", "Easy on the Eyes" } },
+    [ITEM_FLASHES] = { { { "Calm", "Calm" }, { "Original", "Original" } }, { "Critical, boss end:", "Critical, boss end:" } },
+    [ITEM_BACK] = { { { "Back", "もどる" } }, { "Back to the first page", "もどる" } },
     [ITEM_TITLE] = {
         { { "Quit to", "タイトルに" }, { "Title", "もどる" } },
         { "Unsaved progress is lost", "セーブしていないぶんはきえます" }
@@ -77,12 +81,13 @@ static const Words text_once_more = { "Choose it again to quit", "もういち�
 /* Of the two in the label the first is in force, or the second; the others have a name. */
 static bool is_choice(PauseItem item)
 {
-    return item == ITEM_WINDOW || item == ITEM_LANGUAGE;
+    return item == ITEM_WINDOW || item == ITEM_LANGUAGE || item == ITEM_FLASHES;
 }
 
 static unsigned in_force(PauseItem item)
 {
-    return item == ITEM_WINDOW ? !settings_full_screen() : settings_japanese();
+    return item == ITEM_WINDOW ? !settings_full_screen() : item == ITEM_FLASHES ? !comfort_calm_flashes()
+                               : settings_japanese();
 }
 
 static unsigned label_lines(PauseItem item)
@@ -98,10 +103,19 @@ static const ArtBox list_box = { 8, 16, 13, 20 }, rows_box = { 112, 16, 17, 20 }
 /* In dots. The hand hangs over the window's edge, as in the game's own menus. */
 enum {
     LIST_X = 24, FIRST_Y = 26, LINE_DOWN = 10, NAME_WIDE = 10 * LETTER_DOTS,
-    LIST_APART = 5,                     /* between an item's last letters and the next one's */
+    LIST_APART = 3,                     /* between an item's last letters and the next one's */
     ROWS_X = 120, ROW_DOWN = 12, KEY_X = 184, KEY_LETTERS = 7, ROW_WIDE = KEY_X + KEY_LETTERS * LETTER_DOTS - ROWS_X,
     FOOT_X = 24, FOOT_Y = 188
 };
+
+/* The page Easy on the Eyes: a name, and what there is to choose from beside it. */
+static const ArtBox eyes_box = { 8, 16, 30, 20 };
+enum {
+    EYES_X = 32, EYES_TITLE_Y = 28, EYES_FIRST_Y = 56, EYES_DOWN = 16, EYES_CHOICE_X = 112,
+    EYES_WIDE = SCREEN_WIDTH - 24 - EYES_X
+};
+static const Words text_eyes_title = { "Easy on the Eyes", "Easy on the Eyes" };
+static const Words text_flashes = { "Flashes", "Flashes" };
 
 /* Without the controls: one list in the middle, each item as high as a finger needs. */
 enum {
@@ -113,6 +127,9 @@ bool panel_offers(PausePage page, PauseItem item)
 {
     if (item == ITEM_YES || item == ITEM_NO) {
         return page == PAGE_SAVE || page == PAGE_LOAD;
+    }
+    if (item == ITEM_FLASHES || item == ITEM_BACK) {
+        return page == PAGE_EYES;
     }
     if (page != PAGE_FIRST || item == ITEM_NONE) {
         return false;
@@ -176,6 +193,11 @@ static Place item_place(PauseItem item)
             SAVED_NO_Y - SAVED_YES_Y
         };
     }
+    if (item == ITEM_FLASHES || item == ITEM_BACK) {
+        return (Place){
+            EYES_X, EYES_FIRST_Y + (item - ITEM_FLASHES) * EYES_DOWN, EYES_WIDE, 1, LETTER_DOTS / 2, EYES_DOWN
+        };
+    }
     if (!controls_can_change()) {
         return short_place(item);
     }
@@ -197,11 +219,12 @@ static int hand_line(PauseItem item)
 
 typedef struct Range { unsigned first, end; } Range;
 static const Range rows_range = { 0, ACTIONS }, list_range = { ITEM_RESUME, ITEM_QUIT + 1 };
-static const Range answers_range = { ITEM_YES, ITEM_NO + 1 };
+static const Range answers_range = { ITEM_YES, ITEM_NO + 1 }, eyes_range = { ITEM_FLASHES, ITEM_BACK + 1 };
 
 static Range range_of(PauseItem item)
 {
-    return (unsigned)item < ACTIONS ? rows_range : item <= ITEM_QUIT ? list_range : answers_range;
+    return (unsigned)item < ACTIONS ? rows_range : item <= ITEM_QUIT ? list_range
+           : item <= ITEM_NO ? answers_range : eyes_range;
 }
 
 static PauseItem next_in_list(PausePage page, PauseItem from, bool up)
@@ -442,11 +465,31 @@ static void draw_first_page(ArtScreen *screen, const PauseShows *shows)
     draw_foot(screen, shows);
 }
 
+static void draw_eyes(ArtScreen *screen, const PauseShows *shows)
+{
+    Place place = item_place(ITEM_FLASHES);
+    int x = EYES_CHOICE_X;
+
+    art_window(screen, &eyes_box, game.settings.window_design);
+    art_text_large(screen, EYES_X, EYES_TITLE_Y, in_words(&text_eyes_title), COLOUR_LARGE);
+    art_text(screen, place.x, place.y, in_words(&text_flashes), COLOUR_WHITE);
+    for (unsigned line = 0; line < label_lines(ITEM_FLASHES); line++) {
+        const char *text = in_words(&item_words[ITEM_FLASHES].label[line]);
+
+        art_text(screen, x, place.y, text, label_colour(ITEM_FLASHES, line));
+        x += (int)(art_letters(text) + 2) * LETTER_DOTS;
+    }
+    draw_item(screen, ITEM_BACK, shows);
+    draw_foot(screen, shows);
+}
+
 static void draw_screen(ArtScreen *screen, const PauseShows *shows)
 {
     art_clear(screen);
     if (shows->page == PAGE_FIRST) {
         draw_first_page(screen, shows);
+    } else if (shows->page == PAGE_EYES) {
+        draw_eyes(screen, shows);
     } else {
         saved_draw(screen, quick_save_game(), shows->page);
     }

@@ -126,7 +126,6 @@ static WayOut way_out(unsigned figure)
 Flow BattleGfxDissolveBattler(unsigned figure)
 {
     enum { BEGINS, FRAME, WORK, DISSOLVES, EFFECT };
-    enum { EFFECT_VANISHES = 0x38, EFFECT_SPECIAL_END = 0x40 };
     struct { u8 way; } *k;
     FlowStep *step = FLOW_ENTER(k);
 

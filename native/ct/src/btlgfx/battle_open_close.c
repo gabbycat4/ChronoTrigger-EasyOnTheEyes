@@ -207,7 +207,9 @@ void BattleGfxForgetCursors(void)
 /* All that the display begins with; the field's picture goes on under it. */
 static void open_battle(void)
 {
-    static const FrameWork battle_frame_work = { .run = BattleGfxFrameWork, .frames_late = 1 };
+    static const FrameWork battle_frame_work = {
+        .run = BattleGfxFrameWork, .frames_late = 1, .ends = BattleGfxFollowFigures
+    };
 
     clear_figures();
     clear_menus();

@@ -4,6 +4,7 @@
  */
 #include "btlgfx/btlgfx_screen.h"
 #include "data/btlgfx_figures_tables.h"
+#include "eyes/comfort.h"
 
 /* ---- the shake ---- */
 
@@ -92,7 +93,7 @@ static void BattleGfxStartFlash(const u8 order[5])
             .kind = order[1] & FLASH_BACKWARDS ? COLOURS_DARKEN : COLOURS_LIGHTEN,
             .first = change->first, .count = change->count, .step = flash_steps[pace][n], .clock = time->clock,
             .frames = time->frames, .parts = parts, .level = change->level, .end_level = change->end_level,
-            .object = NO_OBJECT
+            .object = NO_OBJECT, .unseen = battle_action.critical && comfort_calm_flashes()
         };
         set_levels(&ordered_flash[n], order[1]);
     }

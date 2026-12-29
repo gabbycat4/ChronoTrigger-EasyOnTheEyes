@@ -271,6 +271,7 @@ typedef struct ScreenEffect {
     u8 sound, sound_place;              /* SOUND_MIDDLE in the middle */
     u8 dissolving;                      /* the fighter that vanishes: $7ECD00 */
 } ScreenEffect;
+enum { EFFECT_VANISHES = 0x38, EFFECT_SPECIAL_END = 0x40 };     /* ScreenEffect.number: how a boss goes (enemy_dissolve.c) */
 enum { MAP_NONE = 0xFF };       /* EFFECT_NONE: data/btlgfx_effects_tables.h */
 extern ScreenEffect screen_effect;
 

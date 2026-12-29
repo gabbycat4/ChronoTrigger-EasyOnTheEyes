@@ -13,6 +13,7 @@
 #include "data/btlgfx_figures_tables.h"
 #include "eyes/even_way.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 enum { TILE_SHADOW = COMMON_TILES + 2 };
@@ -41,6 +42,9 @@ static void sprites_of(unsigned figure, int x, int y, const EvenWay *way)
 
 /* Where the figures are drawn, and where they stand. */
 static EvenWay drawn_ways[FIGHTERS], ground_ways[FIGHTERS], effect_ways[EFFECT_SPRITES];
+/* Where the figures, and behind them the effect sprites, stood when the list was made or their sprites were last moved on
+   (BattleGfxFollowFigures). */
+static Point listed_at[FIGHTERS + EFFECT_SPRITES];
 
 void BattleGfxForgetWays(void)
 {
@@ -73,6 +77,30 @@ static unsigned frames_of(unsigned n)
                            figure->usual_speed * EVEN_DOT / (figure->usual_delay != 0 ? figure->usual_delay : 1));
 }
 
+/* What an effect sprite goes along with in the end: a figure, or FIGHTERS + an effect sprite, which may be itself. */
+static unsigned carrier_of(unsigned sprite)
+{
+    for (unsigned n = 0; n < EFFECT_SPRITES && effect_sprites[sprite].leader != LEADER_NONE; n++) {
+        if (effect_sprites[sprite].leader < FIGHTERS) {
+            return effect_sprites[sprite].leader;
+        }
+        sprite = (unsigned)(effect_sprites[sprite].leader - LEADER_SPRITE) % EFFECT_SPRITES;
+    }
+    return FIGHTERS + sprite;
+}
+
+static unsigned effect_frames(unsigned sprite)
+{
+    unsigned carrier = carrier_of(sprite);
+    const Mover *mover;
+
+    if (carrier < FIGHTERS) {
+        return frames_of(carrier);
+    }
+    mover = sprite_mover(carrier - FIGHTERS);
+    return mover->moving && mover->step_delay != 0 && mover->step_delay <= EVEN_FRAMES_KEPT / 2 ? mover->step_delay : 1;
+}
+
 static void find_ways(void)
 {
     for (unsigned n = 0; n < FIGHTERS; n++) {
@@ -80,6 +108,7 @@ static void find_ways(void)
         const BattleFigure *figure = &figures[n];
         unsigned frames = frames_of(n);
 
+        listed_at[n] = (Point){ mover->x, mover->y };
         even_way_goes_on(&drawn_ways[n], figure->present, even(mover->x + figure->shift_x), even(mover->y + figure->shift_y),
                          frames);
         even_way_goes_on(&ground_ways[n], figure->present, even(mover->x), even(mover->y), frames);
@@ -87,13 +116,62 @@ static void find_ways(void)
     for (unsigned n = 0; n < EFFECT_SPRITES; n++) {
         const Mover *mover = sprite_mover(n);
         const EffectSprite *effect = &effect_sprites[n];
-        bool hangs = effect->leader < FIGHTERS;
-        unsigned frames = hangs ? frames_of(effect->leader)
-                        : mover->moving && mover->step_delay != 0 && mover->step_delay <= EVEN_FRAMES_KEPT / 2
-                        ? mover->step_delay : 1;
 
+        listed_at[FIGHTERS + n] = (Point){ mover->x, mover->y };
         even_way_goes_on(&effect_ways[n], action_show.playing && effect->shown && effect->play.frames_left != 0,
-                         even(mover->x + effect->shift_x), even(mover->y + effect->shift_y), frames);
+                         even(mover->x + effect->shift_x), even(mover->y + effect->shift_y), effect_frames(n));
+    }
+}
+
+static void move_sprites(unsigned figure, Point more)
+{
+    enum { PARTS = 256 };
+
+    for (unsigned n = 0; n < SPRITES; n++) {
+        if (picture.sprites[n].shown && picture.sprites[n].figure == figure) {
+            picture.sprites[n].fine_x = (s16)(picture.sprites[n].fine_x + more.x * PARTS);
+            picture.sprites[n].fine_y = (s16)(picture.sprites[n].fine_y + more.y * PARTS);
+        }
+    }
+}
+
+/* Moves on what is drawn at a mover: a figure's sprites, or an effect sprite's, and all that goes along with it. Who is shown
+   behind his place comes there by himself, and who is put elsewhere is there with the next frame. */
+static void follow(unsigned number, const Mover *mover, const EvenWay *way)
+{
+    enum { ELSEWHERE = EVEN_SET_ELSEWHERE / EVEN_DOT };
+    Point more = { (s16)(mover->x - listed_at[number].x), (s16)(mover->y - listed_at[number].y) };
+
+    if ((more.x == 0 && more.y == 0) || abs(more.x) > ELSEWHERE || abs(more.y) > ELSEWHERE || !way->known
+        || way->frames != 1) {
+        return;
+    }
+    listed_at[number] = (Point){ mover->x, mover->y };
+    if (number < FIGHTERS) {
+        move_sprites(OF_FIGURE + number, more);
+        move_sprites(OF_GROUND + number, more);
+    }
+    for (unsigned n = 0; n < EFFECT_SPRITES; n++) {
+        if (carrier_of(n) == number) {
+            move_sprites(OF_EFFECT + n, more);
+        }
+    }
+}
+
+/* The last bit of a run or a leap comes from the script, which has its turn when the list of sprites is made already. By
+   the list he would stand still for a step and then make up for it. A pose is as the list has it. */
+void BattleGfxFollowFigures(void)
+{
+    if (!action_show.playing) {
+        return;
+    }
+    for (unsigned n = 0; n < FIGHTERS; n++) {
+        follow(n, figure_mover(n), &ground_ways[n]);
+    }
+    for (unsigned n = 0; n < EFFECT_SPRITES; n++) {
+        if (carrier_of(n) == FIGHTERS + n) {
+            follow(FIGHTERS + n, sprite_mover(n), &effect_ways[n]);
+        }
     }
 }
 

@@ -12,7 +12,7 @@
 #include "world/world_people.h"
 #include "world/world_scripts.h"
 
-static const FrameWork world_frame_work = { WorldFrameWork, 0 };
+static const FrameWork world_frame_work = { .run = WorldFrameWork, .frames_late = 0 };
 
 /*
  * @routine C2:000F WorldStart

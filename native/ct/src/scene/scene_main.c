@@ -221,7 +221,7 @@ static void begin(void)
  */
 Flow SceneRun(void)
 {
-    static const FrameWork frame_work = { SceneFrameWork, 1 };
+    static const FrameWork frame_work = { .run = SceneFrameWork, .frames_late = 1 };
     enum { START, RUNS, MOVIE, MOVIE_AFTER, STANDS };
     FlowStep *step = FLOW_ENTER_PLAIN();
 

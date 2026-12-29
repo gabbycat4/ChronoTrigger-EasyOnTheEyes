@@ -18,7 +18,7 @@ u8 party_count, members_count, members_shown_count;
 u16 low_hit_points[CHARACTERS];
 bool menu_question_open;
 
-static const FrameWork menu_frame_work = { MenuFrameWork, 0 };
+static const FrameWork menu_frame_work = { .run = MenuFrameWork, .frames_late = 0 };
 static const FrameWork *callers_work;   /* whose the screen was */
 STATE_LINK(callers_work);
 static u8 opened_for;                   /* the shop, or who is to be named */

@@ -98,7 +98,7 @@ STEP 3d, THE WORLD MAP: DONE Dec 28. She says: everything seemed great
   Flying with the Epoch TESTED afterwards with a downloaded save: 1/2 dot in every picture, all directions, clouds even, nothing slides.
   NOT TESTED: the Dactyls, scenes on the world map.
 
-STEP 3e, BATTLES (Dec 28): written and tested, waits for her eyes
+STEP 3e, BATTLES: DONE Dec 29. She says: everything seems fantastic; the boss was perhaps a little off, hard to tell (see the next part)
   Fighters stand on whole dots, and most enemies go one dot every 4 frames (usual_delay, usual_speed). They get the same evening-out as walkers.
   That code moved out of field/sprite_list.c into eyes/even_way.c, used by both; its state stays with field/ and btlgfx/, so run-ahead and quick saves have it.
   btlgfx/battle_sprite_list.c: every sprite has a name: figure (with its leap), shadow and state mark (by the ground), effects, damage numbers, menu hands.
@@ -114,3 +114,20 @@ STEP 3e, BATTLES (Dec 28): written and tested, waits for her eyes
     --ahead-check: the same as before this step.
   NOT TESTED: bosses made of several parts, the last battle, most techs, the real graphics card.
   Her downloaded saves (.srm of the SNES) are converted: ChronoTrigger_work/srm-converter, copies to play with in ChronoTrigger_work/test-saves.
+
+STEP 4a, CALM FLASHES AND THE COMFORT PAGE (Dec 29): written and tested, waits for her eyes
+  Her wish: only the flashes of critical hits and of a dying boss, with a toggle. The others do not trouble her, so they stay as they are.
+  Pause screen: a row "Comfort" opens the page "Easy on the Eyes" (PAGE_EYES). First row: Flashes, Calm / Original. Calm is the usual. New rows go there.
+  The choices are in eyes.sav beside the saved games (eyes/comfort.c). Her controls in settings.sav stay as they are.
+  MEASURED (light of the whole picture, 0 to 1): a critical hit is 2 sudden flashes, 0.05 to 0.19 within one step, 0.6 s apart. A boss's end is 3 flashes up to
+    0.64 (effect 0x38) or 0.90 (effect 0x40). Sudden rises of more than 0.05: before 2, 3, 3. Calm: 0, 0, 0.
+  HOW: MovingColours.unseen: the flash runs its time (scripts wait for it) but is painted without its white. Set in BattleGfxStartFlash for a critical blow and in
+    BattleGfxScreenColorChange for the two effects that only bosses go in. The boss's own slow glow and the darkened room stay.
+  TESTED: Original: 1960 of 1960 pictures as the author's, bit for bit (critical, both endings). The game's steps are the same with Calm.
+  NOT CALMED, on purpose: magic, techs, story scenes, bosses who end in a story scene. More of them can become rows (step 8).
+
+  THE BOSS WHO WAS A LITTLE OFF: a charge or leap ran out one step before the script put the fighter on its last spot: he stood still for 1/60 s, then made up for
+    3 to 7 dots. The original does that too. BattleGfxFollowFigures (FrameWork.ends) lets the gliding picture go there in the same step.
+  TESTED: Yakra and 11 other bosses put into a room, and three ordinary fights, 15 fights of 1500 steps: 11 such halts before, 0 now. 91,468 looks at who stands: none slides.
+    CT_GLIDE=0 and Original: 900 of 900 pictures as the author's.
+  OPEN: a hop that a script does in steps of two frames (Nizbel) still shows its halves.

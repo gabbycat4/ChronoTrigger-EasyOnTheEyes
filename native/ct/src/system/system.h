@@ -31,6 +31,7 @@ typedef struct FrameWork {
     void (*run)(void);
     u8 frames_late;                     /* from the frame that reads a button to the first that shows its answer: 0 when
                                            the main program draws into the picture itself */
+    void (*ends)(void);                 /* NULL, or what is still to be done to the picture behind the frame's flow */
 } FrameWork;
 
 /* The frame work from the next frame on; NULL for none. Hands back the one before, for a program that lends the

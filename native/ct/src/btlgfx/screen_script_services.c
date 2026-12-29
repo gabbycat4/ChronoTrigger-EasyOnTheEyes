@@ -6,6 +6,7 @@
 #include "btlgfx/btlgfx_figures.h"
 #include "btlgfx/btlgfx_screen.h"
 #include "btlgfx/btlgfx_scripts.h"
+#include "eyes/comfort.h"
 #include "sound/sound.h"
 
 /* ---- the frame's work ---- */
@@ -116,6 +117,15 @@ void BattleGfxScreenColorsFromVariable(ScreenScript *own, const u8 *operands)
     load_colours((u8)script.variables[COLOURS]);
 }
 
+/* Whether a change is a white flash of the place in the effect that a boss goes in: it begins at its brightest. The slow glow of
+   the boss himself is another one, of the sprites' colours. */
+static bool flash_of_an_end(const MovingColours *move)
+{
+    return (screen_effect.number == EFFECT_VANISHES || screen_effect.number == EFFECT_SPECIAL_END)
+           && move->kind == COLOURS_LIGHTEN && move->first < SPRITE_COLOURS && move->level != 0
+           && move->level >= move->end_level;
+}
+
 /*
  * @routine CD:29E3 BattleGfxScreenColorChange
  * WHAT IT DOES: Starts a change of a run of colours, such as a fade, which goes on by itself. Operands: the kind in the
@@ -127,13 +137,16 @@ void BattleGfxScreenColorChange(ScreenScript *own, const u8 *operands)
 {
     enum { WHICH_SLOT = 0x07, LOWER_HALF = 0x0F };
 
+    MovingColours *move = &moving_colours[MOVING_COLOURS - 1 - (operands[5] & WHICH_SLOT)];
+
     (void)own;
-    moving_colours[MOVING_COLOURS - 1 - (operands[5] & WHICH_SLOT)] = (MovingColours){
+    *move = (MovingColours){
         .kind = operands[0] >> 4, .steps = 1, .parts = operands[0] & LOWER_HALF,
         .first = operands[1], .count = operands[2], .level = operands[3], .end_level = operands[4],
         .step = (u8)(operands[5] & ~WHICH_SLOT), .frames = operands[6] & LOWER_HALF, .clock = operands[6] >> 4,
         .object = NO_OBJECT
     };
+    move->unseen = flash_of_an_end(move) && comfort_calm_flashes();
 }
 
 /*
