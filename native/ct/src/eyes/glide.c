@@ -179,25 +179,35 @@ GlideWay glide_sprite(const Sprite *sprite)
 }
 
 /* An edge between two dots: the first dot that is wholly inside. */
-static s16 first_inside(s16 now, s16 then)
+static s16 first_inside(s32 now, s32 then)
 {
-    s32 at = now * PARTS + part_of((then - now) * PARTS);
+    s32 at = now + part_of(then - now);
 
     return (s16)((at + PARTS - 1) >> 8);
 }
 
-static s16 last_inside(s16 now, s16 then)
+static s16 last_inside(s32 now, s32 then)
 {
-    return (s16)((now * PARTS + part_of((then - now) * PARTS)) >> 8);
+    return (s16)((now + part_of(then - now)) >> 8);
 }
+
+/* An edge with its fraction. */
+static s32 fine_edge(s16 whole, s16 fine) { return whole * PARTS + fine; }
 
 PictureCut glide_cut(void)
 {
     const PictureCut *now = &last->cut, *then = &before->cut;
 
-    if (!on || back == 0 || !last->cut_on || !before->cut_on) {
+    if (!on || !last->cut_on) {
         return picture.cut;
     }
-    return (PictureCut){ .left = first_inside(now->left, then->left), .right = last_inside(now->right, then->right),
-                         .top = first_inside(now->top, then->top), .foot = last_inside(now->foot, then->foot) };
+    if (!before->cut_on) {
+        then = now;
+    }
+    return (PictureCut){
+        .left = first_inside(fine_edge(now->left, now->fine_left), fine_edge(then->left, then->fine_left)),
+        .right = last_inside(fine_edge(now->right, now->fine_right), fine_edge(then->right, then->fine_right)),
+        .top = first_inside(fine_edge(now->top, now->fine_top), fine_edge(then->top, then->fine_top)),
+        .foot = last_inside(fine_edge(now->foot, now->fine_foot), fine_edge(then->foot, then->fine_foot))
+    };
 }

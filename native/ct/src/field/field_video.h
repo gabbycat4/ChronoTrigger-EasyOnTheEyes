@@ -148,6 +148,17 @@ extern s16 field_slide_x, field_slide_y;
 typedef struct FieldCut { s16 left, right, top, foot; } FieldCut;
 extern FieldCut field_cut;
 
+/* How far the camera that is shown is from the game's, in 256ths of a dot, and how much further to the right and down the
+   place's edges are seen for it (field_camera.c). For a picture that glides. */
+typedef struct FieldEase { s16 x, y; FieldCut cut; } FieldEase;
+extern FieldEase field_ease;
+void FieldCameraForget(void);           /* a place begins */
+void FieldCameraWent(int x, int y);     /* the view has made a step, in 16ths of a dot */
+void FieldCameraGoesOn(void);           /* a frame on, behind FieldViewFit */
+/* An ease that shows nothing past the place that the game's camera does not (field_view.c). */
+int FieldEaseWithin(bool across, int ease);
+void FieldCutEase(void);                /* field_ease.cut */
+
 /* ---- field_video.c ---- */
 
 void FieldPictureStart(void);           /* the sets, the maps and the mode; what is in them stays */

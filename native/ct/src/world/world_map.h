@@ -164,6 +164,10 @@ void WorldReadMark(void);               /* into world_map.mark_value */
 /* ---- the screen (engine_start.c, map_keep.c) ---- */
 
 void WorldSetScreen(void);              /* the layers, sprites and settings that a world begins with; dark */
+/* How far the camera that is shown is from the game's, in 256ths of a dot, for a picture that glides (eyes/ease.h);
+   WorldShowLayers finds it. */
+typedef struct WorldEase { s16 x, y; } WorldEase;
+extern WorldEase world_ease;
 void WorldShowLayers(void);             /* each frame: the picture's scrolls by the layers' places */
 /* Before another screen, and after it: the objects, the colours and all that scripts have set of the picture. The tiles
    and maps of a world stay in place, since no other screen has them. */

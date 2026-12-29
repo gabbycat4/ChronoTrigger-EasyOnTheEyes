@@ -1,6 +1,7 @@
 /* sprite_list.c: the sprites of a place, put together from the objects' own every frame in the order that lets who
    stands lower hide who stands higher. First come the objects before all others, then the ordinary ones, and last those
    behind all others. */
+#include "eyes/comfort.h"
 #include "eyes/even_way.h"
 #include "field/field_map.h"
 #include "field/field_objects.h"
@@ -17,7 +18,8 @@ static bool waits_beside(const FieldObject *object)
  * An object's place is known to a 16th of a dot, and the game shows the whole dots of it. Most people walk 7 parts of 16 in
  * a frame, and so are seen to go a dot, to stand, to go. Gliding, they are shown where they are, and evenly: a script has its
  * turn every few frames, four for most, and on the last tile a walker goes a dot in one frame and stands for the others.
- * The party goes as the pad has it, and who jumps is shown where they are. */
+ * The party goes as the pad has it, but for the rests of an even slanting way (map_scroll_frame.c), and who jumps is shown
+ * where they are. */
 static EvenWay object_ways[FIELD_OBJECTS];
 
 static void find_ways(void)
@@ -26,8 +28,8 @@ static void find_ways(void)
         const FieldObject *object = &field_objects[number];
         EvenWay *way = &object_ways[number];
         int went = even_way_went(way, object->x, object->y);
-        unsigned frames = object_is_party(object) || object->jumps
-                        ? 1 : even_way_frames(object->script_delay, went > STEP_DOT ? went : object->speed);
+        unsigned frames = object->jumps ? 1 : object_is_party(object) ? walk_step.evened != 0 ? SLANT_TURN : 1
+                        : even_way_frames(object->script_delay, went > STEP_DOT ? went : object->speed);
 
         even_way_goes_on(way, object->has_sprites, object->x, object->y, frames);
     }

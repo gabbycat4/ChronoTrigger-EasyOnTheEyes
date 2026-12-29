@@ -115,7 +115,7 @@ STEP 3e, BATTLES: DONE Dec 29. She says: everything seems fantastic; the boss wa
   NOT TESTED: bosses made of several parts, the last battle, most techs, the real graphics card.
   Her downloaded saves (.srm of the SNES) are converted: ChronoTrigger_work/srm-converter, copies to play with in ChronoTrigger_work/test-saves.
 
-STEP 4a, CALM FLASHES AND THE COMFORT PAGE (Dec 29): written and tested, waits for her eyes
+STEP 4a, CALM FLASHES AND THE COMFORT PAGE: DONE Dec 29. She says: Frog gets many critical hits, we are good (no boss tried yet)
   Her wish: only the flashes of critical hits and of a dying boss, with a toggle. The others do not trouble her, so they stay as they are.
   Pause screen: a row "Comfort" opens the page "Easy on the Eyes" (PAGE_EYES). First row: Flashes, Calm / Original. Calm is the usual. New rows go there.
   The choices are in eyes.sav beside the saved games (eyes/comfort.c). Her controls in settings.sav stay as they are.
@@ -131,3 +131,23 @@ STEP 4a, CALM FLASHES AND THE COMFORT PAGE (Dec 29): written and tested, waits f
   TESTED: Yakra and 11 other bosses put into a room, and three ordinary fights, 15 fights of 1500 steps: 11 such halts before, 0 now. 91,468 looks at who stands: none slides.
     CT_GLIDE=0 and Original: 900 of 900 pictures as the author's.
   OPEN: a hop that a script does in steps of two frames (Nizbel) still shows its halves.
+
+STEP 4b, THE GENTLE CAMERA AND EVEN DIAGONALS (Dec 29): written and tested, waits for her eyes
+  CAMERA (eyes/ease.c, field/field_camera.c, world/map_scroll.c): Gentle (usual), Soft, Instant. The shown camera is at the weighted middle of the places that the
+    game's camera had in the last 13 (Gentle) or 27 (Soft) frames. So it never overshoots, both directions ease together, and it ends exactly where the game's is.
+    Behind by 6 dots walking and 12 running (Gentle), 13 and 26 (Soft); at rest after 0.2 and 0.45 s.
+    Only the picture: field_map and field_screen are unchanged. The ease goes into Layer.fine and so to all who stand on the ground. Backdrops of half speed have half.
+    It goes by the steps of MapLayerTravel, so a view that a script puts elsewhere is a cut; so is coming out of the dark. It shows nothing past a place's edge
+    that the game's camera would not (FieldEaseWithin). The black edges go along with their fractions (PictureCut.fine_...).
+  DIAGONALS (map_scroll_frame.c): Original (usual) or Even. Even: on a slanting way the whole party rests in 2 frames of 7: 0.714 dots each way, 1.01 altogether.
+    Every step made is the original's own on whole dots, so walls, doors and scripts see nothing new. This one changes the game a little, the only row that does.
+    The picture takes 7 frames together (party) and 7 or a multiple (camera), so nothing of the rests is seen. Along a wall it is full speed.
+  TESTED: biggest change of the ground's speed in one step, walking, running, stopping, diagonals: Instant 2.0 dots, Gentle 0.28, Soft 0.14. World map: 1.0, 0.14, 0.07.
+    162 places: nobody slides (247,436 looks at who stands: the same with Gentle and Instant). World map 9,052 looks: none.
+    Instant with Original: 300 of 300 pictures as before in a place, 300 of 300 on the world map. CT_GLIDE=0 with Gentle or Soft: 300 of 300 each.
+    Even: random walks in 7 places, the party stays together as before. --ahead-check: as before.
+  NOT TESTED: long story scenes with a moving camera, the credits, the real graphics card. Party members whom a scene walks still have the halts of their scripts.
+  HER VIDEO (Diaganolrunningglitch.mp4, Dec 29): running on a diagonal with Even, Crono flipped to a standing picture every 3 or 4 steps. My fault: in the frames in
+    which the party rests, picture_run (field/party_pictures.c) took him for somebody who runs against a wall (ANIMATION_RUN_HELD). Only the leader, only running.
+    Mended: a rest counts as getting on. My tests had looked at places only, never at which picture somebody wears; now they do (step4b-tools/anim.py).
+    TESTED, four diagonals run and walked: changes of animation of the leader while running 116 before, 0 now; changes of pose 36, as in the original.

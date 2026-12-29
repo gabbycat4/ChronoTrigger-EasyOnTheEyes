@@ -1,5 +1,6 @@
 /* map_scroll_frame.c: a frame of walking and scrolling: from the step that the pad, the ground or a script asks for to
    the dots that each of the map's three layers goes, and the bringing of the view to a whole tile. */
+#include "eyes/comfort.h"
 #include "field/field_events.h"
 #include "field/field_frame.h"
 
@@ -25,6 +26,34 @@ static void leader_step_at_edges(void)
 }
 
 /*
+ * Easy on the Eyes: even slanting ways (eyes/comfort.h). As in the original, a slanting step is a full one both ways, and so
+ * 1.41 times as long as a straight one. For the same speed in all directions the whole party rests in 2 frames of 7 then: each
+ * step that is made is the original's own, on whole dots, for the walls and all else that looks where the leader is. The
+ * picture takes the places of 7 frames together, which leaves nothing to be seen of the rests.
+ *
+ * Whether the way is slanting is seen by the step before: along a wall the leader goes on at full speed.
+ */
+static bool rests_on_slant(void)
+{
+    enum { FIRST_REST = 3 };
+    bool slanting = walk_step.leader_x != 0 && walk_step.leader_y != 0 && field_party.player_control
+                    && walk_step.push_x == 0 && walk_step.push_y == 0;
+
+    if (walk_step.rests) {              /* the step before was none: the one before that was slanting */
+        slanting = true;
+    }
+    walk_step.rests = false;
+    if (!slanting || !comfort_even_slants()) {
+        walk_step.slant_frame = 0;
+        walk_step.evened = walk_step.evened > 0 ? (u8)(walk_step.evened - 1) : 0;
+        return false;
+    }
+    walk_step.evened = SLANT_TURN;
+    walk_step.slant_frame = (u8)(walk_step.slant_frame % SLANT_TURN + 1);
+    return walk_step.slant_frame == FIRST_REST || walk_step.slant_frame == SLANT_TURN;
+}
+
+/*
  * @routine C0:881E MapWalkAndScroll, C0:88E5 MapStepFromGround
  * WHAT IT DOES: One frame of the player's walking and the map's scrolling.
  * HOW: The step begins as the push of the ground stood on. The pad adds to it when the player has control, the walls
@@ -33,12 +62,18 @@ static void leader_step_at_edges(void)
  */
 void MapWalkAndScroll(void)
 {
+    bool rests = rests_on_slant();
+
     field_party.talk = NO_OBJECT;
     walk_step.x = walk_step.push_x;
     walk_step.y = walk_step.push_y;
     walk_step.pad_x = walk_step.pad_y = 0;
     if (dialogue.choice == CHOICE_NONE && field_party.player_control) {
         MapWalkByPad();
+    }
+    if (rests && walk_step.pad_x != 0 && walk_step.pad_y != 0) {
+        walk_step.rests = true;
+        walk_step.x = walk_step.y = 0;
     }
     if (field_map.scrolls) {
         MapStepAgainstWalls();
@@ -160,6 +195,7 @@ void MapLayerTravel(void)
         step_to_goals();
     }
     shake();
+    FieldCameraWent(walk_step.x, walk_step.y);
     for (unsigned layer = 0; layer < FIELD_LAYERS; layer++) {
         MapLayer *of = &field_map.layers[layer];
         int step_x = of->on_its_own ? 0 : walk_step.x, step_y = of->on_its_own ? 0 : walk_step.y;

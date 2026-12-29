@@ -195,7 +195,10 @@ enum { SIDE_GROUND_CELLS = 4, SIDE_GROUND_FIRST = 7, SIDE_GROUND_END = 215 };
 enum { SIDE_PICTURE_COLUMNS = 64, SIDE_PICTURE_ROWS = 40, SIDE_PICTURE_ABOVE = 4 };
 
 /* The columns and rows from the first to the last that are shown, all four of them included. */
-typedef struct PictureCut { s16 left, right, top, foot; } PictureCut;
+typedef struct PictureCut {
+    s16 left, right, top, foot;
+    s16 fine_left, fine_right, fine_top, fine_foot;     /* what is to be added in a picture that glides, 256ths */
+} PictureCut;
 
 enum { WINDOW_HAS_COLUMNS, WINDOW_HAS_EDGES, WINDOW_HAS_ROWS };
 

@@ -1,4 +1,6 @@
 /* sprites.c: the pictures of a frame, from front to back, as sprites. */
+#include <stdlib.h>
+
 #include "data/world_script_tables.h"
 #include "input/touch.h"
 #include "video/picture.h"
@@ -138,7 +140,8 @@ static GlideMore glide_more(const Shown *of)
     x = WorldOnScreenX(x >> 8) * 256 + (x & 0xFF) - picture.layer[LAYER_2].scroll_x_part - (of->x * 256 + of->x_part);
     y = WorldOnScreenY(y >> 8) * 256 + (y & 0xFF) - picture.layer[LAYER_2].scroll_y_part - (of->y * 256 + of->y_part);
     /* never so far, but where it is just as near the other way round the world */
-    return (GlideMore){ (s16)(x > -0x4000 && x < 0x4000 ? x : 0), (s16)(y > -0x4000 && y < 0x4000 ? y : 0) };
+    return (GlideMore){ (s16)((x > -0x4000 && x < 0x4000 ? x : 0) - world_ease.x),
+                        (s16)((y > -0x4000 && y < 0x4000 ? y : 0) - world_ease.y) };
 }
 
 /*
@@ -150,13 +153,15 @@ static void lay_out(const Shown *of, int x, int y)
 {
     GlideMore more = glide_more(of);
     int size = of->large ? picture.sprite_large : picture.sprite_small;
+    int aside = of->on_map ? (abs(world_ease.x) + 255) / 256 : 0;       /* seen so far past the edges */
+    int below = of->on_map ? (abs(world_ease.y) + 255) / 256 : 0;
     const WorldPart *part = &world_parts[world_pictures[of->picture].first];
 
     for (unsigned n = 0; n < of->parts; n++, part++) {
         int left = x + part->x, top = y + part->y;
 
-        if (left <= picture_first_column() - size || left > picture_last_column()
-            || top < picture_first_line() - size || top > picture_last_line()) {
+        if (left <= picture_first_column() - size - aside || left > picture_last_column() + aside
+            || top < picture_first_line() - size - below || top > picture_last_line() + below) {
             continue;
         }
         add_sprite((Sprite){

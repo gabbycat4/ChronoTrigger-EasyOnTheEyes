@@ -165,6 +165,9 @@ void PartyFollowerStep(unsigned member)
         return;
     }
     object->step_x = object->step_y = 0;
+    if (walk_step.rests) {
+        return;
+    }
     behind = (unsigned)(field_party.trail_places[member - 1] - *place + TRAIL_STEPS) % TRAIL_STEPS;
     if (behind < (leader_moves ? GAP_WALKING : GAP_STANDING)) {
         wait_picture(object, &field_party.trail[*place]);

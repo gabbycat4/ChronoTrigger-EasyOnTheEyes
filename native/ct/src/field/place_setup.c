@@ -109,6 +109,7 @@ void FieldResetState(void)
     reset_party();
     reset_screen();
     reset_dialogue();
+    FieldCameraForget();
 }
 
 /*

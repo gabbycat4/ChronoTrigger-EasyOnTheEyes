@@ -32,11 +32,11 @@ static void picture_walk(FieldObject *member)
 /*
  * @routine C0:A18C PartyPictureRun
  * WHAT IT DOES: Gives a member the running picture, or the leader another one when he runs without getting on, unless
- *   the ground pushes him.
+ *   the ground pushes him. Who rests for a frame on an even slanting way (map_scroll_frame.c) does get on.
  */
 static void picture_run(FieldObject *member, bool pushed)
 {
-    bool gets_on = walk_step.leader_x != 0 || walk_step.leader_y != 0;
+    bool gets_on = walk_step.leader_x != 0 || walk_step.leader_y != 0 || walk_step.rests;
 
     restart_idle_time();
     set_picture(member, member == party_object(0) && !gets_on && !pushed ? ANIMATION_RUN_HELD : ANIMATION_RUN);

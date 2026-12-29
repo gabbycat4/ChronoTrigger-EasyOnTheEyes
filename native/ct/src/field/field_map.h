@@ -106,6 +106,9 @@ typedef struct WalkStep {
     s8 leader_x, leader_y;              /* what the leader itself goes; $7E1D32 */
     bool on_ladder, is_pushed;          /* $7E1D34 bits 2 and 3 */
     u8 leader_height;                   /* $7E0155 */
+    bool rests;                         /* the party rests in this frame of an even slanting way (map_scroll_frame.c); */
+    u8 slant_frame;                     /* which of SLANT_TURN frames it is, from 1 on */
+    u8 evened;                          /* so many frames more the party's places are taken together for it */
 } WalkStep;
 extern WalkStep walk_step;
 

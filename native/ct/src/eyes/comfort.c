@@ -4,14 +4,16 @@
 #include "eyes/comfort.h"
 #include "nshvc/nshvc.h"
 
-/* A new choice goes to the end, and FILE_VERSION stays: a file from before is shorter, and that choice is as usual. */
-enum { FILE_VERSION = 1 };
+/* A new row goes to the end, and FILE_VERSION stays: a file from before is shorter or has 0 there, which is what is usual. */
+enum { FILE_VERSION = 1, ROWS_MOST = 32 };
 typedef struct SavedComfort {
     u32 version;
-    u8 full_flashes;                    /* 0 is what is usual, here and in what comes after */
+    u8 rows[ROWS_MOST];
 } SavedComfort;
+_Static_assert((int)COMFORTS <= (int)ROWS_MOST, "each has its byte");
 
 static const char comfort_file[] = "eyes.sav";
+static const u8 choices[COMFORTS] = { [COMFORT_FLASHES] = 2, [COMFORT_CAMERA] = 3, [COMFORT_SLANTS] = 2 };
 static SavedComfort chosen = { .version = FILE_VERSION };
 
 void comfort_start(void)
@@ -19,18 +21,23 @@ void comfort_start(void)
     SavedComfort file;
 
     memset(&file, 0, sizeof file);
-    if (nshvc_save_read(comfort_file, &file, sizeof file) > (int)sizeof file.version && file.version == FILE_VERSION) {
-        chosen = file;
+    if (nshvc_save_read(comfort_file, &file, sizeof file) <= (int)sizeof file.version || file.version != FILE_VERSION) {
+        return;
+    }
+    chosen = file;
+    for (unsigned row = 0; row < COMFORTS; row++) {
+        if (chosen.rows[row] >= choices[row]) {
+            chosen.rows[row] = 0;
+        }
     }
 }
 
-bool comfort_calm_flashes(void)
-{
-    return chosen.full_flashes == 0;
-}
+unsigned comfort_of(Comfort row) { return chosen.rows[row]; }
 
-void comfort_switch_flashes(void)
+unsigned comfort_choices(Comfort row) { return choices[row]; }
+
+void comfort_choose(Comfort row, unsigned choice)
 {
-    chosen.full_flashes = chosen.full_flashes == 0;
+    chosen.rows[row] = (u8)(choice % choices[row]);
     nshvc_save_write(comfort_file, &chosen, sizeof chosen);
 }

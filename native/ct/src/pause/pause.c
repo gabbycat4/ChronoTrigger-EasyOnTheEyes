@@ -1,5 +1,4 @@
 /* pause.c: the pause screen: when it opens and closes, moving about on it, and what choosing does (pause.h). */
-#include "eyes/comfort.h"
 #include "input/controls.h"
 #include "input/touch.h"
 #include "movie/movie.h"
@@ -77,13 +76,23 @@ static u8 moves_of(u8 held, u8 pressed)
     return 0;
 }
 
+static bool is_comfort(PauseItem item) { return item >= ITEM_COMFORT && item < ITEM_BACK; }
+
+/* A row of the page Easy on the Eyes goes round through what there is to choose from. */
+static void next_choice(PauseItem item, bool back)
+{
+    Comfort row = (Comfort)(item - ITEM_COMFORT);
+
+    comfort_choose(row, comfort_of(row) + (back ? comfort_choices(row) - 1 : 1));
+}
+
 static void move(u8 moves)
 {
     if (moves == 0) {
         return;
     }
-    if (shows.chosen == ITEM_FLASHES && !(moves & (PAUSE_UP | PAUSE_DOWN))) {    /* from one of the two to the other */
-        comfort_switch_flashes();
+    if (is_comfort(shows.chosen) && !(moves & (PAUSE_UP | PAUSE_DOWN))) {
+        next_choice(shows.chosen, (moves & PAUSE_LEFT) != 0);
         return;
     }
     shows.asks_again = ITEM_NONE;
@@ -172,6 +181,10 @@ static void choose(PauseItem item)
     if (item != ITEM_TITLE && item != ITEM_QUIT) {
         shows.asks_again = ITEM_NONE;
     }
+    if (is_comfort(item)) {
+        next_choice(item, false);
+        return;
+    }
     switch (item) {
     case ITEM_RESUME:
         close_screen();
@@ -200,10 +213,7 @@ static void choose(PauseItem item)
         settings_switch_language();
         break;
     case ITEM_EYES:
-        go_to(PAGE_EYES, ITEM_FLASHES);
-        break;
-    case ITEM_FLASHES:
-        comfort_switch_flashes();
+        go_to(PAGE_EYES, ITEM_COMFORT);
         break;
     case ITEM_TITLE:
         if (chosen_twice(item)) {

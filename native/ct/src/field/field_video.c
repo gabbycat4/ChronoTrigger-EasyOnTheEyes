@@ -68,6 +68,12 @@ static s16 fine_place(const MapLayer *of, s32 place, s8 rest, s32 shown_at)
     return shown_at == (of->half_speed ? place >> 1 : place) ? (s16)parts : 0;
 }
 
+/* How much of the shown camera's ease a layer has: as much as it goes along with the view. */
+static int layer_ease(const MapLayer *of, int ease)
+{
+    return of->on_its_own ? 0 : of->half_speed ? ease / 2 : ease;
+}
+
 /* A layer's scroll. The rows of the windows lie below the place's own in the same map, so that the place can not go round
    at the map's foot by itself: where it does within the picture, each line has a scroll of its own. */
 static void show_layer(int layer)
@@ -83,10 +89,10 @@ static void show_layer(int layer)
     shown->scroll_x = (s16)(across & (ROWS - 1));
     shown->scroll_y = (s16)scroll;
     shown->stays = false;
-    shown->fine_x = fine_place(&field_map.layers[layer], field_map.layers[layer].x, field_map.layers[layer].rest_x,
-                               field_screen.scroll_x[layer]);
-    shown->fine_y = fine_place(&field_map.layers[layer], field_map.layers[layer].y, field_map.layers[layer].rest_y,
-                               field_screen.scroll_y[layer]);
+    shown->fine_x = (s16)(fine_place(&field_map.layers[layer], field_map.layers[layer].x, field_map.layers[layer].rest_x,
+                                     field_screen.scroll_x[layer]) + layer_ease(&field_map.layers[layer], field_ease.x));
+    shown->fine_y = (s16)(fine_place(&field_map.layers[layer], field_map.layers[layer].y, field_map.layers[layer].rest_y,
+                                     field_screen.scroll_y[layer]) + layer_ease(&field_map.layers[layer], field_ease.y));
     if (scroll + last + 1 >= ROWS) {
         s32 *lines = picture_lines_tall((nshvc_line_field)(NSHVC_LINE_SCROLL_Y + layer));
 
@@ -117,6 +123,7 @@ void FieldScreenShow(void)
     picture.glides = GLIDES_NOT;
 
     FieldViewFit();
+    FieldCameraGoesOn();
     for (int layer = 0; layer < FIELD_LAYERS; layer++) {
         show_layer(layer);
     }
@@ -170,7 +177,11 @@ void FieldSpritesShow(void)
 
 void FieldCutShow(void)
 {
-    picture.cut = (PictureCut){ field_cut.left, field_cut.right, field_cut.top, field_cut.foot };
-    picture.cut_on = field_cut.left > picture_first_column() || field_cut.right < picture_last_column()
+    const FieldCut *more = &field_ease.cut;
+
+    picture.cut = (PictureCut){
+        field_cut.left, field_cut.right, field_cut.top, field_cut.foot, more->left, more->right, more->top, more->foot
+    };
+    picture.cut_on = (more->left | more->right | more->top | more->foot) != 0 || field_cut.left > picture_first_column() || field_cut.right < picture_last_column()
                      || field_cut.top > picture_first_line() || field_cut.foot < picture_last_line();
 }

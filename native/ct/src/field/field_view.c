@@ -105,6 +105,50 @@ void FieldViewFit(void)
     find_cut(DOWN, field_slide_y, bounds.top, bounds.bottom, &field_cut.top, &field_cut.foot);
 }
 
+/* The dot of layer 1 in the picture's column or on its line 0. */
+static int corner_of(Way way) { return own_dot(way) - (way == ACROSS ? field_slide_x : field_slide_y); }
+
+int FieldEaseWithin(bool across, int ease)
+{
+    enum { DOT = 256 };
+    Way way = across ? ACROSS : DOWN;
+    ViewBounds bounds = FieldViewBounds();
+    Reach seen = reach(way);
+    int first = across ? bounds.left : bounds.top, end = across ? bounds.right : bounds.bottom;
+    int corner = corner_of(way), least = first - seen.first, most = end - 1 - seen.last;
+
+    least = ((least < corner ? least : corner) - corner) * DOT;
+    most = ((most > corner ? most : corner) - corner) * DOT;
+    return ease < least ? least : ease > most ? most : ease;
+}
+
+/* find_cut for the camera that is shown, less what it has found for the game's. */
+static void ease_cut(Way way, int first, int end, int ease, const s16 *cut_first, const s16 *cut_last, s16 *more_first,
+                     s16 *more_last)
+{
+    enum { DOT = 256 };
+    Reach seen = reach(way);
+    int slide = (way == ACROSS ? field_slide_x : field_slide_y) * DOT - ease, corner = corner_of(way) * DOT + ease;
+    int from = first * DOT - corner, to = (end - 1) * DOT - corner;
+
+    from = from > slide ? slide : from;
+    to = to < slide + (seen.own - 1) * DOT ? slide + (seen.own - 1) * DOT : to;
+    from = from < seen.first * DOT ? seen.first * DOT : from;
+    to = to > seen.last * DOT ? seen.last * DOT : to;
+    *more_first = (s16)(from - *cut_first * DOT);
+    *more_last = (s16)(to - *cut_last * DOT);
+}
+
+void FieldCutEase(void)
+{
+    ViewBounds bounds = FieldViewBounds();
+
+    ease_cut(ACROSS, bounds.left, bounds.right, field_ease.x, &field_cut.left, &field_cut.right, &field_ease.cut.left,
+             &field_ease.cut.right);
+    ease_cut(DOWN, bounds.top, bounds.bottom, field_ease.y, &field_cut.top, &field_cut.foot, &field_ease.cut.top,
+             &field_ease.cut.foot);
+}
+
 /* A backdrop of half speed goes half as far as the picture does, as it does with the view. */
 static int layer_slide(int layer, int slide)
 {

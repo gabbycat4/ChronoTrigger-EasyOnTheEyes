@@ -5,6 +5,7 @@
 #ifndef CT_PAUSE_PANEL_H
 #define CT_PAUSE_PANEL_H
 
+#include "eyes/comfort.h"
 #include "input/controls.h"
 #include "system/types.h"
 
@@ -17,7 +18,8 @@ typedef enum PauseItem {
     ITEM_EYES,                          /* to the page Easy on the Eyes */
     ITEM_TITLE, ITEM_QUIT,
     ITEM_YES, ITEM_NO,                  /* the answers on the quick save's page */
-    ITEM_FLASHES, ITEM_BACK,            /* the rows of the page Easy on the Eyes (eyes/comfort.h) */
+    ITEM_COMFORT,                       /* the rows of the page Easy on the Eyes, by Comfort (eyes/comfort.h) */
+    ITEM_BACK = ITEM_COMFORT + COMFORTS,
     ITEMS, ITEM_NONE = ITEMS
 } PauseItem;
 
