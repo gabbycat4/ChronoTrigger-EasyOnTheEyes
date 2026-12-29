@@ -11,6 +11,60 @@ static bool waits_beside(const FieldObject *object)
     return !FieldInPlace(object->screen_x) && object->steps_left == 0 && !object->command_under_way;
 }
 
+/* ---- true places, for a picture that glides (eyes/glide.h) ----
+ *
+ * An object's place is known to a 16th of a dot, and the game shows the whole dots of it. Most people walk 7 parts of 16 in
+ * a frame, and so are seen to go a dot, to stand, to go. Gliding, they are shown where they are.
+ *
+ * But who stands is shown on a whole dot, as sharp and as true to the ground as in the game's own picture. So an object is
+ * shown `aside` from its true place: by as much as it takes to stand on the game's own dot when it comes into the picture. It
+ * walks on with that, evenly, whatever its speed; and when it has stood for a while where that is no whole dot, it is brought
+ * to the nearest one, so slowly that it is not seen. */
+enum { PLACES_A_DOT = STEP_DOT, PARTS_A_PLACE = 256 / PLACES_A_DOT, STANDS_FRAMES = 8 };
+
+typedef struct TruePlace {
+    u16 at;                             /* where it was the frame before */
+    s8 aside;                           /* 16ths of a dot: -16 to 16 */
+    u8 stood;                           /* frames, up to STANDS_FRAMES */
+} TruePlace;
+static struct { TruePlace x, y; bool known; } true_places[FIELD_OBJECTS];
+static struct { s16 x, y; } object_fine[FIELD_OBJECTS];
+
+/* What an object is shown more than the whole dots of its place, in 256ths of a dot. */
+static s16 fine_of(TruePlace *of, u16 at, bool known)
+{
+    int part = at % PLACES_A_DOT, off;
+
+    if (!known) {
+        of->aside = (s8)-part;
+        of->stood = STANDS_FRAMES;
+    } else if (of->at != at) {
+        of->stood = 0;
+    } else if (of->stood < STANDS_FRAMES) {
+        of->stood++;
+    }
+    of->at = at;
+    off = (part + of->aside + 2 * PLACES_A_DOT) % PLACES_A_DOT;     /* past a whole dot */
+    if (of->stood == STANDS_FRAMES && off != 0) {
+        bool back = off < PLACES_A_DOT / 2 ? of->aside > -PLACES_A_DOT : of->aside >= PLACES_A_DOT;
+
+        of->aside = (s8)(of->aside + (back ? -1 : 1));
+    }
+    return (s16)((part + of->aside) * PARTS_A_PLACE);
+}
+
+static void find_true_places(void)
+{
+    for (unsigned number = 0; number < FIELD_OBJECTS; number++) {
+        const FieldObject *object = &field_objects[number];
+        bool known = true_places[number].known && object->has_sprites;
+
+        object_fine[number].x = fine_of(&true_places[number].x, object->x, known);
+        object_fine[number].y = fine_of(&true_places[number].y, object->y, known);
+        true_places[number].known = object->has_sprites;
+    }
+}
+
 /*
  * @routine C0:B309 SpriteListAddObject, C0:B701 ObjectSpritesUpdate, C0:B788 ObjectMoveSprites4,
  *   C0:B8CA ObjectShowPose4, C0:BA65 ObjectMoveSprites8, C0:BCDC ObjectShowPose8, C0:BFF2 ObjectMoveSprites12,
@@ -36,7 +90,8 @@ static void add_object(u8 number)
             .x = (s16)(object->screen_x + part->dx), .y = (s16)(object->screen_y + part->dy),
             .tile = object_tile(number, n), .palette = (u8)(FIELD_FIGURE_PALETTES + number),
             .priority = object->look.size == LOOK_HUGE ? HUGE_PRIORITY : priority, .large = true, .shown = true,
-            .figure = (u8)(number + 1), .stands_x = object->screen_x, .stands_y = object->screen_y
+            .figure = (u8)(number + 1), .stands_x = object->screen_x, .stands_y = object->screen_y,
+            .fine_x = object_fine[number].x, .fine_y = object_fine[number].y
         };
     }
 }
@@ -52,6 +107,7 @@ void SpriteListBuild(void)
     static const u8 front_to_back[] = { DEPTH_BEFORE, DEPTH_ORDINARY, DEPTH_BEHIND };
 
     field_sprite_count = 0;
+    find_true_places();
     for (unsigned number = 0; number < FIELD_OBJECTS; number++) {
         object_rooms[number].listed = object_rooms[number].made;
     }

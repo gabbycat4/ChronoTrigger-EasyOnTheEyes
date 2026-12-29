@@ -48,7 +48,7 @@ STEP 2, THE FIX: DONE Dec 28. In the engine (step2-log/screen_clock.patch); gabb
     21 steps of 8: each time a menu or the world map opens (the run ahead goes from 1 to 0), the game's own.
     14 late pictures. Two short stops, 0.07 s at 296 s and 0.05 s at 963 s. The screen was the clock from the first second to the last.
 
-STEP 3a, THE GLIDE: THE MAP AND THE PARTY (Dec 28): written and tested, waits for her eyes
+STEP 3a, THE GLIDE: THE MAP AND THE PARTY: DONE Dec 28. She says: it looked great. Real PC, 571 s: 99.97 % of the steps in 4 pictures
   native/ct/src/eyes/glide.c, glide.h. Each picture is drawn on the way from the last step but one to the last, by "between" (1/4, 2/4, 3/4, 1).
   Never past it, nothing guessed. The picture is up to one step (17 ms) later for it.
   Layers go by their true place (256ths of a dot), so backgrounds of half speed and drifting clouds and water are even too (that was step 3c).
@@ -63,3 +63,12 @@ STEP 3a, THE GLIDE: THE MAP AND THE PARTY (Dec 28): written and tested, waits fo
     CT_GLIDE=0: 950 of 950 pictures the same as the author's, bit for bit
     a text box while the camera moves: still (1 of 255 in brightness on a tenth of its dots, some edge pixels a little more)
   NOT TESTED: the real graphics card, story scenes that move the camera, spot lights that follow somebody. Tools: ChronoTrigger_work/step3a-tools.
+
+STEP 3b, THE PEOPLE (Dec 28): written and tested, waits for her eyes
+  field/sprite_list.c: everybody is shown at their true place (FieldObject x, y, 16ths of a dot), not at its whole dots.
+  Who stands is shown on a whole dot, as sharp as before: on the game's own dot when they come into the picture. After a walk that ends between
+  two dots they wait 8 steps and are then brought to the nearest whole dot, 1/16 of a dot a step (at most 8 steps). At most 1 dot from the game's place.
+  Only the picture: walls, talking and scripts go by the game's own places.
+  TESTED: the old man at the fair, 240 Hz: 28/256 of a dot in every picture (before: move, stand, move). All 495 places, 480 steps each:
+    90,283 even steps of walkers, 55,727 of them at speeds that are not whole dots: every one shown exactly as long as it is.
+    CT_GLIDE=0: 900 of 900 pictures as before, bit for bit.

@@ -160,8 +160,8 @@ void FieldSpritesShow(void)
         sprite->y = (s16)(sprite->y + down);
         sprite->stands_x = (s16)(sprite->stands_x + right);
         sprite->stands_y = (s16)(sprite->stands_y + down);
-        sprite->fine_x = (s16)-picture.layer[LAYER_1].fine_x;   /* the ground's */
-        sprite->fine_y = (s16)-picture.layer[LAYER_1].fine_y;
+        sprite->fine_x = (s16)(sprite->fine_x - picture.layer[LAYER_1].fine_x);     /* the ground's */
+        sprite->fine_y = (s16)(sprite->fine_y - picture.layer[LAYER_1].fine_y);
     }
     picture.side_sprite_count = 0;
     for (unsigned object = 0; object < FIELD_OBJECTS; object++) {
