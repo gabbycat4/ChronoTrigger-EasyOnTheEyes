@@ -1,5 +1,9 @@
 # Chrono Trigger Builder
 
+> This is the original project's Builder. Easy on the Eyes is given away as an AppImage instead (`packaging/linux`), which uses the
+> converter in `src/convert`; that one makes the data of the American cartridge alone now, so **the Builder itself is not usable from this
+> repository**. The original is at [jeff-strutb/chronotrigger](https://github.com/jeff-strutb/chronotrigger).
+
 A native app for macOS, Windows and Linux that builds the native game (`native/ct`) from the player's own copies of
 it. It is for people who want to play, not to compile: nothing else has to be installed. Nothing in it is game data.
 

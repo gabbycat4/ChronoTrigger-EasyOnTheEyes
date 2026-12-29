@@ -183,7 +183,7 @@ STEP 5, STILL SOFTENING: DONE Dec 29, she committed it
   ON HER GRAPHICS CARD (pace5.txt, 7 minutes, 105462 pictures, 1440p, 240 Hz): the softening costs nothing one can see. 268 pictures over 6 ms, but 236 of them in ONE
     stretch, second 19 to 23 (not known what: something else on the computer?); the other 7 minutes have 32, as step 3 had 31. If there is ever a rough spot, look there first.
 
-STEP 7, ENGLISH ONLY (Dec 29): written and tested, waits for her
+STEP 7, ENGLISH ONLY: DONE Dec 29, committed. Her convert.py made exactly the expected game.dat in 1 min 48
   DATA: tools/convert.py reads the US cartridge alone (no share, no ver, no rom.jp any more). game.dat is FORMAT 3: 525 sections, each once, 25.6 MB; the old one ends the
     new program with a message, so convert.py has to run before the build. sha1 6c8a90b8184904f89f828f4ce9ce46e93cacf19a.
     Nothing the English game showed came from the Japanese cartridge but the kana on the pause screen.
@@ -195,6 +195,17 @@ STEP 7, ENGLISH ONLY (Dec 29): written and tested, waits for her
   NOT TESTED HERE: the scenery part (field_sides) made anew in one go (too long for the test machine; its converter only lost its version test): the sha1 above checks it.
   LEFT AS IT IS: src/ct, asm, config, setup.sh (the original's own build, both versions: a book to look things up in). References/Chrono Trigger (Japan).sfc is no longer read
     by the game's tools; only setup.sh asks for it.
-  OPEN: builder/ (the author's installer for other people) still makes the data for two languages, which this game refuses. To do with a release, if there is ever one.
+  (Done since, see step 9.) WAS OPEN: builder/ (the author's installer for other people) still makes the data for two languages, which this game refuses. To do with a release, if there is ever one.
   TOOLS: ChronoTrigger_work/step7-tools (asm.sh, acmp.py compare the compiled code; pk.sh the pictures; OPENM=2|3|6|0 opens shop, naming, save, load).
 HER WISH (Dec 29): the plasma TV / 60 Hz step is put off; it goes into the hand-off note at the end as outstanding. She plays on the computer.
+
+STEP 9, FRAME RATE ROW, APPIMAGE, README (Dec 29): written and tested, waits for her
+  FRAME RATE (Comfort page, COMFORT_PICTURES): Smooth (usual) or 60. 60 draws every picture with between = 1: each step where it has come to, all else as before.
+    The number behind Smooth is counted (eyes/rate.c), as the engine does not say it. TESTED: 60 is the picture of the whole step, 160 of 160.
+  APPIMAGE (packaging/linux): AppRun asks for the ROM (kdialog or zenity, or a terminal), ct-data (make_data.c with the Builder's converter, now for the US cartridge alone)
+    makes game.dat in 7 seconds in ~/.local/share/chrono-trigger-eote/data. sha1 of it: 6c8a90b8..., the same as convert.py's. A wrong file is refused with the reason.
+    make_appimage.sh compiles with zig's Clang 0.17.1 against glibc 2.31 (it really needs 2.27), refuses uncommitted changes, looks for the ROM's bytes in the result.
+    A new form of the data (FORMAT in data.c) needs DATA_FORM in AppRun raised as well.
+    TESTED here: whole build; first start on a made-up screen with a wrong ROM, then the right one, up to the title; a ROM with a copier's header; the Japanese ROM refused.
+    NOT TESTED here: the real kdialog windows, sound, the real graphics card with this compiler.
+  README.md is new; the original project's is docs/DECOMPILATION.md. Figures: docs/readme_figures.py. (tools/ct/progress.py would write its numbers into README.md: not to be run here.)

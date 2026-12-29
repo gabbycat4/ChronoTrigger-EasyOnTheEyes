@@ -19,7 +19,7 @@ static void pack_letters(const Rom *rom, Pack *pack)
 
     memcpy(data + OWN_AT, rom_bytes(rom, VER(rom, 0xFFC9FC, 0xFFC896), OWN_BYTES), OWN_BYTES);
     put_tiles(&dots, data, LETTER_BYTES, 2);
-    pack_bytes(pack, rom->jp ? "pause_letters_kana" : "pause_letters_latin", &dots, 64);
+    pack_bytes(pack, "pause_letters", &dots, 64);
 }
 
 /* Sets of four, by PauseColour: the letters of a menu, those of a choice that is not in force, the large letters, and what

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Chrono Trigger: Easy on the Eyes
+Comment=Chrono Trigger as a native program, smooth and calm for sensitive eyes
+Exec=chrono-trigger-eote
+Icon=chrono-trigger-eote
+Terminal=false
+Categories=Game;RolePlaying;

@@ -16,6 +16,7 @@ references/
 *.state
 game.dat
 *.AppImage
+*.AppImage.sha256
 *.appimage
 *.log
 *.ppm

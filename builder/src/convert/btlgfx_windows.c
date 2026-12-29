@@ -52,24 +52,11 @@ static void frames(const Rom *rom, Pack *pack)
     pack_bytes(pack, "command_window_frame", &commands, 7 * CELL);
 }
 
-/* Two headings of two rows: in Japanese eight letters, and the marks over them. */
 static void headings(const Rom *rom, Pack *pack)
 {
-    enum { WIDE = 18, JAPANESE_WIDE = 8, BLANK = 0xFF };
-    u8 rows[4][WIDE];
+    enum { WIDE = 18 };
 
-    memset(rows, BLANK, sizeof rows);
-    if (rom->jp) {
-        int i;
-
-        for (i = 0; i < 4; i++) {
-            memcpy(rows[i], rom_bytes(rom, 0xCCFB72 + JAPANESE_WIDE * (u32)i, JAPANESE_WIDE), JAPANESE_WIDE);
-        }
-    } else {
-        memcpy(rows[0], rom_bytes(rom, 0xCCFB4B, WIDE), WIDE);
-        memcpy(rows[2], rom_bytes(rom, 0xCCFB4B + WIDE, WIDE), WIDE);
-    }
-    pack_raw(pack, "technique_headings", rows, sizeof rows, 2 * WIDE);
+    pack_raw(pack, "technique_headings", rom_bytes(rom, 0xCCFB4B, 2 * WIDE), 2 * WIDE, WIDE);
 }
 
 static void messages(const Rom *rom, Pack *pack, const char *name, u32 place, int count)

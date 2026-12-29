@@ -10,11 +10,12 @@
 #include "system/types.h"
 
 /* The rows of the page. The first choice of each is the usual one, and behind the last comes the first. */
-typedef enum Comfort { COMFORT_FLASHES, COMFORT_CAMERA, COMFORT_SLANTS, COMFORT_SOFTENING, COMFORTS } Comfort;
+typedef enum Comfort { COMFORT_FLASHES, COMFORT_CAMERA, COMFORT_SLANTS, COMFORT_SOFTENING, COMFORT_PICTURES, COMFORTS } Comfort;
 enum { FLASHES_CALM, FLASHES_ORIGINAL };        /* the white flashes of a critical blow and of a boss's end */
 enum { CAMERA_GENTLE, CAMERA_SOFT, CAMERA_INSTANT };    /* how the shown camera sets out and stops (eyes/ease.h) */
 enum { SLANTS_EVEN, SLANTS_ORIGINAL };          /* as fast as straight on, or full speed both ways at once */
 enum { SOFTENING_MEDIUM, SOFTENING_STRONG, SOFTENING_OFF, SOFTENING_LIGHT };   /* of a picture that stands (eyes/still.h) */
+enum { PICTURES_SCREEN, PICTURES_60 };          /* a second: as many as the screen shows, or one for each step of the game */
 enum { SLANT_TURN = 7, SLANT_RESTS = 2 };       /* on an even slanting way the leader rests in so many frames of so many */
 
 void comfort_start(void);               /* at the start of the program: reads them */
@@ -24,6 +25,7 @@ void comfort_choose(Comfort row, unsigned choice);
 
 static inline bool comfort_calm_flashes(void) { return comfort_of(COMFORT_FLASHES) == FLASHES_CALM; }
 static inline unsigned comfort_camera(void) { return comfort_of(COMFORT_CAMERA); }
+static inline bool comfort_60_pictures(void) { return comfort_of(COMFORT_PICTURES) == PICTURES_60; }
 static inline bool comfort_even_slants(void) { return comfort_of(COMFORT_SLANTS) == SLANTS_EVEN; }
 
 #endif

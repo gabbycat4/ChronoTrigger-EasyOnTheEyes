@@ -39,6 +39,4 @@ void build_world_figures(const Rom *rom, Pack *pack)
     as_it_is(rom, pack, "world_chance_speeds", 0xC6F640, 16 * 8, 8);            /* pairs of 32-bit ones */
     as_it_is(rom, pack, "world_ground_tilts", 0xC6EB23, 24, 1);
     as_it_is(rom, pack, "world_dot_patterns", VER(rom, 0xC27C28, 0xC27B7C), 4 * 8, 8);
-    as_it_is(rom, pack, "world_name_sprites", VER(rom, 0xC257B0, 0xC257B9), 9, 1);
-    as_it_is(rom, pack, "world_name_offsets", VER(rom, 0xC257B9, 0xC257C2), 9, 1);
 }

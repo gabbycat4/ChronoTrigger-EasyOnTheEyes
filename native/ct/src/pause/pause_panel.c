@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "eyes/rate.h"
 #include "pause/pause_art.h"
 #include "pause/pause_panel.h"
 #include "pause/pause_saved.h"
@@ -114,6 +115,9 @@ static const struct { const char *name, *says, *choices[CHOICES_MOST]; } eyes_ro
     [COMFORT_SOFTENING] = {
         "Softening", "While standing still:",
         { [SOFTENING_MEDIUM] = "Medium", [SOFTENING_STRONG] = "Strong", [SOFTENING_OFF] = "Off", [SOFTENING_LIGHT] = "Light" }
+    },
+    [COMFORT_PICTURES] = {
+        "Frame Rate", "Pictures a second:", { [PICTURES_SCREEN] = "Smooth", [PICTURES_60] = "60" }
     }
 };
 
@@ -121,8 +125,13 @@ static bool is_comfort(PauseItem item) { return item >= ITEM_COMFORT && item < I
 
 static const char *eyes_choice(PauseItem item)
 {
+    static char rate[20];
     Comfort row = (Comfort)(item - ITEM_COMFORT);
 
+    if (row == COMFORT_PICTURES && comfort_of(row) == PICTURES_SCREEN && rate_of_screen() != 0) {
+        snprintf(rate, sizeof rate, "Smooth %u", rate_of_screen());
+        return rate;
+    }
     return eyes_rows[row].choices[comfort_of(row)];
 }
 

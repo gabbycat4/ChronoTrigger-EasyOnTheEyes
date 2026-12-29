@@ -8,8 +8,8 @@
 
 enum { BANK = 0xFF0000 };
 
-/* The lists, in the order of enum MenuList. A list that only one version has is empty in the other. */
-enum { NO_LIST = -1, FACTS = 0x10000 };         /* FACTS + n: the place is the table's of what the shop says of a kind of gear */
+/* The lists, in the order of enum MenuList. */
+enum { FACTS = 0x10000 };         /* FACTS + n: the place is the table's of what the shop says of a kind of gear */
 static const int lists_at[][2] = {
     { 0xBD2E, 0xBB52 }, { 0xBD51, 0xBB75 },                         /* MAIN_CHOICES, MAIN_CHOSEN */
     { 0xBD74, 0xBB98 }, { 0xBDCD, 0xBBF1 }, { 0xBDEF, 0xBC13 },     /* EQUIP_PANEL, EQUIP_SCREEN, EQUIP_BACK */
@@ -18,7 +18,6 @@ static const int lists_at[][2] = {
     { 0xBEA4, 0xBCC8 }, { 0xBEBD, 0xBCE1 }, { 0xBEE2, 0xBD06 },     /* EQUIP_LIST_GLIDES, EQUIP_PLACES_AGAIN, EQUIP_COMPARED */
     { 0xBEEC, 0xBD10 },                                             /* EQUIP_LIST */
     { 0xBF05, 0xBD29 }, { 0xBF48, 0xBD6C }, { 0xBF7B, 0xBD9F },     /* ORDER, ACTIVE_ALONE, ORDER_CHOOSE */
-    { NO_LIST, 0xBD5E }, { NO_LIST, 0xBD65 },                       /* ORDER_WHOM, ORDER_CANNOT */
     { 0xBFA0, 0xBDC4 }, { 0xBFDA, 0xBDFE }, { 0xC01F, 0xBE43 },     /* TECH_SCREEN, TECH_CHOOSE, TECH_MEMBER_PANEL */
     { 0xC026, 0xBE4A }, { 0xC030, 0xBE54 }, { 0xC037, 0xBE5B },     /* TECH_MARKED, TECH_EMPTY_PANEL, TECH_CLOSED */
     { 0xC042, 0xBE66 }, { 0xC056, 0xBE7A },                         /* TECH_CHOOSE_LAYERS, TECH_TARGET */
@@ -27,7 +26,6 @@ static const int lists_at[][2] = {
     { 0xC0ED, 0xBF2C }, { 0xC138, 0xBF77 }, { 0xC15E, 0xBF9D },     /* SLOTS, SAVE_CHOOSE, SLOT_NUMBERS */
     { 0xC168, 0xBFA7 }, { 0xC16F, 0xBFAE }, { 0xC191, 0xBFD0 },     /* SLOT_MEMBER, SAVE_QUESTION, QUESTION_DONE */
     { 0xC322, 0xC161 }, { 0xC36B, 0xC1AA }, { 0xC391, 0xC1DA },     /* FILES, FILES_FINISHED, FILE_DELETE */
-    { NO_LIST, 0xC1D0 },                                            /* FILES_WHICH */
     { 0xC19C, 0xBFDB }, { 0xC1B9, 0xBFF8 }, { 0xC1F6, 0xC035 },     /* SETTINGS_TEXTS, SETTINGS_WINDOWS, SETTINGS_CHOOSE */
     { 0xC213, 0xC052 }, { 0xC2B0, 0xC0EF }, { 0xC2C1, 0xC100 },     /* SHOP, SHOP_COMMANDS, SHOP_BUY */
     { 0xC2CB, 0xC10A }, { 0xC2D5, 0xC114 }, { 0xC2DE, 0xC11D },     /* SHOP_SELL, SHOP_MEMBERS, SHOP_COUNT */
@@ -482,9 +480,7 @@ void build_menu_screens(const Rom *rom, Pack *pack)
         if (place >= FACTS) {
             place = rom_u16(rom, (u32)(VER(rom, 0xC2DFC5, 0xC2E070) + 2 * (place - FACTS)));
         }
-        if (place != NO_LIST) {
-            add_list(&lists, (u32)place);
-        }
+        add_list(&lists, (u32)place);
     }
     put_u16(&starts, lists.commands.n);
     pack_bytes(pack, "menu_list_starts", &starts, 2);

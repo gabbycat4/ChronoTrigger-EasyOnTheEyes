@@ -1,344 +1,320 @@
-# Chrono Trigger: bit-exact decompilation
+# Chrono Trigger: Easy on the Eyes
 
-A decompilation of *Chrono Trigger* (Super Famicom and Super NES, 1995): the
-Japanese and the American version, from one C and one assembly tree, with the
-sound driver they share. The game is decompiled twice, to one standard:
+**The Super Nintendo's Chrono Trigger as a native Linux program, for people whose eyes notice everything.**
 
-| | Decompilation | Exact when |
-|---|---|---|
-| **ASM** | symbolic, commented 65816 and SPC700 assembly | it reassembles to the original: both ROMs rebuilt with 0 differing bytes |
-| **C** | readable C per routine, documented, over named RAM and typed records | it does exactly what the assembly does |
+Crono, Marle, Lucca and Frog from 1995, now gliding at 240 pictures a second, a quarter of a pixel at a time. The camera starts and stops softly. The people of Truce stroll instead of hopping. A critical hit no longer flashes white in your face. And with a pull of the left trigger, the whole game is saved right where you stand.
 
-It is done when every routine of the original's code is decompiled to
-both, code nothing reaches included ([the standard](docs/ct/STANDARD.md)).
+It started with one question: *why does this game hurt my eyes?* The answer is a chain of small things: whole-pixel jumps, a clock that is almost right, sudden stops, hard flashes. Each one was measured in the running game first, then fixed. This page shows how.
 
-**Maintainer:** Jeffrey Wilbur, Strut B, LLC\
-**Contact:** [retro@strutb.com](mailto:retro@strutb.com)
+**Linux only, released as an AppImage of about 3 MB. You need your own copy of the game (ROM).**
 
-## License, and no claim to the game
-
-**I claim no ownership whatsoever of the decompiled source code.**
-*Chrono Trigger*, its code and its assets belong to its rights holders.
-The assembly and C in this repository are a reconstruction of their work,
-recovered so that they rebuild the original bytes. It is not mine to own,
-license or give away, and nothing here says otherwise. No game data ships
-in this repository: every build starts from your own copies of the ROMs.
-
-This project exists for preservation and for love of this game, so that
-the game Square made for the Super NES in 1995 can still be read, studied,
-built and played long after the cartridges and hardware it shipped on are
-gone.
-
-The work that is my own (the tools) is dedicated to the public domain under
-[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
-Anyone may use it for any purpose, with no permission or credit needed.
-
-**Why CC0.** A preservation project should claim as little as possible.
-CC0 asserts nothing over the reconstructed game, and it gives everything
-that is mine to the public domain, with a fallback licence for countries
-where copyright cannot be waived outright. That fallback is why CC0 was
-chosen over the Unlicense, which has the same intent but no fallback.
-
-## The Decompilation Standard
-
-The purpose of a decompilation, as opposed to a recompilation, is
-preservation: recovering the game itself, as written, in a form that
-outlives the original hardware and media. Playability and portability are
-welcome side effects, not the direct goal. With a bit-exact decompilation,
-every function, built with the original compiler, must reproduce the
-original machine code byte for byte. This game was written by hand in
-assembly, so there is no original compiler to match, and the standard has
-two proofs instead: the symbolic assembly must rebuild both ROMs byte for
-byte, and every routine's C must do what its assembly does. A bit-exact
-match is 100% reliability that the source is accurate to the original,
-ensuring preservation for future generations.
-
-## Project Purpose
-
-A decompilation of *Chrono Trigger* in two forms. In assembly, every routine
-symbolic and commented, and both ROMs rebuilt from it byte for byte. In C,
-every routine rewritten as proper C, documented with what it does and how,
-filed by what it is for, and doing what the assembly does. Playability is a
-consequence, never a reason to reorder the work.
-
-## Game background
-
-Square released *Chrono Trigger* in Japan in March 1995 and in North America
-that August. It came to the PlayStation in 1999, and in 2001 in America as
-part of *Final Fantasy Chronicles*.
-
-Both cartridges are 4 MB HiROM FastROM with 8 KB of battery backed RAM for
-the saved games and no coprocessor. Two processors run the game: the SNES
-CPU (a 65816) runs everything but the sound, and the SPC700 sound CPU runs a
-driver the main CPU uploads
-([docs/ct/SOUND_DRIVER.md](docs/ct/SOUND_DRIVER.md)). The ROMs have no
-compiler footprint: both programs were written in assembly. One part of the
-code is not in the ROM as it runs: the scene program is packed, and is
-unpacked into work RAM and run there. It writes over some of its own
-instructions while it runs.
-
-### Bank map
-
-Addresses are the US version's; the Japanese ones differ by small shifts
-that the tools work out.
-
-| Where | What |
+| | |
 |---|---|
-| `C0` | Field: the main loop, maps, people, the event engine and its commands, the vectors |
-| `C1:0000-7FFF` | Battle display: menus, animation scripts |
-| `C1:8000-FFFF` | Battle logic: the loop, turns, enemy scripts, attacks and damage |
-| `C2:0000-7FFF`, `C6:E000-EE42` | World map: its engine, objects and scripts, the Epoch, text windows |
-| `C2:8000-FFFF`, `FF:F548-FC56` | Menus, shops, name entry, saved games |
-| `C3:0000-10CB` | Unpacking and the scene loader |
-| `C3:1313` | Scene program, packed; it is unpacked to `$7E:3000` and runs there |
-| `C7` | Sound: the S-CPU's side, and the SPC700 sound driver |
-| `CC:E000`, `CD`, `CE`, `CF:E300`, `D1` | Battle display: battle start, effect scripts, transfers, interrupts |
-| `FD:A8A5-B956` | Battle logic: a fighter's figures, items, experience |
-| `FD:C000-FFFF` | Start-up, the field's line tables, the title |
+| **240** | pictures a second, from a game that takes 60 steps |
+| **¼** | of a pixel: how far the world moves from one picture to the next while you walk |
+| **99.96 %** | of 73,906 game steps stayed on the screen for exactly 4 refreshes, in 20 minutes of real play. Before: 98.76 % |
+| **695,965** | times a person standing still was checked against the moving ground, in all 495 places. Not one was sliding |
+| **11** | save states: one on a button, nine to choose from, and one that undoes your last load |
+| **0** | changes to the story, the enemies or the music |
 
-Two small pieces of code are in no ROM as they run: the game writes a block
-move at `$7E:9690` and an unrolled copy loop at `$7E:B574` itself.
+**Jump to:** [Features](#features) · [Download and play](#download-and-play) · [Controls](#controls) · [Save states](#save-states) · [What computer you need](#what-computer-you-need) · [How the tricks work](#how-the-tricks-work) · [Troubleshooting](#troubleshooting) · [Building it yourself](#building-it-yourself)
 
-Everything else is data. It stays in your ROM: the assembly includes it
-from there.
+---
 
-## Two decompilations, one game
+## Features
 
-When a game was compiled from C, the right C fed to the original compiler
-gives back the original bytes, so one source carries both proofs. No
-compiler produced these bytes, so no C can rebuild them. Each routine
-therefore has two decompilations, as in the Aladdin, Stunt Race FX and
-Rondo of Blood decomps:
+### Easy on the eyes
 
-- **ASM, byte exact.** Symbolic, commented assembly that reassembles to both
-  ROMs byte for byte: every address a name, every routine with the same
-  header as its C. Where the two disagree, the assembly and the original
-  ROM are right.
-- **C, behaviour exact.** Readable, documented, typed C per routine that does
-  what its assembly does: every write to memory and to the hardware in its
-  order and number, and the registers and flags a caller really reads. It
-  runs no original code and is not written instruction by instruction. It
-  states no instruction time: behaviour exact is not cycle exact. An
-  original bug that would wreck the machine is documented rather than
-  reproduced.
+These are the rows of the **Comfort page**: press **Esc** (or **Options** on a PS4 controller) and choose **Comfort**. Don't like something? Turn it off. It changes at once and is remembered.
 
-**Two versions, one source.** Most routines are the same in both. Where the
-versions differ, both readings stand side by side under a version condition,
-in the C and in the assembly, so the source shows what changed between Japan
-and America.
-
-## The native game
-
-`native/ct` is the whole game on
-[nativeshvc](https://github.com/jeff-strutb/nativeshvc), a native engine that
-provides what the Super NES provided with zero emulation. Each update is one
-60 Hz frame of the original's work. The game is ordinary typed C written from
-the certified decompilation, routine by routine: no processor instructions
-run, and there is no imitated video chip, transfer, sound chip or bus. The
-decompilation stays as it is, the record the native game was written from.
-
-- **English** alone in this version (Easy on the Eyes); the original port has Japanese too.
-- **The picture takes the window's shape**, from 8:7 to 32:9, with new scenery
-  made of the game's own art where a place ends; 4:3 is the original's picture
-  ([WIDE_VIEW.md](docs/ct/native/WIDE_VIEW.md)).
-- **No limits of the console:** no slowdown, no flicker, no voice taken from the
-  music by an effect; whatever turns, tilts or grows is drawn at the window's
-  own resolution.
-- **Touch controls made for the game** on phones and tablets: what is seen is
-  touched ([TOUCH.md](docs/ct/native/TOUCH.md)).
-- **A pause screen** in the game's own look, with keys and buttons to choose and
-  a quick save that works anywhere ([PAUSE.md](docs/ct/native/PAUSE.md)).
-- **The movies of the PlayStation version**, for those who have its disc, each
-  frame drawn anew at four times its size as it plays, by a small neural net
-  taught on these movies ([MOVIES.md](docs/ct/native/MOVIES.md)).
-- The original's bugs are fixed, and each is listed
-  ([ORIGINAL_BUGS.md](docs/ct/native/ORIGINAL_BUGS.md)).
-
-How it is built is in [BUILD.md](docs/ct/native/BUILD.md), its design and rules
-in [PLAN.md](docs/ct/native/PLAN.md).
-
-### Playing it: the Builder
-
-[Chrono Trigger Builder](builder/README.md) makes the game from your own two
-ROMs, and from the PlayStation version's disc if you have it. It is an app of
-its own: nothing has to be installed or compiled, and it holds no game data.
-
-| The Builder on | builds for |
-|---|---|
-| macOS | the Mac, the iPhone and iPad, Android on ARM or x86-64 |
-| Windows | Windows, Android on ARM or x86-64 |
-| Linux, x86-64 or ARM | Linux on either processor, Android on ARM or x86-64 |
-
-Your files are checked by MD5. `builder/build.sh` builds it for all three
-systems.
-
-## Current Status
-
-**M1** is the code in routines whose C is written and certified by the
-equivalence check. **M2** is the part of it whose assembly is also byte
-exact and symbolic. Both are measured in bytes, never in routines, over
-every code byte of the game. The numbers and pictures below come from
-`python3 tools/ct/progress.py`: do not hand-edit them.
-
-<!-- progress:start -->
-**M1 100.0%, M2 100.0%** of 548,063 B of code: both versions, the sound driver they share counted once, and code nothing reaches included.
-
-```
-M1  C written and certified by the equivalence check
-    US  ████████████████████████████████████████  100.0%   277,163 / 277,163 B
-    JP  ████████████████████████████████████████  100.0%   277,443 / 277,443 B
-M2  assembly byte exact and symbolic as well
-    US  ████████████████████████████████████████  100.0%   277,163 / 277,163 B
-    JP  ████████████████████████████████████████  100.0%   277,443 / 277,443 B
-```
-
-![Progress of each version by part of the game](docs/ct/progress.svg)
-
-![Every routine by part of the game, coloured by status](docs/ct/progress-map.svg)
-
-Every box is one routine, sized by its code bytes (the US version's where it has the routine) and grouped by part of the game: blue M2, light blue M1 only, amber C written but not certified, grey to do. A routine both versions have is drawn once, with the lower status of the two. Hover a box for its name and place.
-
-| | US | Japan |
+| Row | Choices (**default**) | What it does |
 |---|---|---|
-| ROM image rebuilt from source | 0 differing bytes | 0 differing bytes |
-| Routines certified | 3,825 of 3,825, and 152 of 152 in the sound driver | 3,820 of 3,820, and 152 of 152 in the sound driver |
-| Instructions the check ran, sound driver aside | 124,908 of 125,940; 70 routines have some that never ran | 125,034 of 126,059; 66 routines have some that never ran |
+| **Flashes** | **Calm** / Original | No white flash at critical hits, and none when a boss is destroyed. |
+| **Camera** | **Gentle** / Soft / Instant | The view picks up speed and slows down, instead of jerking into motion. |
+| **Diagonals** | **Even** / Original | Walking diagonally is as fast as walking straight. In the original it's 41 % faster. |
+| **Softening** | Off / Light / **Medium** / Strong | No sudden snap to razor sharpness when the picture stops. |
+| **Frame Rate** | **Smooth** / 60 | As many pictures as your screen can show (*Smooth 240* on a 240 Hz monitor), or one for every game step. |
 
-A routine counts in M1 with all its bytes once every state tried agrees, those of instructions no state reached included. Percentages are rounded down. Written C counts in neither M1 nor M2 until it is certified. Generated by `tools/ct/progress.py`.
-<!-- progress:end -->
+### Always on
 
-Query the tree; do not trust a number in this file.
+- **Everything glides:** the map, the party, townspeople, clouds, water, the world map, the Epoch in flight, enemies in battle and their damage numbers.
+- **Your screen is the clock.** On 240, 120 and 60 Hz screens every game step stays exactly as long as the one before.
+- **Everybody walks evenly.** The little halts of townspeople and wandering enemies are gone.
+- **Bosses who finish what they started.** At the end of a charge, many fighters used to stand still for 1/60 of a second and then jump up to 7 pixels.
 
-## More
+### Save states
 
-- [docs/ct/STANDARD.md](docs/ct/STANDARD.md): the standard: what each
-  decompilation must do, and how the C is certified.
-- [docs/ct/WRITING.md](docs/ct/WRITING.md): how a routine is read, written,
-  named, filed and checked.
-- [docs/ct/SOUND_DRIVER.md](docs/ct/SOUND_DRIVER.md): the SPC700 sound
-  driver: its memory, its commands and how its C is proven.
+Save anywhere, even in the middle of a fight. **L2** saves and **R2** loads, or **F5** and **F6**. Nine more slots show the date, the level and the time played. And there's an **Undo** for the moment you load by mistake. [More below.](#save-states)
 
-## Progress in detail
+### From the native port underneath
 
-**What the bars measure.** Bytes of code, not routines. The denominator is
-every code byte of the game the code map finds by following calls, jumps,
-tables and handler pointers, with the code nothing is known to reach. The
-numerator is the bytes of the routines whose C is certified, for M1, and of
-those whose assembly is byte exact and symbolic too, for M2.
+This version stands on [Jeffrey Wilbur's native port](https://github.com/jeff-strutb/chronotrigger), which already brings a lot:
 
-<!-- progress-detail:start -->
-**Chrono Trigger (US)**
+- **Not an emulator.** The whole game was rewritten as readable C, routine by routine, and checked against the original.
+- **Widescreen**, up to 32:9, with more of the map at the sides and new scenery made from the game's own art where a room ends.
+- **No slowdown and no flickering sprites**, and sound effects never cut a voice out of the music.
+- **Many bugs of the original fixed**, each one [on the list](docs/ct/native/ORIGINAL_BUGS.md).
+- **A pause screen in the game's own style**, where you can change every key and button.
 
-| Part | Code | Written, not certified | M1 | M2 |
-|---|--:|--:|---|---|
-| Field and events | 72,646 B | 0.0%: 0 B | `████████████` 100.0%: 72,646 B | `████████████` 100.0%: 72,646 B |
-| Battle logic | 35,981 B | 0.0%: 0 B | `████████████` 100.0%: 35,981 B | `████████████` 100.0%: 35,981 B |
-| Battle graphics | 68,394 B | 0.0%: 0 B | `████████████` 100.0%: 68,394 B | `████████████` 100.0%: 68,394 B |
-| Menus and shops | 32,476 B | 0.0%: 0 B | `████████████` 100.0%: 32,476 B | `████████████` 100.0%: 32,476 B |
-| World map | 33,376 B | 0.0%: 0 B | `████████████` 100.0%: 33,376 B | `████████████` 100.0%: 33,376 B |
-| Scene program | 21,042 B | 0.0%: 0 B | `████████████` 100.0%: 21,042 B | `████████████` 100.0%: 21,042 B |
-| Unpacking and scene loader | 4,037 B | 0.0%: 0 B | `████████████` 100.0%: 4,037 B | `████████████` 100.0%: 4,037 B |
-| Sound, S-CPU side | 2,668 B | 0.0%: 0 B | `████████████` 100.0%: 2,668 B | `████████████` 100.0%: 2,668 B |
-| Sound driver (SPC700) | 6,543 B | 0.0%: 0 B | `████████████` 100.0%: 6,543 B | `████████████` 100.0%: 6,543 B |
-| **All** | 277,163 B | 0.0%: 0 B | `████████████` 100.0%: 277,163 B | `████████████` 100.0%: 277,163 B |
+> **If you are sensitive to flashing lights:** *Calm* removes the flashes listed above, and only those. Magic, techs, story scenes and the time gates can still flash or shake, and not every effect in the game has been checked.
 
-**Chrono Trigger (Japan)**
+---
 
-| Part | Code | Written, not certified | M1 | M2 |
-|---|--:|--:|---|---|
-| Field and events | 72,646 B | 0.0%: 0 B | `████████████` 100.0%: 72,646 B | `████████████` 100.0%: 72,646 B |
-| Battle logic | 35,981 B | 0.0%: 0 B | `████████████` 100.0%: 35,981 B | `████████████` 100.0%: 35,981 B |
-| Battle graphics | 68,548 B | 0.0%: 0 B | `████████████` 100.0%: 68,548 B | `████████████` 100.0%: 68,548 B |
-| Menus and shops | 32,716 B | 0.0%: 0 B | `████████████` 100.0%: 32,716 B | `████████████` 100.0%: 32,716 B |
-| World map | 33,305 B | 0.0%: 0 B | `████████████` 100.0%: 33,305 B | `████████████` 100.0%: 33,305 B |
-| Scene program | 20,999 B | 0.0%: 0 B | `████████████` 100.0%: 20,999 B | `████████████` 100.0%: 20,999 B |
-| Unpacking and scene loader | 4,037 B | 0.0%: 0 B | `████████████` 100.0%: 4,037 B | `████████████` 100.0%: 4,037 B |
-| Sound, S-CPU side | 2,668 B | 0.0%: 0 B | `████████████` 100.0%: 2,668 B | `████████████` 100.0%: 2,668 B |
-| Sound driver (SPC700) | 6,543 B | 0.0%: 0 B | `████████████` 100.0%: 6,543 B | `████████████` 100.0%: 6,543 B |
-| **All** | 277,443 B | 0.0%: 0 B | `████████████` 100.0%: 277,443 B | `████████████` 100.0%: 277,443 B |
-<!-- progress-detail:end -->
+## Download and play
 
-```bash
-python3 tools/ct/build.py          # both images assembled from source and compared with the ROMs
-python3 tools/ct/equiv.py          # the C certified against the assembly, each routine alone
-python3 tools/ct/equiv.py --linked # the same with the C calling C
-python3 tools/ct/equiv.py --plant 200  # break 200 routines on purpose; the check must notice
-python3 tools/ct/ccheck.py all     # every C file compiles for both versions and is filed
-python3 tools/ct/spcbuild.py       # the sound driver assembled and compared
-python3 tools/ct/spcequiv.py       # the sound driver's C certified
-python3 tools/ct/progress.py       # the blocks and pictures here, from what the runs measured
+1. Download the `.AppImage` from the [Releases](../../releases/latest) page.
+2. Make it executable: right-click it, open **Properties → Permissions**, and tick **Allow executing as program**. Or run `chmod +x` on the file in a terminal.
+3. Double-click it. When asked, choose your own ROM of **Chrono Trigger (USA)**. The game checks that it's the right one, takes what it needs from it in a few seconds, and never asks again.
+
+**Which ROM?** The USA release: 4 MB, a `.sfc` or `.smc` file, not patched or translated.
+
+| | |
+|---|---|
+| **MD5** | `a2bc447961e52fd2227baed164f729dc` |
+| **SHA-1** | `de5822f4f2f7a55acb8926d4c0eaa63d5d989312` |
+
+An extra 512 bytes at the start (a "copier header") are no problem. Your ROM file is only read, never changed.
+
+Saved games, save states and settings are kept in `~/.local/share/chrono-trigger-eote`, so they survive updates.
+
+**From a terminal**, or if no window appears to choose the file:
+
+```sh
+./ChronoTrigger-EasyOnTheEyes-x86_64.AppImage "/path/to/Chrono Trigger (USA).sfc"
 ```
 
-### How the C is verified
+**How far has it been played?** Towns, fights, menus and the world map, with new and older saves, all of it at 240 Hz. **Not from start to finish yet.** Save often, and please report anything odd on the Issues page.
 
-"Behaviour exact" means same input, same output, against the original's own
-code. For each routine and each version, `equiv.py` runs the original's
-bytes in a 65816 interpreter and the C from the same made-up state, many
-states each, and compares:
+---
 
-- every write to memory and to the hardware, in its order;
-- all of memory at the end;
-- the registers and flags a caller reads.
+## Controls
 
-Any difference fails the routine. It does so twice: with each routine
-**alone**, calling the original's code, and **linked**, C calling C. The
-sound driver has a check of its own on the same plan (`spcequiv.py`), in
-which every instruction runs.
+| What | Keyboard | PS4 controller |
+|---|---|---|
+| Move | Arrow keys | D-pad or left stick |
+| Confirm, talk, open | **X** | ✕ |
+| Cancel, **hold to dash** | **Z** | ○ |
+| Menu | **S** | △ |
+| Change the party, warp | **A** | □ |
+| Page back / next page (hold both to flee) | **Q** / **W** | L1 / R1 |
+| Map of the world | **Tab** | Share |
+| Pause screen | **Esc** or **Enter** | Options |
+| **Save state / load state** | **F5** / **F6** | **L2** / **R2** |
+| Fullscreen | **F11** or **Alt+Enter** | |
 
-Every routine agrees in the linked run as well, in both versions, the ones
-that first failed after they were corrected. It counts in neither M1 nor M2,
-which rest on the first. The American version's linked run used up to 200
-random states a routine in place of 1,500.
+Everything but the function keys can be changed on the pause screen. Other controllers work too, with the buttons in the same places.
 
-It is a test over many states, not a proof over all of them. Reads are not
-compared one by one, some instructions are never reached by any state (the
-table above counts them), and a small part of the faults planted by
-`--plant` goes unnoticed. The states are made up, not recorded from play.
-[The standard](docs/ct/STANDARD.md), section 6, has the whole of it.
+---
 
-### Keeping it that way
+## Save states
 
-A routine is not done until it says what it does and how, and lives in the
-file for what it is for. The pre-commit hook refuses an `@routine` without
-its full header, a file named for an address, a raw address in the assembly
-and any ROM data. Every commit and commit message also passes the
-provenance check.
+| | |
+|---|---|
+| **F5** or **L2** | Saves the exact moment at once, without a question. A small **Saved** fades in at the edge. |
+| **F6** or **R2** | Loads it again, also at once. |
+| **Esc → Save State** | Nine more slots, each with its date and time, the leader's level and the time played. |
+| **Esc → Load State** | The same list, plus **Undo**. |
 
-### Architecture
+**Undo saves you from yourself.** Before every load, the game you were just playing is put aside. Loaded the wrong one? Load *Undo*, and you're back on the very same pixel. Do it again, and you're where you came from.
 
-    src/ct/                 the C decompilation, behaviour exact, by area: field, battle, btlgfx,
-                            menu, world, scene, system, sound, and the headers in include/
-    asm/ct/                 the ASM decompilation, byte exact, same areas
-    config/ct/              names of RAM and ROM tables, jump tables, entries, places that are not code
-    tools/ct/               ROM reader, code map, version match, generators, build, checks, progress
-    tools/common/           the commit checks
-    .githooks/              the hooks that run them
-    docs/ct/                the standard, how to write and check a routine, the sound driver, the pictures
-    native/ct/              the native game
-    builder/                Chrono Trigger Builder, which makes the native game from a player's own ROMs
-    references/             your ROMs (not tracked)
-    build/                  everything generated (not tracked)
+**The triggers are careful.** L2 and R2 count from halfway down, and only again once you've let go. A finger that rests on the trigger won't load over and over.
 
-### Building & Setup
+**The colours in the list tell you what you'll get:**
 
-- **`./setup.sh`**: checks both ROMs, fetches asar 1.91 at its pinned commit
-  and builds it into `build/ct/asar`, installs the git hooks and generates
-  the C headers and assembly includes. Nothing is installed on the host.
-  `./setup.sh roms`, `asar`, `hooks` or `generate` runs one part. It needs
-  Python 3, a C++ compiler and git; the checks of the C need clang.
-- **`python3 tools/ct/build.py`**: assembles both images. Data is included
-  from your ROMs at build time, so the tree carries none of it.
+| Colour | What happens |
+|---|---|
+| Green | The very moment, with every enemy, every spark and the music |
+| Yellow | Made by an older version of the program: you come back to the same place, with everything you own |
+| Grey | An older version, saved in the middle of a fight or a scene: it can't be loaded |
 
-### Reference ROMs (you supply; not tracked in git)
+> **Before you update to a new version, save the normal way as well.** Normal saves always work. A save state is a copy of the running program, and an exact copy only fits the version that made it.
 
+---
+
+## What computer you need
+
+| | |
+|---|---|
+| **System** | 64-bit Linux (x86-64) with glibc 2.31 or newer: about everything since 2020 |
+| **Graphics** | A graphics card with a Vulkan driver |
+| **Screen** | Any. 240 Hz is the most fun. 120 and 60 Hz are just as even, only with fewer pictures |
+
+**Really tested:** CachyOS (KDE Plasma) with a 2560 × 1440 monitor at 240 Hz and a PS4 controller. Anything similar should be fine, but that's my guess. If you try something else, I'd love to hear how it went.
+
+**Other refresh rates** like 144 or 165 Hz work, but 60 game steps don't divide evenly into them, so some steps stay on the screen a little longer than others. If your monitor offers 120 Hz, try that.
+
+**Windows and Mac:** there is no build, because I couldn't test one. The [original port](https://github.com/jeff-strutb/chronotrigger) has both, without the comfort features.
+
+---
+
+## How the tricks work
+
+The game itself still thinks in 1995: 60 steps a second, and every step has its picture. All the comfort work happens *between* the game and your screen. Walls, doors, enemies and scripts are exactly where they always were. (One row is the exception, and [it says so](#even-diagonals-the-41--nobody-asked-for).)
+
+**In this section:** [A quarter of a pixel](#a-quarter-of-a-pixel) · [The clock](#the-screen-is-the-clock) · [People](#the-cook-in-the-truce-inn) · [Battles](#battles-the-boss-who-was-a-little-off) · [Gentle camera](#a-camera-with-weight) · [Diagonals](#even-diagonals-the-41--nobody-asked-for) · [Still softening](#still-softening-blurring-the-picture-so-it-looks-sharper) · [Calm flashes](#calm-flashes) · [240 or 60](#240-or-60) · [How it was checked](#trust-but-check)
+
+### A quarter of a pixel
+
+Crono walks exactly **1 pixel per game step**. A 240 Hz monitor shows each of those pictures four times, and then the whole world jumps. Eyes that follow him see that as judder and smear.
+
+![The original stands for four refreshes and then jumps a whole pixel, this version goes a quarter of a pixel in every refresh](docs/images/quarter-pixel.svg)
+
+Here every picture is drawn on the way from one step to the next: a quarter of a pixel when you walk, half a pixel when you run or fly the Epoch.
+
+- **Nothing is guessed.** The game always knows where everything was one step ago and where it is now. The pictures lie between those two, never past them. That costs at most one step of delay, 17 milliseconds.
+- **People never tear.** Crono is a stack of little squares. All squares of a person travel together, by the one spot where that person stands. When he lifts a foot, the whole pose changes at once.
+- **Every layer has its own path.** Distant mountains move at half speed and clouds drift by themselves, so each layer follows its own true position, kept to 1/256 of a pixel.
+- **A cut stays a cut.** Doors, menus and sudden jumps don't slide across the screen. And the words in a text box stand still, even when the camera moves behind them.
+
+### The screen is the clock
+
+My 240 Hz monitor doesn't show 240 pictures a second. It shows **239.79**. The game's clock counted a perfect 60 steps, the screen gave 59.95, and the two slowly drifted apart. About three times every four seconds, one step stayed on the screen a little too long or too short. You can't name it when you see it. It just isn't calm.
+
+Now the game measures the screen it is really on, and follows it: one step every four pictures, whatever the other clocks say. It runs 0.09 % slower than before, and nobody will ever notice that.
+
+| | Before | Now |
+|---|---|---|
+| Steps that stayed exactly 4 refreshes | 98.76 % | **99.96 %** |
+| Steps that stayed 3 or 5 | 250 in 6 minutes | **9 in 20 minutes** |
+
+Most of what's left are the moments when a menu or the world map opens.
+
+### The cook in the Truce inn
+
+He walks up and down his kitchen, and for a while he was the most famous person in this project.
+
+After the map was smooth, he looked wrong. He glided along nicely, but at the end of each walk he crept to a halt in tiny hops. A slow-motion video at 240 pictures a second showed why: **that's how he has walked since 1995.** His script gets its turn only every fourth step. So on his last tile he moves one pixel, stands for three steps, moves one pixel, stands for three steps. At 60 pictures a second it hid behind the general judder. Once everything else was smooth, it stood out.
+
+![The original cook hops one pixel every four steps at the end of his walk, here he walks evenly to the same place](docs/images/the-cook.svg)
+
+Now everybody is shown at the middle of their last few places. That leaves nothing of the hops, and people also set out and stop softly. Only the picture changes: talk to the cook, and he's standing exactly where the game says he is.
+
+Someone who stands still is always shown on a whole pixel, as crisp as in the original. If a walk ends between two pixels, that person is nudged to the nearest one afterwards, so slowly that you won't see it.
+
+### Battles: the boss who was a little off
+
+Enemies in battle wander one pixel every four steps, so they needed the same cure as the cook. Their shadows, status marks, damage numbers and the pointing hand glide with them.
+
+Then there was a boss who felt *a little off*. It was hard to say more than that. Measuring found it: when a fighter charges or leaps, the movement ran out **one step before** the script put him on his final spot. So he stood still for 1/60 of a second, and then made up 3 to 7 pixels at once. In 15 test fights, twelve of them with bosses, it happened 11 times. Now it happens 0 times.
+
+### A camera with weight
+
+The original camera has no weight. One step it stands still, the next it moves at full speed. When you run, that jolt is twice as big.
+
+![The original camera is at full speed in one step, Gentle and Soft ramp up and down](docs/images/gentle-camera.svg)
+
+The camera you see is the weighted average of where the game's camera was in the last 13 steps (*Gentle*) or 27 steps (*Soft*). The nice thing about an average is what it can't do:
+
+- **It can't overshoot.** It has never been anywhere the game's camera hasn't.
+- **It can't wobble.** It ends exactly where the game's camera stands, after 0.2 seconds (*Gentle*) or 0.45 (*Soft*).
+- **It bends evenly.** Across and down ease together, so a diagonal is diagonal from the first moment.
+
+The biggest change of speed in a single step drops from **2.0 pixels to 0.28** with *Gentle*, and to 0.14 with *Soft*. While you walk, the picture trails by about 6 pixels, or 13.
+
+### Even diagonals: the 41 % nobody asked for
+
+Hold right, and Crono goes 1 pixel per step. Hold right *and* down, and he goes 1 pixel each way at the same time. By Pythagoras that's 1.41 pixels. So the whole world suddenly rushes by 41 % faster whenever you turn a corner.
+
+![Straight on 1.00, diagonally in the original 1.41, diagonally here 1.01](docs/images/diagonals.svg)
+
+With *Even*, the party pauses for 2 of every 7 steps on a diagonal, which makes it 1.01. You never see the pauses, because the picture is averaged over the same 7 steps. And since every step that *is* made is one of the original's own, on whole pixels, no wall, door or script notices anything.
+
+This is **the only row that changes the game itself** a little: diagonals take longer. *Original* brings the old speed back.
+
+### Still softening: blurring the picture so it looks sharper
+
+This is the strangest trick here, and the one you'll miss most when it's off.
+
+On an LCD or OLED monitor, every picture stays lit until the next one arrives. While your eyes follow a moving map, each held picture smears a tiny bit across your retina. So a scrolling map always looks *slightly* soft. The moment you stop walking, the smear is gone and the picture snaps to razor sharp. That snap happens every time you stop, hundreds of times an hour, and sensitive eyes read it as a small flash.
+
+The usual cures work on the moving side. This one goes the other way: **it softens the still picture to match the moving one.**
+
+![The softening fades out while walking and comes back after stopping](docs/images/still-softening.svg)
+
+- It's a very light 3 × 3 blur with a reach of **one screen pixel**, mixed in at **40 %** (*Medium*). *Light* is 30 %, *Strong* 50 %. Pixel art stays pixel art, and text stays easy to read.
+- **It's tied to the camera.** At walking speed it's gone completely, and the moving picture is bit for bit the sharp one. Together with the gentle camera it fades in and out over about a quarter of a second, and never switches.
+- The pause screen always stays sharp.
+
+It was first made for [Final Fantasy Mystic Quest](https://github.com/gabbycat4/FinalFantasyMysticQuestWidescreenEasyOnTheEyes).
+
+### Calm flashes
+
+A critical hit in the original is two sudden white flashes, 0.6 seconds apart. When a boss is destroyed, it's three, and the brightest turns the whole picture up to **90 %** white.
+
+| Sudden jumps in brightness | Original | Calm |
+|---|---|---|
+| Critical hit | 2 | **0** |
+| Boss destroyed | 3 | **0** |
+
+The flash still *happens*: it takes its time, and the battle waits for it as always. It's just painted without the white. The boss still glows and falls apart as dramatically as ever.
+
+### 240 or 60
+
+*Smooth* gives you as many pictures as your screen can show, and tells you how many that is. *60* shows one picture for each game step, and reacts a tiny bit faster: up to one step, since there's nothing to wait for in between.
+
+Try it once. Set it to **60**, run across a field, and then switch back to **Smooth**.
+
+### Trust, but check
+
+A comfort feature that breaks the game isn't comfortable. So every change had to prove two things: that it does its job, and that it leaves everything else alone.
+
+- **Switched off means off.** With the comfort features off, the pictures were compared with those of the original port **bit for bit**: hundreds at a time, in towns, in battles and on the world map. No difference.
+- **Nobody slides.** Someone who stands still must stay glued to the ground, however the camera moves. That was checked in all 495 places of the game, 695,965 times.
+- **The same data, twice.** Two separate converters read your ROM, one in Python and one in C. Both make exactly the same 25.6 MB, byte for byte.
+
+[`notes.txt`](notes.txt) is the diary of this version, with every measurement, wrong turn and fix, including the day Crono forgot how to run diagonally. The figures on this page are drawn by [`docs/readme_figures.py`](docs/readme_figures.py) with the game's own formulas.
+
+---
+
+## Troubleshooting
+
+- **"The game could not start":** it needs a Vulkan driver. On Arch and CachyOS that's `vulkan-radeon`, `vulkan-intel` or `nvidia-utils`; on Ubuntu and Fedora it's in the Mesa packages or the NVIDIA driver. What the game said is in `~/.local/share/chrono-trigger-eote/last-start.txt`.
+- **The ROM is refused:** the message says why. Most often it's still zipped, it's the Japanese version, or it has been patched.
+- **No window asks for the ROM:** start the game once from a terminal [with the ROM behind it](#download-and-play), or install `zenity` or `kdialog`.
+- **It stutters:** close busy programs, check that your screen really runs at 120 or 240 Hz, or set *Frame Rate* to 60.
+- **The snap when you stop is still there:** check that Camera is *Gentle* or *Soft* and Softening is *Medium*, then try *Strong*.
+- **The sound comes out of the controller:** a wired PS4 controller is also a sound card. Pick your speakers in your system's sound settings.
+- **The AppImage won't start:** if FUSE is missing, run it with `--appimage-extract-and-run`.
+- **Start over with another ROM file:** run it with `--new-data`. Your saves stay.
+
+---
+
+## Building it yourself
+
+Only needed if you want to change the code. **None of the game's data is in this repository**, so you need your own ROM for this as well.
+
+You need Git, CMake 3.20 or newer, Ninja, Clang, Python 3, and the headers of Vulkan, X11 and ALSA. The [engine](https://github.com/gabbycat4/nativeshvc) has to lie beside this repository.
+
+Arch / CachyOS:
+
+```sh
+sudo pacman -S --needed git cmake ninja clang python vulkan-headers glslang libx11 alsa-lib
+git clone -b easy-on-the-eyes https://github.com/gabbycat4/nativeshvc.git
+git clone -b easy-on-the-eyes https://github.com/gabbycat4/ChronoTrigger-EasyOnTheEyes.git
+cd ChronoTrigger-EasyOnTheEyes
+mkdir -p references
+cp "/path/to/your/rom.sfc" "references/Chrono Trigger (USA).sfc"
+python3 native/ct/tools/convert.py
+CC=clang ../nativeshvc/tools/nshvc-build linux native/ct
+./native/ct/build/linux/ct
 ```
-references/Chrono Trigger (USA).sfc
-    SHA-1  de5822f4f2f7a55acb8926d4c0eaa63d5d989312     4,194,304 bytes
-    MD5    a2bc447961e52fd2227baed164f729dc
-references/Chrono Trigger (Japan).sfc
-    SHA-1  a82f0fba9bb111ffd0a878853a4563917d9b67bb     4,194,304 bytes
-    MD5    9d56fb54af198d43dcd62550767999df
-```
 
-Neither has a copier header. Every tool checks the SHA-1 and refuses any
-other dump.
+`convert.py` takes about two minutes. The AppImage is made by [`packaging/linux/make_appimage.sh`](packaging/linux/make_appimage.sh), which also searches the finished file for anything that comes from the ROM.
+
+**Where to look:** the comfort features live in [`native/ct/src/eyes/`](native/ct/src/eyes). About the decompilation this all rests on, read [its own README](docs/DECOMPILATION.md).
+
+---
+
+## Legal
+
+You must own *Chrono Trigger*. No ROM is included here or in the download, and none of the game's graphics, music or text.
+
+*Chrono Trigger* is a trademark of Square Enix. This is an unofficial fan project, not affiliated with or endorsed by Square Enix or Nintendo.
+
+Nobody here claims any rights to the game or its decompiled code. The tools and the Easy-on-the-Eyes additions in this repository are dedicated to the public domain ([CC0 1.0](LICENSE)). The engine, nativeshvc, is under the [GNU Affero General Public License 3.0](https://github.com/gabbycat4/nativeshvc/blob/easy-on-the-eyes/LICENSE), and that applies to the finished program.
+
+## Credits
+
+- **[Jeffrey Wilbur](https://github.com/jeff-strutb)** (Strut B, LLC): the [decompilation of Chrono Trigger](https://github.com/jeff-strutb/chronotrigger), the native port with its widescreen, and [nativeshvc](https://github.com/jeff-strutb/nativeshvc), the engine it runs on. Without his work there would be nothing here to make smooth.
+- The controller layouts come from [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB).
+- Easy-on-the-Eyes work by gabbycat4, with Claude (Anthropic).

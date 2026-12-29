@@ -1,6 +1,7 @@
 /* main.c: the game's entry on the engine, and the frame (system.h). */
 #include "eyes/comfort.h"
 #include "eyes/glide.h"
+#include "eyes/rate.h"
 #include "eyes/still.h"
 #include "field/field.h"
 #include "input/controls.h"
@@ -118,8 +119,13 @@ static void run_ahead(const nshvc_input *input)
     run_frame();
 }
 
+/* With 60 pictures a second each step is shown where it has come to, for as long as it lasts. */
 static void draw(float between)
 {
+    rate_picture();
+    if (comfort_60_pictures()) {
+        between = 1;
+    }
     glide_start(between);
     still_start(between);
     if (movie_shows()) {

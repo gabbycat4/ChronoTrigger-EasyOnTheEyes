@@ -59,7 +59,7 @@ static int converting(void *ctx, double f)
 static void *work(void *p)
 {
     Work *w = p;
-    w->data = convert_cartridges(w->us, w->jp, &w->size, converting, w, w->job->error, sizeof w->job->error);
+    w->data = convert_cartridge(w->us, &w->size, converting, w, w->job->error, sizeof w->job->error);
     return NULL;
 }
 

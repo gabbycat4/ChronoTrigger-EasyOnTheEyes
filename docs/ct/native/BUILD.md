@@ -23,8 +23,8 @@ With the disc of *Final Fantasy Chronicles* (Rev 1) in `references/` as well, it
 Without it the game is whole without them.
 
 The Builder has the same converter in C (`builder/src/convert`), a file for each part. What is changed in a part here is changed there too:
-`builder/build.sh` stops when the two do not make the same bytes. **Not yet done for the English-only data (FORMAT 3): the Builder still
-makes the form for two languages, which this game does not read.**
+`builder/build.sh` stops when the two do not make the same bytes. In this
+version the converter is used by the AppImage (`packaging/linux/make_data.c`); the Builder's windows are not kept up.
 
 ## 2. The icon
 
