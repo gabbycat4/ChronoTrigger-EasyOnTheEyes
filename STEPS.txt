@@ -1,6 +1,34 @@
 # CHRONO TRIGGER - commands (fish), one block at a time. If something stops: send Claude the last lines.
 # NEVER "git pull" here, and never "git add ." or "git add -A".
 
+# 9. NOW: save step 2 (she said it is good, Dec 28)
+cd ~/Projects/nativeshvc
+git add CMakeLists.txt src/engine/loop.c src/engine/pace_log.c src/engine/pace_log.h src/engine/pace_screen.c src/engine/pace_screen.h
+git commit -m "The screen is the clock where it refreshes a whole number of times for each update"
+git push -u origin easy-on-the-eyes
+cd ~/Projects/ChronoTriggerRecomp
+git add notes.txt STEPS.txt
+git commit -m "Notes: step 2"
+git push
+
+# ---------------- DONE (Dec 28), do not run again ----------------
+
+# 8. STEP 2, THE FIX: the screen is the clock.
+#    first save the log in git, then put the fix in, then build
+cd ~/Projects/nativeshvc
+git add CMakeLists.txt src/engine/loop.c src/engine/pace_log.c src/engine/pace_log.h
+git commit -m "A log of how long each step stays on the screen"
+git apply ~/Projects/ChronoTrigger_work/step2-log/screen_clock.patch
+git status --short
+cd ~/Projects/ChronoTriggerRecomp
+env CC=clang ../nativeshvc/tools/nshvc-build linux native/ct 2>&1 | tail -5
+#    play 20 minutes, full screen, listen for gaps in the sound. End with Escape, "Quit Game"
+cd ~/Projects/ChronoTriggerRecomp
+env NSHVC_PACE_LOG=$HOME/Projects/ChronoTrigger_work/step2-log/pace2.txt ./native/ct/build/linux/ct
+head -25 ~/Projects/ChronoTrigger_work/step2-log/pace2.txt
+#    to compare: the old clock, same program
+env NSHVC_SCREEN_CLOCK=0 ./native/ct/build/linux/ct
+
 # 1. save the Builder's saves, and give our game its own copy (BEFORE it is started the first time)
 cp -a ~/.local/share/chrono-trigger ~/Projects/ChronoTrigger_work/before-step1/
 cp -a ~/.local/share/chrono-trigger ~/.local/share/chrono-trigger-eote
