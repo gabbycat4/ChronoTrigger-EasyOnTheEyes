@@ -45,9 +45,8 @@ extern u8 tech_partner_techs[PARTY];
 
 /* The hand's places: the rows of the list from 0 on, then those to be healed, then the characters. */
 enum { TECH_TARGET_PLACES = 8, TECH_MEMBER_PLACES = 11 };
-/* Which of menu_lines the screen has: as the first screen's panel; with the hand on it; while the characters glide;
-   and in Japanese with the names of the parts of a pair's or a three's technique. */
-enum { TECH_LINES_PANEL = 0x01, TECH_LINES_SCREEN = 0x6D, TECH_LINES_GLIDE = 0x6B, TECH_LINES_PARTS = 0x75 };
+/* Which of menu_lines the screen has: as the first screen's panel; with the hand on it; while the characters glide. */
+enum { TECH_LINES_PANEL = 0x01, TECH_LINES_SCREEN = 0x6D, TECH_LINES_GLIDE = 0x6B };
 /* The character whose techniques are listed: their row of member_list. */
 static inline u8 tech_member_row(void) { return tech_member_cursor + tech_member_scroll; }
 

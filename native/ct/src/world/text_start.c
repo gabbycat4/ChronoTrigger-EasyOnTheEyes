@@ -60,7 +60,6 @@ static void TextNewLineAt(TextWriter *writer, u16 margin)
  * @routine C2:584A TextResume
  * @routine C2:5897 TextNewLine
  * @routine C2:589B TextNewLineIndented
- * @routine_jp C2:58A4 TextNewLineIndentedJapan
  * WHAT IT DOES: Deals with what stopped the text at the last step: a new line or a new page begins at its margin, a
  * text that is over stays so, and everything else goes on where it stopped.
  */
@@ -79,7 +78,7 @@ bool TextResume(TextWriter *writer)
     case TEXT_LINE_WAITS_INDENTED:
     case TEXT_PAGE_ENDS_INDENTED:
     case TEXT_PAGE_WAITS_INDENTED:
-        TextNewLineAt(writer, VER(20, 32));
+        TextNewLineAt(writer, 20);
         return true;
     default:
         return true;

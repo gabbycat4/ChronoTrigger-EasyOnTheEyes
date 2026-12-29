@@ -1,5 +1,4 @@
 """items.py: items, gear, techniques and the characters of a new game (src/data/items_tables.h)."""
-from convert.pack import share
 
 ITEMS = 242
 FIRST_ARMOUR, FIRST_HELMET, FIRST_ACCESSORY, FIRST_USED_ITEM = 0x5A, 0x7B, 0x94, 0xBC
@@ -31,8 +30,8 @@ def items(rom, pack):
     armour_effects = cut(rom.u8(0xCC047E, 3 * (FIRST_ACCESSORY - FIRST_ARMOUR)), 3)
     accessory_effects = cut(rom.u8(0xCC052C, 4 * len(accessories)), 4)
     use_effects = cut(rom.u8(0xCC05CC, 4 * len(used)), 4)
-    reaches = rom.u8(rom.ver(0xCC1BB5, 0xCC1872), len(used))
-    effects = cut(rom.u8(rom.ver(0xCC2A05, 0xCC27F2), 3 * 57), 3)
+    reaches = rom.u8(0xCC1BB5, len(used))
+    effects = cut(rom.u8(0xCC2A05, 3 * 57), 3)
 
     facts = []
     for item, (flags, low, high, wearers, extras, bonus) in enumerate(general):
@@ -44,7 +43,7 @@ def items(rom, pack):
         facts.append((low | high << 8, flags, 0, 0, 0, 0, 0))
     pack.records('item_facts', 'H6B', facts)
 
-    raises = cut(rom.u8(rom.ver(0xCC29D7, 0xCC2694), 2 * 22), 2)
+    raises = cut(rom.u8(0xCC29D7, 2 * 22), 2)
     pack.records('figure_raises', '2B', raises)
     pack.records('weapon_records', '3B', [(power, chance, effect) for power, _, chance, effect, _ in weapon_effects])
 
@@ -75,12 +74,12 @@ def items(rom, pack):
 
 
 def techniques(rom, pack):
-    records = cut(rom.u8(rom.ver(0xCC1BEB, 0xCC18A8), 11 * (TECHNIQUES + CHARACTERS)), 11)
-    reaches = cut(rom.u8(rom.ver(0xCC1ACB, 0xCC1788), 2 * TECHNIQUES), 2) + [[7, 0]] * CHARACTERS
-    who = cut(rom.u8(rom.ver(0xCC249F, 0xCC215C), 3 * 52), 3)
-    costs = rom.u8(rom.ver(0xCC253B, 0xCC21F8), 0x80)
-    waits = rom.u8(rom.ver(0xCC2BDC, 0xCC2A4A), TECHNIQUES)
-    third_waits = rom.u8(rom.ver(0xCC2C51, 0xCC2ABF), TECHNIQUES - FIRST_TRIPLE)
+    records = cut(rom.u8(0xCC1BEB, 11 * (TECHNIQUES + CHARACTERS)), 11)
+    reaches = cut(rom.u8(0xCC1ACB, 2 * TECHNIQUES), 2) + [[7, 0]] * CHARACTERS
+    who = cut(rom.u8(0xCC249F, 3 * 52), 3)
+    costs = rom.u8(0xCC253B, 0x80)
+    waits = rom.u8(0xCC2BDC, TECHNIQUES)
+    third_waits = rom.u8(0xCC2C51, TECHNIQUES - FIRST_TRIPLE)
     rows = []
     for number, ((group, how, note, elements, _, *rest), (reach, area)) in enumerate(zip(records, reaches)):
         steps, effects = rest[:3], rest[3:]
@@ -96,13 +95,13 @@ def techniques(rom, pack):
                        note >> 7, elements])
     pack.records('technique_records', '24B', rows)
 
-    members = rom.u8(rom.ver(0xCC2963, 0xCC2620), CHARACTERS + PAIRS + TRIPLES)
-    learning, at = [], rom.ver(0xCC2778, 0xCC2435)
+    members = rom.u8(0xCC2963, CHARACTERS + PAIRS + TRIPLES)
+    learning, at = [], 0xCC2778
     for _ in range(PAIRS + LEARNING_TRIPLES):
         bits, first, count = rom.u8(at, 3)
         learning.append((bits, first, count, rom.u8(0xCC0000 + rom.u16(at + 3)[0], 3 * count)))
         at += 5
-    stones = cut(rom.u8(rom.ver(0xCC2935, 0xCC25F2) + 3 * LEARNING_TRIPLES, 3 * (TRIPLES - LEARNING_TRIPLES)), 3)
+    stones = cut(rom.u8(0xCC2935 + 3 * LEARNING_TRIPLES, 3 * (TRIPLES - LEARNING_TRIPLES)), 3)
     last = learning[-1][1] + 1
     rows = []
     for group, bits in enumerate(members[CHARACTERS:]):
@@ -142,5 +141,3 @@ def build(rom, pack):
     characters(rom, pack)
 
 
-share('item_facts', 'figure_raises', 'weapon_records', 'armour_records', 'accessory_records', 'item_uses',
-      'technique_records', 'technique_groups', 'start_characters', 'character_elements')

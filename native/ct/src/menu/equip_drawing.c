@@ -130,7 +130,7 @@ void MenuEquipBackToMembers(void)
     menu_cursor = member_cursor;
     member_row = member_cursor + member_scroll;
     (void)MenuCopyChosenMember();
-    MenuDrawWorn(menu_at(LAYER_1, VER(17, 20), WORN_ROW));
+    MenuDrawWorn(menu_at(LAYER_1, 17, WORN_ROW));
     MenuCommandsRun(LIST_EQUIP_BACK);
     hand_on_members();
     help_text_anew = true;
@@ -230,7 +230,7 @@ static void MenuDrawElement(void)
     enum { COLUMN = 22, ROW = 3, ROWS = 2, NONE = 0xFF };
     static const u8 pictures[CHARACTERS] = { 0, 2, 3, NONE, 2, NONE, 1 };
     MenuPlace at = menu_at(LAYER_1, COLUMN, ROW);
-    u8 columns = VER(6, 2), colours = VER(16, 8);
+    u8 columns = 6, colours = 16;
     u8 which = pictures[member_copy.number % CHARACTERS];
     const ElementPicture *shown;
 
@@ -242,7 +242,7 @@ static void MenuDrawElement(void)
     for (unsigned n = 0; n < (unsigned)columns * ROWS; n++) {
         menu_cells[at + n / columns * MENU_ROW + n % columns] = menu_cell((u16)(shown->tile + n), shown->look);
     }
-    MenuColours(VER(96, 40), &menu_element_colours[which * colours], colours);
+    MenuColours(96, &menu_element_colours[which * colours], colours);
 }
 
 /*
@@ -259,7 +259,7 @@ void MenuShowMemberValues(void)
     (void)MenuCopyChosenMember();
     MenuUpdateMemberValues();
     MenuCommandsRun(LIST_EQUIP_VALUES);
-    MenuDrawWorn(menu_at(LAYER_1, VER(17, 20), WORN_ROW));
+    MenuDrawWorn(menu_at(LAYER_1, 17, WORN_ROW));
     MenuFaceShow(menu_at(LAYER_1, FACE_COLUMN, FACE_ROW), member_copy.number, FACE_PALETTE);
     MenuDrawElement();
     MenuShow(SHOW_LAYER_1_TEXT);

@@ -28,9 +28,6 @@ from .field_side_quilt import Quilt
 from .field_side_sky import NightSky
 from .side_by_side import side_by_side
 
-packing.share('side_set_of_place', 'side_sets', 'side_sets.starts', 'side_tiles', 'side_looks', 'side_looks.starts',
-              'side_art', 'side_art.starts', 'side_over_art', 'side_over_art.starts', 'place_rooms',
-              'place_rooms.starts')
 
 PLACES, NOTHING = 512, 0xFF
 COLUMNS = 52                            # map tiles in a picture of 32:9, and a little more
@@ -861,8 +858,6 @@ def all_sides(maps):
 
 
 def build(rom, pack):
-    if rom.version != 'us':        # all of it is shared: what stands in the US version's file is for both
-        return
     maps, written = Maps(rom), Written()
     sides = {place: side for place, side in all_sides(maps).items()
              if place not in field_side_rooms.WITHOUT_SIDES}

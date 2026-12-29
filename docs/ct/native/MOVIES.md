@@ -1,5 +1,7 @@
 # The movies
 
+> Easy on the Eyes is in English alone (step 7): what is said here of Japanese and of two languages is the original port's.
+
 The PlayStation version of 1999 has movies that the original does not. The native game plays them where that version does,
 if the player has its disc. Without the disc it is whole without them.
 

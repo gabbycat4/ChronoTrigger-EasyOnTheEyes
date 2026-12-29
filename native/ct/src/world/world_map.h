@@ -117,7 +117,7 @@ extern TileMap world_wide_clouds_map;
 
 void WorldLoad(void);                   /* a world opens */
 void WorldLoadParty(void);              /* the members' tiles and colours: after a menu too, by who is there now */
-void WorldLoadYearSign(void);           /* its tiles: the language can have changed */
+void WorldLoadYearSign(void);           /* its tiles */
 /* `count` tiles, or as many as there are, of a block to a set's from `first` on. */
 void WorldPutBlock(TileSet *set, u32 first, const BlockSet *blocks, unsigned number, u32 count);
 void WorldPlaceLeader(void);            /* by game.arrival */

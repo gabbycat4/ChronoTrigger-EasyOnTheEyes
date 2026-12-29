@@ -1,11 +1,10 @@
 """scene_race.py: the bike race: the bikes from all sides, the road and the land round it, what stands on the
 horizon, and the gauges. The console showed the same few dots of the land and of the horizon again and again;
 scene_planes.py makes more of them, and for a wide window, which shows much of the horizon at once, scene_quilt.py."""
-from convert.pack import share
 from convert.pictures import cells
 from convert.scene_planes import panorama, world
 from convert.scene_program import PART, Program, dots, whole, words
-from convert.scene_quilt import lowered, pack_strip, quilt, share_strip
+from convert.scene_quilt import lowered, pack_strip, quilt
 from convert.scene_race_land import wide_land
 
 BIKES, WHEELS, RIVAL, COLOURS, SPRITES = 0x06, 0x09, 0x0C, 0x0F, 0x12
@@ -187,21 +186,14 @@ def build(rom, pack):
     colours = words(program.piece(COLOURS))
     pack.numbers('race_colours', 'u16', colours)
     pack.raw('race_land_tiles', program.piece(LAND), 64)
-    share('race_land')                  # it is the same in both, and takes a while
-    if not rom.jp:
-        land = b''.join(program.piece(one)[:LAND_WIDE * LAND_HIGH // 2] for one in LAND_MAPS)
-        pack.numbers('race_land', 'u8',
-                     world(land, LAND_WIDE, LAND_HIGH, NO_ROAD_FROM, WORLD, WORLD, PLAIN_SIDE, PLAIN_TRIES))
-        cells, tiles = wide_land(land, program.piece(LAND), WORLD)
-        pack.numbers('race_wide_land', 'u16', cells)
-        pack.raw('race_wide_land_tiles', tiles, 64)
-    share('race_wide_land', 'race_wide_land_tiles')
+    land = b''.join(program.piece(one)[:LAND_WIDE * LAND_HIGH // 2] for one in LAND_MAPS)
+    pack.numbers('race_land', 'u8',
+                 world(land, LAND_WIDE, LAND_HIGH, NO_ROAD_FROM, WORLD, WORLD, PLAIN_SIDE, PLAIN_TRIES))
+    cells, tiles = wide_land(land, program.piece(LAND), WORLD)
+    pack.numbers('race_wide_land', 'u16', cells)
+    pack.raw('race_wide_land_tiles', tiles, 64)
     horizon(program, pack, colours)
-    share('race_wide_city_tiles')
-    share_strip('race_wide_mountains')
-    share_strip('race_wide_sky')
-    if not rom.jp:
-        wide_horizon(program, pack, colours)
+    wide_horizon(program, pack, colours)
     bikes(program, pack)
     pack.raw('race_sprite_tiles', dots(program.piece(SPRITES), 4), 64)
     pack.records('race_large_parts', PART, program.parts(LARGE, large=True))

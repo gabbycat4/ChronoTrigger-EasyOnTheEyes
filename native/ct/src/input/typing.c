@@ -17,14 +17,9 @@ bool typing_on(void)
     return asked != 0;
 }
 
-bool typing_letters(void)
-{
-    return typing_on() && !JP;
-}
-
 bool typing_needs_keyboard(void)
 {
-    return !JP && !settings_has_window() && !nshvc_display_info().keyboard;
+    return !settings_has_window() && !nshvc_display_info().keyboard;
 }
 
 void typing_switch_keyboard(void)
@@ -57,9 +52,7 @@ static bool in_names(char letter)
 
 static void add(char letter)
 {
-    bool ends = letter == TYPED_ERASE || letter == TYPED_DONE;
-
-    if (typed_count < TYPED_MOST && in_names(letter) && (ends || !JP)) {
+    if (typed_count < TYPED_MOST && in_names(letter)) {
         typed[typed_count++] = letter;
     }
 }

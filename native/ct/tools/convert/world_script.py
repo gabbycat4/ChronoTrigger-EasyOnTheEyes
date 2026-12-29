@@ -1,5 +1,5 @@
 """world_script.py: the scripts of the world maps, as steps of numbers (data/world_script_tables.h), and the pictures of
-what goes about on them. Both cartridges have the same ones, but for the signs with the years."""
+what goes about on them."""
 import os
 import re
 
@@ -9,7 +9,7 @@ UNPACKED = 0x9000                       # and what a script asks for
 RECORDS, PLACES, SCRIPTS = 0xC6FD00, 0xC6FFC0, 0xC6FFE0
 RECORD_PLACES, RECORD_SCRIPTS = 21, 22
 PICTURE_LIST, PICTURES = 0xC3E000, 166
-MARK_PICTURES, NAME_PARTS = ((0xC26A18, 0xC26A20), (0xC2696C, 0xC26974)), (0xC257C7, 0xC257D0)
+MARK_PICTURES, NAME_PARTS = (0xC26A18, 0xC26A20), 0xC257C7
 NAME_PART_COUNT = 6
 FIRST_WORLD, WORLDS, NO_STEP = 0x1F0, 8, 0xFFFF
 
@@ -507,7 +507,7 @@ KEPT_TILES = 0x7EC800
 def pictures(rom, number):
     kinds = {name: number['PICTURE_' + name] for name in ('END', 'SHOW', 'NOTHING', 'GO_TO', 'ADD', 'CLEAR', 'PUT_TILES')}
     commands, order, drawn = {}, [], {}
-    starts = [PICTURE_BANK << 16 | place for place in rom.u16(PICTURE_LIST, PICTURES)] + list(rom.ver(*MARK_PICTURES))
+    starts = [PICTURE_BANK << 16 | place for place in rom.u16(PICTURE_LIST, PICTURES)] + list(MARK_PICTURES)
 
     def picture(place):
         if place not in drawn:
@@ -554,7 +554,7 @@ def pictures(rom, number):
         else:
             if order and at != start and order[-1] + PICTURE_BYTES[rom.u8(order[-1])[0]] == at:
                 order.append(('to', at))
-    name_at = rom.ver(*NAME_PARTS)
+    name_at = NAME_PARTS
     name_parts = [(rom.s8(name_at + 4 * n)[0], rom.s8(name_at + 1 + 4 * n)[0], 0, 0,
                    rom.u16(name_at + 2 + 4 * n)[0] & 0x1FF) for n in range(NAME_PART_COUNT)]
 
@@ -585,8 +585,6 @@ def build(rom, pack):
     pack.records('world_picture_steps', 'BBHH', picture_steps)
     pack.records('world_pictures', 'HH', rows)
     pack.records('world_parts', 'bb??H', parts)
-    if rom.jp:
-        return
     steps, starts, copies = scripts(rom, number)
     pack.records('world_steps', 'BBHii', steps)
     pack.numbers('world_first_steps', 'u16', [first[0] for first, _ in starts[:WORLDS]])

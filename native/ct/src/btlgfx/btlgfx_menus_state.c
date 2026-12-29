@@ -3,8 +3,8 @@
 
 Cell window_text[WINDOW_PAGES][WINDOW_ROWS][WINDOW_COLUMNS];
 Cell window_frame[WINDOW_ROWS][WINDOW_COLUMNS];
-NameRows member_name_rows[MEMBERS];
-NameRows kind_name_rows[LISTED_KINDS];
+NameRow member_name_rows[MEMBERS];
+NameRow kind_name_rows[LISTED_KINDS];
 u8 listed_kinds[LISTED_KINDS];
 u8 listed_kind_counts[LISTED_KINDS];
 

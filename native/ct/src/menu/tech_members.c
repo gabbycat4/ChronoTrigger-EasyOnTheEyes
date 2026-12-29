@@ -10,7 +10,7 @@ enum { PANEL_ROWS = 6, FIRST_PANEL_ROW = 3 };           /* the letters begin a r
 enum { PANELS_ROW = 2, PANELS_ROWS = PARTY * PANEL_ROWS };      /* all three, with their edges */
 enum { FIRST_FIGURE_LINE = 56, PANEL_LINES = PANEL_ROWS * 8 };
 
-static u8 panel_column(void) { return VER(5, 6); }
+static u8 panel_column(void) { return 5; }
 
 static MenuPlace panel_at(int row)
 {
@@ -48,7 +48,7 @@ static void MenuTechPlaceFigure(int line)
 {
     MenuFigure *figure = &menu_figures[member_copy.number % CHARACTERS];
 
-    figure->x = VER(28, 36);
+    figure->x = 28;
     figure->y = (s16)line;
     figure->hidden = false;
 }
@@ -126,8 +126,8 @@ static void MenuTechMembersMove(bool down)
     int new_one = down ? GLIDE_ROW + PANELS_ROWS : GLIDE_ROW;
 
     menu_lines_on = TECH_LINES_GLIDE;
-    MenuFillBox(panel_at(GLIDE_ROW), VER(10, 9), GLIDE_ROWS, (Cell){ 0 });
-    MenuCopy(panel_at(old_ones), panel_at(PANELS_ROW), VER(10, 9), PANELS_ROWS);
+    MenuFillBox(panel_at(GLIDE_ROW), 10, GLIDE_ROWS, (Cell){ 0 });
+    MenuCopy(panel_at(old_ones), panel_at(PANELS_ROW), 10, PANELS_ROWS);
     member_row = down ? tech_member_scroll + PARTY - 1 : tech_member_scroll;
     (void)MenuCopyChosenMember();
     MenuTechPlaceFigure(FIRST_FIGURE_LINE + (down ? PARTY : -1) * PANEL_LINES);
@@ -173,7 +173,7 @@ Flow MenuTechScrollMembers(void)
         }
         return flow_wait();
     }
-    MenuCopy(panel_at(PANELS_ROW), panel_at(k->down ? GLIDE_ROW + PANEL_ROWS : GLIDE_ROW), VER(10, 9), PANELS_ROWS);
+    MenuCopy(panel_at(PANELS_ROW), panel_at(k->down ? GLIDE_ROW + PANEL_ROWS : GLIDE_ROW), 10, PANELS_ROWS);
     MenuTechPanelsRest();
     place_figures();
     menu_lines_on = TECH_LINES_SCREEN;

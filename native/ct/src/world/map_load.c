@@ -168,8 +168,7 @@ static void load_tiles(const WorldRecord *record)
 }
 
 /*
- * WHAT IT DOES: Puts the tiles of the sign with the year again, in the language the game is in now: they lie among those
- * of the party and of what moves.
+ * WHAT IT DOES: Puts the tiles of the sign with the year again: they lie among those of the party and of what moves.
  */
 void WorldLoadYearSign(void)
 {

@@ -35,8 +35,5 @@ void BattleGfxLeave(void);
 
 void BattleGfxFrameWork(void);
 TouchGame BattleTouchGame(void);
-void BattleGfxForgetCursors(void);
-/* The battle's windows are drawn anew in the other language as soon as nothing that is open stands in the way. */
-void BattleGfxLanguage(void);
 
 #endif

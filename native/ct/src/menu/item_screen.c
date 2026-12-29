@@ -8,8 +8,8 @@
 enum { CHOOSE_ACTION = 1, CHOOSE_FIRST = 2, CHOOSE_SECOND = 3, SORT = 4, SHOW_FACTS = 5 };
 
 /* The two words at the top have the hand's places behind those of the rows. */
-static u8 use_place(void) { return VER(10, 20); }
-static u8 sort_place(void) { return VER(11, 21); }
+static u8 use_place(void) { return 10; }
+static u8 sort_place(void) { return 11; }
 
 enum {                                  /* menu_lines_on */
     LINES_OF_PANEL = 1 << 0 | 1 << 3 | 1 << 4,
@@ -62,8 +62,7 @@ void MenuItemsReturnToPanel(void)
 /*
  * @routine C2:ADD0 MenuItemsOpen
  * WHAT IT DOES: Opens the item screen out of its panel: the bag's list with its arrows, and the hand where it was.
- * HOW: The bag is hidden if the story wants it. In Japanese the hand's last place, for turning pages, is the left one
- * of the last row.
+ * HOW: The bag is hidden if the story wants it.
  */
 void MenuItemsOpen(void)
 {

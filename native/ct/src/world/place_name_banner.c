@@ -43,20 +43,14 @@ static void begin_name(void)
 static unsigned place_name(WorldObject *banner)
 {
     enum { PARTS_MOST = NAME_COLUMNS / 2, BELOW_EPOCH = 64 };
-    unsigned letters = world_name_writer.letters_in_line;
 
     if (game.travel.by == BY_EPOCH) {
         world_put_object(banner, game.travel.epoch.x, game.travel.epoch.y + BELOW_EPOCH);
     } else {
         world_put_object(banner, game.travel.walkers[0].x, game.travel.walkers[0].y);
     }
-    if (!JP) {
-        banner->x -= world_name_writer.dots * (WORLD_DOT / 2);
-        return PARTS_MOST;
-    }
-    letters = letters < NAME_LENGTHS ? letters : NAME_LENGTHS - 1;
-    banner->x += world_name_offsets[letters] * WORLD_DOT;
-    return world_name_sprites[letters];
+    banner->x -= world_name_writer.dots * (WORLD_DOT / 2);
+    return PARTS_MOST;
 }
 
 /*

@@ -10,6 +10,8 @@ enum { ANSWER_YES = SAVED_PLACES };     /* the hand's places behind those of the
 /* What changes from line to line: while only the places are there, and with a window over them. */
 enum { LINES_PLACES = 0x19, LINES_MARK = 0x40, LINES_QUESTION = 0x75 };
 
+static bool menu_question_open;
+
 /* ---- the places ---- */
 
 /*
@@ -39,7 +41,7 @@ void MenuSaveShowPlace(void)
     enum { PARTY_ROW = 16, PARTY_ROWS = 9, ERA_ROW = 17, ERA_ROWS = 2 };
 
     MenuFillBox(menu_at(LAYER_1, 0, PARTY_ROW), MENU_ROW, PARTY_ROWS, menu_cell(0, 0));
-    MenuFillBox(menu_at(LAYER_3, VER(4, 6), ERA_ROW), VER(9, 7), ERA_ROWS, menu_cell(0, 0));
+    MenuFillBox(menu_at(LAYER_3, 4, ERA_ROW), 9, ERA_ROWS, menu_cell(0, 0));
     MenuSlotParty();
     MenuShow(SHOW_LAYER_2_TOP);
     MenuShow(SHOW_LAYER_1_PARTY);
@@ -128,19 +130,15 @@ static void MenuSaveQuestionOpen(void)
 static void window_says(bool not_saved)
 {
     enum { QUESTION = 17, WINDOW_COLUMN = 22, COLUMN = 23, ROW = 2, ROWS = 11, COLUMNS = 8 };
-    static const u8 english[] = {
+    static const u8 cannot_save[] = {
         TEXT_LOOK, LOOK_IN_FRONT, 0xA2, 0xBA, 0xC7, 0xE7, 0xCD, TEXT_NEW_LINE,         /* Can't */
         0xCC, 0xBA, 0xCF, 0xBE, 0xDE, TEXT_LOOK, 0, TEXT_END                            /* save! */
-    };
-    static const u8 japanese[] = {
-        TEXT_LOOK, LOOK_IN_FRONT, 0x9A, 0xE5, 0x44, TEXT_NEW_LINE,                      /* se-bu */
-        0x65, 0x8D, 0xBD, 0x9B, 0xC9, TEXT_LOOK, 0, TEXT_END                            /* dekimasen */
     };
 
     MenuFillBox(menu_at(LAYER_1, WINDOW_COLUMN, ROW - 1), COLUMNS, ROWS, menu_cell(0, 0));
     menu_base = menu_at(LAYER_1, 0, 0);
     if (not_saved) {
-        (void)MenuTextWrite(menu_at(LAYER_1, COLUMN, ROW), VER(english, japanese), NO_LIMIT);
+        (void)MenuTextWrite(menu_at(LAYER_1, COLUMN, ROW), cannot_save, NO_LIMIT);
     } else {
         MenuTextShow(QUESTION, COLUMN, ROW, NO_LIMIT);
     }

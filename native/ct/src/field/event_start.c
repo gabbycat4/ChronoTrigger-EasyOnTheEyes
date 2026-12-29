@@ -53,9 +53,9 @@ static void add_own_scripts(void)
 /*
  * @routine C0:56D4 EventLoadScript
  * WHAT IT DOES: Takes the event script of the place that game.arrival names.
- * HOW: For a place whose script runs already (after a menu or a battle, or in the other language) the game's own
+ * HOW: For a place whose script runs already (after a menu or a battle) the game's own
  *   scripts stay as they are, since a member may be on the way to the tile that is written there. So does the
- *   place's, if the other language's is not of the same length: the objects would not find their positions in it.
+ *   place's, if it is not of the same length: the objects would not find their positions in it.
  */
 void EventLoadScript(void)
 {

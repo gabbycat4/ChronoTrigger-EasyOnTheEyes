@@ -1,17 +1,10 @@
 """field_places.py: the places of the game (src/data/field_places_tables.h): a record for each, the layouts their maps are laid
 out by, the sets of map tiles, the sheets of dots, the colours, the exits and the chests.
-
-A place that only the Japanese version has something left in (number 0x58) is taken from the US version, as everything here.
 """
 import struct
 
-from . import pack as packing
 from .pictures import cells, tiles
 
-packing.share('place_records', 'place_layouts', 'layout_tiles', 'layout_ground', 'ground_kinds', 'place_tile_sets',
-              'place_tile_sets.starts', 'place_over_sets', 'place_over_sets.starts', 'ground_sheet_sets', 'ground_sheets',
-              'ground_sheets.starts', 'over_sheets', 'over_sheets.starts', 'place_colours', 'place_exits',
-              'place_exits.starts', 'place_chests', 'place_chests.starts')
 
 PLACES, NOTHING = 512, 0xFF
 TILE_SETS, OVER_SETS, SHEETS, LAYOUTS = 64, 32, 224, 201

@@ -1,7 +1,6 @@
 """scene_core.py: what all scenes share: the scripts of their two objects, the sines, the letters made of sprites."""
 import struct
 
-from convert.pack import share
 from convert.scene_program import PART, Program
 
 SINES = 0xC0F900                        # 1024 sizes without sign, a full turn
@@ -153,10 +152,7 @@ def digits(pack, program):
 
 def build(rom, pack):
     program = Program(rom)
-    # the scripts are the same in both but for the title's first, whose tasks go by the language themselves
-    share('scene_scripts', 'scene_script_starts', 'scene_sines')
-    if not rom.jp:
-        scripts(pack, program)
+    scripts(pack, program)
     letters(pack, program)
     digits(pack, program)
     pack.numbers('scene_sines', 'u8', rom.u8(SINES, 1024))

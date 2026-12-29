@@ -124,7 +124,7 @@ typedef struct Game {
                                            random numbers */
     u8 song;                            /* $7E29AE: that plays */
     u8 joined;                          /* $7E29AF: a bit for each character, bit 7 the first */
-    u8 names[NAMES][NAME_LETTERS];      /* $7E2C23: in the glyphs of the language the names are in */
+    u8 names[NAMES][NAME_LETTERS];      /* $7E2C23: each ends with a 0 */
     u32 money;                          /* $7E2C53 */
     KeptCursors kept_cursors;           /* $7E2C7C */
     PlayTime time;                      /* $7E0400 */
@@ -136,8 +136,8 @@ typedef struct Game {
                                            are bits, and numbers that scripts keep */
 
     /* Not the original's. */
-    _Alignas(u32) bool names_japanese;  /* which language's glyphs `names` has */
-    u8 other_names[NAMES][NAME_LETTERS];    /* theirs in the other one; all 0: none yet */
+    _Alignas(u32) u8 none[1 + NAMES * NAME_LETTERS];    /* names in a second language, while there was one: it keeps
+                                           the saved games as long as they were */
 } Game;
 extern Game game;
 

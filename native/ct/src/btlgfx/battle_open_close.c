@@ -192,16 +192,6 @@ void BattleGfxLeave(void)
     }
 }
 
-/* The lists of the two languages are not alike, so where a hand stood in the one says nothing in the other. */
-void BattleGfxForgetCursors(void)
-{
-    CLEAR(game.kept_cursors);
-    CLEAR(battle_menu.technique_hand);
-    CLEAR(battle_menu.technique_place_kept);
-    CLEAR(battle_menu.technique_kept);
-    battle_menu.item_hand = (ListPlace){ 0, 0 };
-}
-
 /* ---- the whole ---- */
 
 /* All that the display begins with; the field's picture goes on under it. */

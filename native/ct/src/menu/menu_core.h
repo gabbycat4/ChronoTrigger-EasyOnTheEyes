@@ -285,7 +285,6 @@ extern u8 pressed_directions;           /* and PRESSED_EDGE: the hand was pushed
 typedef enum MenuDirection { GOES_RIGHT, GOES_LEFT, GOES_DOWN, GOES_UP, GOES_NOWHERE = 0x80 } MenuDirection;
 extern bool leave_button_held;          /* Start with the button that leads back: every screen closes, one after the
                                            other */
-extern bool buttons_asked;              /* a step has asked for the player's buttons in this frame */
 extern u8 direction_number;             /* MenuDirection: the one that counts */
 
 /* The one table of the hand's places on the present screen, and so also of what can be touched: every screen has all
@@ -451,12 +450,6 @@ MenuPlace MenuTextTilesPlace(MenuPlace at, u16 first, u8 count, u8 look);
 
 void MenuStartFadeIn(void);
 Flow MenuFadeOut(void);
-
-/* ---- a language changed (menu_open.c) ---- */
-
-/* True while the present step can be left for the screen to open anew in the other language: a step says so by asking
-   for the player's buttons in this frame (MenuReadButtons) with no window sliding and no question open. */
-extern bool menu_question_open;         /* a screen that waits for an answer sets it meanwhile */
 
 /* ---- the core's own files, between each other ---- */
 

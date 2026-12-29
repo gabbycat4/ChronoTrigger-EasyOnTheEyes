@@ -8,27 +8,23 @@
 #include "nshvc/nshvc.h"
 #include "system/print.h"
 
-enum { NAME_BYTES = 40, FORMAT = 2 };
-
-/* Which language a section is for. */
-enum { FOR_BOTH, FOR_ENGLISH, FOR_JAPANESE };
+enum { NAME_BYTES = 40, FORMAT = 3 };
 
 /* The sections begin at multiples of 16 bytes, and so does malloc's memory on every 64-bit system. */
 _Static_assert(sizeof(void *) == 8, "a 64-bit system");
 
 typedef struct FileHeader { char magic[8]; u32 format, none, sections, bytes; } FileHeader;
-typedef struct SectionHeader { char name[NAME_BYTES]; u32 language, element, count, at, bytes; } SectionHeader;
+typedef struct SectionHeader { char name[NAME_BYTES]; u32 element, count, at, bytes; } SectionHeader;
 
 static u8 *file;
 static u32 file_bytes;
 static const FileHeader *header;
 static const SectionHeader *sections;
 static u32 looked_at;                  /* the section found last: the next one that is asked for is mostly the next */
-static u32 language;                   /* FOR_ENGLISH or FOR_JAPANESE: whose sections are found */
 
 static _Noreturn void give_up(const char *what, const char *name)
 {
-    fprintf(stderr, "game.dat: %s%s%s\nMake it from your own cartridges with tools/convert.py.\n", what,
+    fprintf(stderr, "game.dat: %s%s%s\nMake it from your own cartridge with tools/convert.py.\n", what,
             name[0] ? ": " : "", name);
     exit(1);
 }
@@ -64,8 +60,7 @@ static const SectionHeader *find(const char *name)
     for (u32 i = 0; i < header->sections; i++) {
         u32 n = (looked_at + i) % header->sections;
 
-        if ((sections[n].language == FOR_BOTH || sections[n].language == language)
-            && strncmp(sections[n].name, name, NAME_BYTES) == 0) {
+        if (strncmp(sections[n].name, name, NAME_BYTES) == 0) {
             looked_at = n;
             return &sections[n];
         }
@@ -87,17 +82,6 @@ const void *data_section(const char *name, size_t size, u32 count, u32 *found)
     return file + section->at;
 }
 
-const void *data_section_of(bool japanese, const char *name, size_t size, u32 count)
-{
-    u32 present = language;
-    const void *section;
-
-    language = japanese ? FOR_JAPANESE : FOR_ENGLISH;
-    section = data_section(name, size, count, NULL);
-    language = present;
-    return section;
-}
-
 BlockSet data_blocks(const char *name, u32 count)
 {
     char starts_name[NAME_BYTES + 8];
@@ -111,33 +95,16 @@ BlockSet data_blocks(const char *name, u32 count)
     return set;
 }
 
-/* Every table that is not the same in both languages has its pointer set here; the others get the one they have. */
-static void bind(void)
-{
-#define PART(name) data_bind_##name();
-#define SOUND_PART(name)
-#include "data/parts.h"
-#undef PART
-#undef SOUND_PART
-    touch_texts_make();
-}
-
-void data_language(bool in_japanese)
-{
-    language = in_japanese ? FOR_JAPANESE : FOR_ENGLISH;
-    bind();
-}
-
-/* The sound's tables are bound once, as they are read on the audio thread. */
-void data_load(bool in_japanese)
+/* The sound's tables among them, before the audio thread reads any. */
+void data_load(void)
 {
     read_file();
-    data_language(in_japanese);
-#define PART(name)
+#define PART(name) data_bind_##name();
 #define SOUND_PART(name) data_bind_##name();
 #include "data/parts.h"
 #undef PART
 #undef SOUND_PART
+    touch_texts_make();
 }
 
 u32 data_size(void)

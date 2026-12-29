@@ -47,7 +47,6 @@ void MenuReadPad(void);
 
 void MenuFrameWork(void);
 TouchGame MenuTouchGame(void);
-void MenuForgetCursors(void);           /* the lists are not as wide in both languages */
 void saved_games_read_again(void);      /* after a quick save: they are not of its state */
 /* A saved game as the pause screen shows it (pause/pause_saved.c). */
 bool MenuSavedGameThere(unsigned place);

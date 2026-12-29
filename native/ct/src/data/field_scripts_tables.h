@@ -3,8 +3,7 @@
  *
  * A script is a block of place_scripts: a byte that says how many objects it is for, then the script itself, in which every
  * place is counted from its first byte (field/field_events.h reads it). For each object it has where its sixteen functions
- * begin, as words, and then the commands. The Japanese ones are of the same length but for a few, and differ from the English
- * ones in little more than the lines that a choice is on. Two kinds of operands are not the cartridge's:
+ * begin, as words, and then the commands. Two kinds of operands are not the cartridge's:
  *
  *   command $B8            a number in dialogue_texts, then two bytes of 0
  *   commands $48 to $4E    an EventMemory, then a word: which of them

@@ -1,6 +1,5 @@
 """battle_attacks.py: what attacks do (src/data/battle_attacks_tables.h)."""
 from convert.items import CHARACTERS, NONE, TECHNIQUES, cut, fighter_field
-from convert.pack import share
 
 HEAL, CURE, GIVE_STATE, STRIKE, _, DRAIN, STEAL, HEAL_FOR_LIFE, STRIKE_AGAIN = range(9)
 AILMENTS = 1                            # the row of states a blow can give one of
@@ -79,24 +78,23 @@ def enemy_attacks(rom, records, reaches, steps, count):
 
 
 def build(rom, pack):
-    named = [one for record in cut(rom.u8(rom.ver(0xCC1BEB, 0xCC18A8), 11 * (TECHNIQUES + CHARACTERS)), 11)
+    named = [one for record in cut(rom.u8(0xCC1BEB, 11 * (TECHNIQUES + CHARACTERS)), 11)
              for one in record[5:8] if not one & 0x80]
     assert max(named) < STEPS
-    pack.records('attack_steps', STEP, [step(one) for one in cut(rom.u8(rom.ver(0xCC213F, 0xCC1DFC), 12 * STEPS), 12)])
-    pack.records('enemy_techniques', '29B', enemy_attacks(rom, rom.ver(0xCC6FCA, 0xCC6F01), rom.ver(0xCC86C9, 0xCC8600),
-                                                          rom.ver(0xCC7AC9, 0xCC7A00), 255))
-    pack.records('enemy_blows', '29B', enemy_attacks(rom, rom.ver(0xCC88CA, 0xCC8801), 0, rom.ver(0xCC89C6, 0xCC8908),
+    pack.records('attack_steps', STEP, [step(one) for one in cut(rom.u8(0xCC213F, 12 * STEPS), 12)])
+    pack.records('enemy_techniques', '29B', enemy_attacks(rom, 0xCC6FCA, 0xCC86C9,
+                                                          0xCC7AC9, 255))
+    pack.records('enemy_blows', '29B', enemy_attacks(rom, 0xCC88CA, 0, 0xCC89C6,
                                                      22))
-    pack.records('added_effects', '7B', [effect(*one) for one in cut(rom.u8(rom.ver(0xCC2A05, 0xCC27F2), 3 * 57), 3)])
+    pack.records('added_effects', '7B', [effect(*one) for one in cut(rom.u8(0xCC2A05, 3 * 57), 3)])
 
     shapes = {0: 0, 4: 0, 1: 1, 2: 1, 3: 2, 5: 2, 6: 3}        # line, circle, triangle, row
     middles = {0: 0, 1: 1, 2: 1, 3: 0, 4: 2, 5: 3, 6: 3}       # first, target, second, the one who acts
     rows = [(0, 0, 0, 0)]
-    for place in rom.u16(rom.ver(0xCC2AB0, 0xCC291E), 12)[1:]:
+    for place in rom.u16(0xCC2AB0, 12)[1:]:
         count, shape, middle, size, _ = rom.u8(0xCC0000 + place, 5)
         assert count == 1
         rows.append((shapes[shape], middles[middle], size & 0x7F, size >> 7))
     pack.records('strike_areas', '4B', rows)
 
 
-share('attack_steps', 'enemy_techniques', 'enemy_blows', 'added_effects', 'strike_areas')

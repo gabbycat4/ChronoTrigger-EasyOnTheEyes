@@ -6,7 +6,6 @@
 
 #include "menu/menu_gear.h"
 #include "menu/menu_saves.h"
-#include "system/language.h"
 
 /* A saved game is a file of its own: `game` as it stands, and in front of it what tells a good one. FILE_VERSION goes
    up when Game changes. */
@@ -160,13 +159,12 @@ bool MenuSaveWrite(unsigned place)
 
 /*
  * @routine FF:FAA3 MenuSaveRead
- * WHAT IT DOES: Loads the saved game of a place. Its names are in the present language afterwards.
+ * WHAT IT DOES: Loads the saved game of a place.
  */
 void MenuSaveRead(unsigned place)
 {
     read_files();
     game = saved[place].game;
-    language_names_fit(&game);
     last_saved_place = (u8)place;
 }
 
@@ -216,9 +214,6 @@ void MenuSaveReadNewGame(unsigned place)
     memcpy(game.techniques, from->techniques, sizeof game.techniques);
     memcpy(game.accessories_worn, from->accessories_worn, sizeof game.accessories_worn);
     memcpy(game.names, from->names, sizeof game.names);
-    memcpy(game.other_names, from->other_names, sizeof game.other_names);
-    game.names_japanese = from->names_japanese;
-    language_names_fit(&game);
     game.money = from->money;
     game.story[STORY_MAGIC_TAUGHT] = from->story[STORY_MAGIC_TAUGHT];
 
@@ -241,12 +236,10 @@ bool MenuSavedGameThere(unsigned place)
     return place < SAVED_PLACES && MenuSaveCheck(place) == SAVED_GOOD;
 }
 
-/* With the names in the present language. */
 const Game *MenuSavedGame(unsigned place)
 {
     if (!MenuSavedGameThere(place)) {
         return NULL;
     }
-    language_names_fit(&saved[place].game);
     return &saved[place].game;
 }

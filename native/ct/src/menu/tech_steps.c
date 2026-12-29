@@ -179,7 +179,7 @@ Flow MenuTechsChooseTech(void)
     FlowStep *step = FLOW_ENTER_PLAIN();
 
     if (step->at == CHOOSING) {
-        menu_lines_on = JP && tech_kind != TECH_SINGLE ? TECH_LINES_PARTS : TECH_LINES_SCREEN;
+        menu_lines_on = TECH_LINES_SCREEN;
         MenuReadButtons();
         if ((menu_buttons & MENU_CONFIRM) != 0) {
             menu_cursor = tech_first_cursor;

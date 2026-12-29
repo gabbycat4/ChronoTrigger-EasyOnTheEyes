@@ -130,7 +130,6 @@ static TouchLook look_at(unsigned which, const TouchStick *stick, int dot)
 
     memset(&look, 0, sizeof look);      /* all of it, as it is compared byte for byte */
     look.dot = dot;
-    look.japanese = JP;
     look.design = game.settings.window_design;
     if (which == DRAWN_STICK) {
         look.ways = stick->held ? stick->ways : 0;

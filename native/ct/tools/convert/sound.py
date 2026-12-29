@@ -1,7 +1,6 @@
 """sound.py: songs and effects as events, and the instruments as 16-bit sound."""
 import struct
 
-from .pack import share
 
 # The kinds of an event, in the order of SoundEventKind (src/data/sound_tables.h).
 KINDS = (
@@ -67,10 +66,10 @@ VALUES = {
 
 # The parts the sound program was made of: each has its length in front. Their places in the sound memory are what the
 # effects' own addresses are counted from.
-PROGRAM, PROGRAM_AT = (0xC724C3, 0xC72431), 0x0200
-EFFECT_SETS, EFFECTS_AT = ((0xC74309, 0xC74277), (0xC75B0B, 0xC75A79)), 0x2F00
-FIXED_SAMPLES, FIXED_SAMPLES_AT = (0xC740B4, 0xC74022), 0x4700
-FIXED_PLACES, FIXED_ENVELOPES, FIXED_TUNINGS = (0xC742B7, 0xC74225), (0xC742DD, 0xC7424B), (0xC742F3, 0xC74261)
+PROGRAM, PROGRAM_AT = 0xC724C3, 0x0200
+EFFECT_SETS, EFFECTS_AT = (0xC74309, 0xC75B0B), 0x2F00
+FIXED_SAMPLES, FIXED_SAMPLES_AT = 0xC740B4, 0x4700
+FIXED_PLACES, FIXED_ENVELOPES, FIXED_TUNINGS = 0xC742B7, 0xC742DD, 0xC742F3
 NOTE_PITCHES_AT, VIBRATO_RANGES_AT, ECHO_FILTERS_AT, NOTE_LENGTHS_AT = 0x1D6D, 0x1D87, 0x1D93, 0x1DB3
 PULSE_WAVE_AT, PULSE_WAVE_BYTES, PULSE_WAVE_LOOP = 0x1DC2, 45, 9
 PULSE_WAVE_TUNING, PULSE_WAVE_ENVELOPE = b'\xe1\x00', b'\xff\xe0'       # the program itself puts these in
@@ -78,10 +77,10 @@ EFFECTS_OF_A_SET = 256
 VIBRATO_RANGES = 12
 
 # The songs and what they play.
-SHORT_SONGS, SONG_COUNT = (0xC70A98, 0xC70A98), (0xC70AE9, 0xC70AE9)
+SHORT_SONGS, SONG_COUNT = 0xC70A98, 0xC70AE9
 SAMPLE_PLACES, SAMPLE_LOOPS, SAMPLE_TUNINGS, SAMPLE_ENVELOPES = 0xC70AEA, 0xC70BA4, 0xC70C20, 0xC70C9C
-SONG_PLACES, SONG_SAMPLES = (0xC70D18, 0xC70D18), (0xC70E11, 0xC70E0B)
-SONG_SETTINGS, DRUM_KITS = (0xC7241D, 0xC7238F), (0xC71871, 0xC7182B)
+SONG_PLACES, SONG_SAMPLES = 0xC70D18, 0xC70E11
+SONG_SETTINGS, DRUM_KITS = 0xC7241D, 0xC71871
 SAMPLES = 62
 FIXED_INSTRUMENTS = 9
 SAMPLES_OF_A_SONG, DRUMS = 16, 12
@@ -92,8 +91,6 @@ MOST_PASSES = 1000              # of a loop, until it comes round to where it wa
 
 
 def block_with_length(rom, place):
-    if isinstance(place, tuple):
-        place = rom.ver(*place)
     return rom.bytes(place + 2, rom.u16(place)[0])
 
 
@@ -193,12 +190,12 @@ class Tracks:
 
 
 def songs(rom, tracks):
-    count = rom.u8(rom.ver(*SONG_COUNT))[0]
-    samples = rom.u8(rom.ver(*SONG_SAMPLES), count * SAMPLES_OF_A_SONG * 2)[::2]
-    settings = rom.u8(rom.ver(*SONG_SETTINGS), count * 2)
-    kits = rom.u8(rom.ver(*DRUM_KITS), count * DRUMS * 3)
+    count = rom.u8(SONG_COUNT)[0]
+    samples = rom.u8(SONG_SAMPLES, count * SAMPLES_OF_A_SONG * 2)[::2]
+    settings = rom.u8(SONG_SETTINGS, count * 2)
+    kits = rom.u8(DRUM_KITS, count * DRUMS * 3)
     rows = []
-    for n, place in enumerate(rom.u24(rom.ver(*SONG_PLACES), count)):
+    for n, place in enumerate(rom.u24(SONG_PLACES, count)):
         data = block_with_length(rom, place)
         base, none = word(data, 0), word(data, 2)       # the address of its first event, and what stands for no track
         named = [word(data, 4 + i * 2) for i in range(16)]
@@ -322,8 +319,6 @@ def build(rom, pack):
     def table(at, size):
         return program[at - PROGRAM_AT:at - PROGRAM_AT + size]
 
-    # The US version has two songs more, and the others are the same: one record for both languages.
-    share('sound_events', 'sound_songs', 'sound_effects')
     tracks = Tracks(table(NOTE_LENGTHS_AT, LENGTHS))
     song_rows = songs(rom, tracks)
     effect_rows = effects(rom, tracks)
@@ -338,4 +333,4 @@ def build(rom, pack):
     pack.raw('vibrato_ranges', table(VIBRATO_RANGES_AT, VIBRATO_RANGES))
     pack.raw('sound_echo_filters', table(ECHO_FILTERS_AT, 32), 8)
 
-    pack.raw('short_song_requests', rom.bytes(rom.ver(*SHORT_SONGS), 64), 4)
+    pack.raw('short_song_requests', rom.bytes(SHORT_SONGS, 64), 4)

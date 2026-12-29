@@ -238,7 +238,7 @@ void MenuSettingsMark(void)
 
         if (line != PLACE_OWN_BUTTONS || controls_can_change()) {
             picture_put(menu_at(LAYER_1, line < LINES ? LEFT : RIGHT, row),
-                        (u16)(VER(0x130, 0x110) + (on[line] ? TILES : 0)), LOOK);
+                        (u16)(0x130 + (on[line] ? TILES : 0)), LOOK);
         }
     }
 }
@@ -278,9 +278,9 @@ void MenuSettingsMarkNumbers(void)
 void MenuSettingsMarkGauge(void)
 {
     enum { ROW = 9, LETTERS = 3 };
-    int column = VER(18, 19);
+    int column = 18;
 
-    MenuTextLineAttributes(menu_at(LAYER_1, column, ROW), VER(9, 8), DULL_CHOICE);
+    MenuTextLineAttributes(menu_at(LAYER_1, column, ROW), 9, DULL_CHOICE);
     MenuTextLineAttributes(menu_at(LAYER_1, column + game.settings.gauge_form * LETTERS, ROW), LETTERS, 0);
 }
 
@@ -314,17 +314,14 @@ void MenuSettingsExplain(void)
 {
     enum { COLUMN = 3, ROW = 25, LINES = PLACE_MESSAGE_SPEED + 1 };
     enum { PLAIN = 5 * LOOK_FIRST_PALETTE, OTHER = 6 * LOOK_FIRST_PALETTE };
-    static const u16 pictures_english[LINES] = {
+    static const u16 pictures[LINES] = {
         0x13C, 0x144, 0x158, 0x15C, 0x160, 0x138, 0x148, 0x154, 0x14C, 0x140, 0x138, 0x138
-    };
-    static const u16 pictures_japanese[LINES] = {
-        0x11C, 0x124, 0x138, 0x13C, 0x140, 0x118, 0x128, 0x134, 0x12C, 0x120, 0x118, 0x118
     };
     static const u8 first_texts[LINES] = {
         0x28, 0x18, 0x0C, 0x1C, 0x0C, 0x1E, 0x0E, 0x1F, 0x16, 0x1A, 0x20, 0x2A
     };
 
-    picture_put(menu_at(LAYER_1, COLUMN, ROW), VER(pictures_english, pictures_japanese)[settings_line],
+    picture_put(menu_at(LAYER_1, COLUMN, ROW), pictures[settings_line],
                 settings_line == PLACE_LIST_CURSORS ? OTHER : PLAIN);
     setting_name_text = settings_line;
     setting_choice_text = first_texts[settings_line] + choice_of_line();

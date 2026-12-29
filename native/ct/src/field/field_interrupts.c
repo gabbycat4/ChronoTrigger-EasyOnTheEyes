@@ -81,15 +81,3 @@ void FieldQuickNote(Game *of)
         .place = game.arrival.place, .x = object_column(leader), .y = object_row(leader), .facing = leader->facing
     };
 }
-
-/* What is loaded of a language is loaded anew. A text that is open begins again. */
-void FieldLanguageChanged(void)
-{
-    FieldFindRecord();
-    WindowLoadFrameTiles();
-    WindowLoadPointerTiles();
-    EventLoadScript();
-    if (dialogue.step != DIALOGUE_NONE) {
-        FieldDialogueAgain();
-    }
-}

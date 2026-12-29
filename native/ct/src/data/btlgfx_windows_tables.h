@@ -27,9 +27,7 @@ typedef enum CommandWords { WORDS_TECHNIQUE, WORDS_COMBO } CommandWords;        
 extern const u8 (*command_words)[6][7];         /* by CommandWords, the rows of a command window */
 extern const u8 (*technique_window_side)[9];    /* 6 rows: the right part of the techniques' window */
 enum { HEADING_LETTERS = 18 };
-typedef struct TechniqueHeading { u8 letters[HEADING_LETTERS], marks[HEADING_LETTERS]; } TechniqueHeading;
-extern const TechniqueHeading *technique_headings;      /* for pairs, for three. In Japanese eight letters of it count
-                                                           */
+extern const u8 (*technique_headings)[HEADING_LETTERS];        /* for pairs, for three */
 
 /* ---- messages ---- */
 

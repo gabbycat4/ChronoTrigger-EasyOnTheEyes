@@ -4,8 +4,8 @@ from convert.pictures import cells
 from convert.scene_planes import wider
 from convert.scene_program import PART, Program, dots, part_lists, whole, words
 
-ROCK, ROCK_MAP, COLOURS, FAR_COLOURS = (0x66, 0x69), (0x69, 0x6C), (0x6C, 0x6F), (0x6F, 0x72)
-CABIN, CABIN_LOOKS, SIDE, TURNS = (0x72, 0x75), (0x75, 0x78), (0x78, 0x7B), (0x7B, 0x7E)
+ROCK, ROCK_MAP, COLOURS, FAR_COLOURS = 0x66, 0x69, 0x6C, 0x6F
+CABIN, CABIN_LOOKS, SIDE, TURNS = 0x72, 0x75, 0x78, 0x7B
 BACKDROP = 0x6F69                       # it stands in the program's own instructions
 ROCK_SIDE, SIDE_SIZE = 64, 64
 CABIN_ROWS, HALF_ROW, CABIN_FIRST = 7, 16, 0x90
@@ -42,7 +42,7 @@ def motion(program):
     """How long each picture of the craft's turns shows and which it is; and the pictures, each once."""
     at, steps, places = MOTION, [], []
     while program.u8(at)[0] != 0:
-        place = program.own(program.u16(at + 1)[0])
+        place = program.u16(at + 1)[0]
         if place not in places:
             places.append(place)
         steps += [program.u8(at)[0], places.index(place)]
@@ -52,14 +52,14 @@ def motion(program):
 
 def build(rom, pack):
     program = Program(rom)
-    pack.raw('craft_rock_tiles', program.piece(*ROCK), 64)
-    pack.numbers('craft_rock_map', 'u8', wider(program.piece(*ROCK_MAP), ROCK_SIDE, 2, 4, 40))
-    colours = [BACKDROP] + [0] * 15 + words(program.piece(*COLOURS))
-    pack.numbers('craft_colours', 'u16', colours + colours[0x50:0x70] + words(program.plain(32, *FAR_COLOURS)))
-    pack.raw('craft_cabin_tiles', dots(whole(program.piece(*CABIN), 32), 4), 64)
-    pack.raw('craft_cabin_map', cells(cabin(program.piece(*CABIN_LOOKS))), 6)
-    pack.raw('craft_side_tiles', side_tiles(program.piece(*SIDE)), 64)
-    pack.raw('craft_turn_tiles', dots(whole(program.piece(*TURNS), 32), 4), 64)
+    pack.raw('craft_rock_tiles', program.piece(ROCK), 64)
+    pack.numbers('craft_rock_map', 'u8', wider(program.piece(ROCK_MAP), ROCK_SIDE, 2, 4, 40))
+    colours = [BACKDROP] + [0] * 15 + words(program.piece(COLOURS))
+    pack.numbers('craft_colours', 'u16', colours + colours[0x50:0x70] + words(program.plain(32, FAR_COLOURS)))
+    pack.raw('craft_cabin_tiles', dots(whole(program.piece(CABIN), 32), 4), 64)
+    pack.raw('craft_cabin_map', cells(cabin(program.piece(CABIN_LOOKS))), 6)
+    pack.raw('craft_side_tiles', side_tiles(program.piece(SIDE)), 64)
+    pack.raw('craft_turn_tiles', dots(whole(program.piece(TURNS), 32), 4), 64)
     glows = [program.part(SPARK_TILES + 2 * n, clipped=True) for n in range(GLOWS)]     # tiles and looks alone
     pack.records('craft_glows', PART, [(0, 0) + glow[2:] for glow in glows])
     pack.records('craft_sparks', PART,

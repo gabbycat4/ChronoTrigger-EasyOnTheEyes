@@ -2,7 +2,6 @@
 small tables, and the packed pieces of art beside it. For the scenes' parts (scene_core.py and its like); no part
 itself.
 
-Places in the program are written as the US version has them; `Program` finds the same thing in the Japanese one.
 """
 import struct
 
@@ -11,8 +10,6 @@ from convert.pictures import cells, tiles
 PROGRAM = 0xC31313
 PIECES = 0xFE0000                       # 73 places of packed pieces, 3 bytes each
 START = 0x3000
-# how much nearer to the start the Japanese program has what comes from a place on
-MOVED = [(0x5B11, 0x0C), (0x5D32, 0x37), (0x61D9, 0x70)]
 
 
 def signed(byte):
@@ -25,12 +22,7 @@ class Program:
         self.data = rom.unpack(PROGRAM)
 
     def _offset(self, place):
-        back = 0
-        if self.rom.jp:
-            for first, less in MOVED:
-                if place >= first:
-                    back = less
-        return place - back - START
+        return place - START
 
     def u8(self, place, count=1):
         at = self._offset(place)
@@ -47,24 +39,17 @@ class Program:
         at = self._offset(place)
         return list(struct.unpack('<%dh' % count, self.data[at:at + 2 * count]))
 
-    def own(self, address):
-        """An address found in this version's program, as the US version's: for tables of places."""
-        for first, less in reversed(MOVED):
-            if self.rom.jp and address + less >= first:
-                return address + less
-        return address
-
-    def piece_place(self, us, jp=None):
+    def piece_place(self, piece):
         """Where a piece lies, by its place in the table as the program gives it: three for each."""
-        return self.rom.u24(PIECES + (us if jp is None else self.rom.ver(us, jp)))[0]
+        return self.rom.u24(PIECES + piece)[0]
 
-    def piece(self, us, jp=None):
+    def piece(self, piece):
         """A packed piece unpacked."""
-        return self.rom.unpack(self.piece_place(us, jp))
+        return self.rom.unpack(self.piece_place(piece))
 
-    def plain(self, size, us, jp=None):
+    def plain(self, size, piece):
         """A piece that is not packed."""
-        return self.rom.bytes(self.piece_place(us, jp), size)
+        return self.rom.bytes(self.piece_place(piece), size)
 
     # ---- lists of sprites ----
 

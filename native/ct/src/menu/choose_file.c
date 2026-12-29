@@ -171,15 +171,11 @@ static void MenuFileAskFinished(void)
     const u8 look = LOOK_IN_FRONT | 4 * LOOK_FIRST_PALETTE;
 
     finished_game_asked = true;
-    if (JP) {
-        MenuCommandsRun(LIST_FILES_WHICH);
-    } else {
-        (void)MenuTextDraw(&menu_front_tiles, FRONT_NOTICE, LINES, &menu_notices, NOTICE_WHICH_FILE);
-        (void)MenuTextTilesPlace(menu_at(LAYER_3, COLUMN, ROW), FRONT_NOTICE, FIRST_LINE_TILES, look);
-        /* the second line's first tile is its margin */
-        (void)MenuTextTilesPlace(menu_at(LAYER_3, COLUMN, ROW + LINES), FRONT_NOTICE + HELP_TILES + 1,
-                                 SECOND_LINE_TILES, look);
-    }
+    (void)MenuTextDraw(&menu_front_tiles, FRONT_NOTICE, LINES, &menu_notices, NOTICE_WHICH_FILE);
+    (void)MenuTextTilesPlace(menu_at(LAYER_3, COLUMN, ROW), FRONT_NOTICE, FIRST_LINE_TILES, look);
+    /* the second line's first tile is its margin */
+    (void)MenuTextTilesPlace(menu_at(LAYER_3, COLUMN, ROW + LINES), FRONT_NOTICE + HELP_TILES + 1, SECOND_LINE_TILES,
+                             look);
     MenuShow(SHOW_LAYER_3_SCREEN);
 }
 
@@ -201,7 +197,6 @@ static void take_question_away(void)
 static void MenuFileDeleteAsk(void)
 {
     MenuCursorSound();
-    menu_question_open = true;
     menu_step = STEP_DELETE;
     menu_cursor = FILES_YES;
     menu_lines_on = LINES_QUESTION;
@@ -352,7 +347,6 @@ Flow MenuFileDeleteStep(void)
     }
     yes = (menu_buttons & MENU_CONFIRM) != 0 && menu_cursor == FILES_YES;
     MenuCommandsRun(LIST_QUESTION_DONE);
-    menu_question_open = false;
     if (yes) {
         MenuFileDelete();
     }

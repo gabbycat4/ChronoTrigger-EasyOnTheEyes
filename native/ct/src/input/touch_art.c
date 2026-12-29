@@ -151,12 +151,12 @@ static void lighten(ArtScreen *screen, int wide, int high)
 /* A word with an edge of its own, so that it can be read where it lies over the window's frame. */
 static void draw_caption(ArtScreen *screen, int x, int y, const char *word)
 {
-    enum { MARKS = 8, HIGH = 9 };       /* the marks of the kana stand above the line */
+    enum { HIGH = 9 };
     static ArtScreen letters;
 
     art_clear(&letters);
     art_text(&letters, x, y, word, COLOUR_WHITE);
-    for (int down = y - MARKS; down < y + HIGH; down++) {
+    for (int down = y - 1; down < y + HIGH; down++) {
         for (int across = x - 1; across < SCREEN_WIDTH - 1; across++) {
             bool beside = false;
 

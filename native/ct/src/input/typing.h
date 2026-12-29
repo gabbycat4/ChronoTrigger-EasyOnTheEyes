@@ -3,11 +3,8 @@
  * letters and nothing else: Backspace erases, Return ends the name, the arrows lead the hand among the letters on the
  * screen, and Space takes the one it is on. Escape still pauses.
  *
- * The Japanese names have kana alone, which no key has. There the keys of the game keep doing what they do, and Space,
- * Tab (from the hiragana to the katakana and back), Backspace and Return are there as well.
- *
  * A phone or a tablet without a keyboard has the system's, which comes when it is asked for and goes with the screen.
- * What is typed on it comes as it was typed, small letters, capitals and signs. In Japanese it is not offered.
+ * What is typed on it comes as it was typed, small letters, capitals and signs.
  */
 #ifndef CT_TYPING_H
 #define CT_TYPING_H
@@ -20,8 +17,7 @@ enum { TYPED_ERASE = '\b', TYPED_DONE = '\r' };
 /* What has been typed next, a letter, a figure or a sign that a name can have, or one of the two above; 0 when there is
    no more. The screen that takes letters asks in each of its frames; what is typed while nobody does is lost. */
 char typing_next(void);
-bool typing_on(void);                                   /* somebody asks */
-bool typing_letters(void);                              /* and the keys are letters */
+bool typing_on(void);                                   /* somebody asks: the keys are letters */
 
 bool typing_needs_keyboard(void);                       /* there is only the system's own on the screen */
 void typing_switch_keyboard(void);                      /* there and away again */

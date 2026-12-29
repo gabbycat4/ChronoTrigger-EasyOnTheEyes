@@ -99,13 +99,13 @@ void BattleGfxMakeNames(void)
 {
     for (unsigned member = 0; member < MEMBERS; member++) {
         if (figures[member].present) {
-            member_name_rows[member] = BattleGfxSplitMarks(game.names[member_figures[member].character],
+            member_name_rows[member] = BattleGfxNameRow(game.names[member_figures[member].character],
                                                            MEMBER_NAME_LETTERS);
         }
     }
     for (unsigned n = 0; n < LISTED_KINDS; n++) {
         if (listed_kinds[n] != WHO_NONE) {
-            kind_name_rows[n] = BattleGfxSplitMarks(enemy_names[listed_kinds[n]], VER(KIND_NAME_LETTERS, 8));
+            kind_name_rows[n] = BattleGfxNameRow(enemy_names[listed_kinds[n]], KIND_NAME_LETTERS);
         }
     }
 }

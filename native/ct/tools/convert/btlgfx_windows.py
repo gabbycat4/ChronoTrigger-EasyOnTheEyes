@@ -1,11 +1,8 @@
 """btlgfx_windows.py: what a battle's windows are made of (src/data/btlgfx_windows_tables.h): the font, the tiles of
 the small sprites, the frames, the words in the windows, the messages."""
-from . import pack as packing
 from .pictures import cells, tiles
 from .text import texts
 
-packing.share('window_frames', 'message_frame', 'command_window_frame', 'battle_text_colours', 'message_times',
-              'message_sounds')
 
 ROWS, COLUMNS = 6, 32
 COMMON_TILES, EMPTY = 0x200, bytes(64)
@@ -36,18 +33,14 @@ def build(rom, pack):
     pack.raw('command_window_frame', cells(rom.u16(0xD159FC, 6 * 7)), 7 * 6)
 
     # ---- the words in them, letters of the battle's font ----
-    pack.raw('command_words', rom.bytes(rom.ver(0xCCFA41, 0xCCFA5C), 2 * 42), 42)
-    pack.raw('technique_window_side', rom.bytes(rom.ver(0xCCFA95, 0xCCFAB0), 6 * 9), 9)
-    headings = rom.bytes(rom.ver(0xCCFB4B, 0xCCFB72), rom.ver(36, 32))
-    if rom.jp:                                  # eight letters, and the marks over them
-        rows = [headings[at:at + 8] for at in range(0, 32, 8)]
-    else:
-        rows = [headings[:18], b'', headings[18:], b'']
-    pack.raw('technique_headings', b''.join(row.ljust(18, b'\xFF') for row in rows), 36)
+    pack.raw('command_words', rom.bytes(0xCCFA41, 2 * 42), 42)
+    pack.raw('technique_window_side', rom.bytes(0xCCFA95, 6 * 9), 9)
+    headings = rom.bytes(0xCCFB4B, 36)
+    pack.raw('technique_headings', headings, 18)
 
     # ---- messages ----
     pack.numbers('message_times', 'u8', rom.u8(0xCD019D, 8))
     pack.numbers('message_sounds', 'u8', rom.u8(0xD1EE99, 16))
     pack.blocks('battle_messages', texts(rom, 0xCEEF11, MESSAGES))
-    pack.blocks('enemy_speeches', texts(rom, rom.ver(0xCCCBC9, 0xCCD000), SPEECHES))
-    pack.blocks('technique_helps', texts(rom, rom.ver(0xCC3A09, 0xCC3800), TECHNIQUES))
+    pack.blocks('enemy_speeches', texts(rom, 0xCCCBC9, SPEECHES))
+    pack.blocks('technique_helps', texts(rom, 0xCC3A09, TECHNIQUES))

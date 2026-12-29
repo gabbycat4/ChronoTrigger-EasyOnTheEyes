@@ -25,8 +25,6 @@ FILES = {
     'ocean_palace.str': ('M7.STR', 'caec07fccd27a2da57e2da5bbf53d40785e3d264'),
     'ending.str': ('ENOSP1.STR', '861bf079fb7d0ef1bf4893d39ae53b756379d56d'),
     'ending_last.str': ('ENOSP2.STR', '1417347043a5a52ea286f2637488be4252b3eb6b'),
-    'ending_written.str': ('ESP1.STR', '6cc9054d3aea55394eaf9d4354dae49c301d17bf'),
-    'ending_last_written.str': ('ESP2.STR', '8c208ff5d79f57d4d212a1ec1bc4254037abffd5'),
 }
 
 

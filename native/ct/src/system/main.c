@@ -13,7 +13,7 @@
 #include "sound/sound.h"
 #include "sound/sound_state.h"
 #include "system/flow.h"
-#include "system/language.h"
+#include "data/data.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
 #include "system/state.h"
@@ -50,7 +50,7 @@ static void init(void)
     state_start();
     settings_start();
     comfort_start();
-    language_start();
+    data_load();
     sound_state_start();
     quick_save_start();
     picture_reset();
@@ -97,9 +97,7 @@ static void update(const nshvc_input *input)
     if (!pause_update(input)) {
         turned = false;
         pads_read();
-        language_update();
         run_frame();
-        language_update_ends();
         movie_follow();
         run_ahead_by(0);
     } else if (other_view || turned) {

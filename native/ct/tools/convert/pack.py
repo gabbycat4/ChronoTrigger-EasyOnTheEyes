@@ -8,27 +8,13 @@
 A record's format is the C struct's own layout, its padding written out with x, little end first.
 Section names are at most 39 letters (32 for blocks) and used once.
 
-`write` makes one file of the packs of both versions. The game itself is one, the US version's: a section that is the
-same in both, or that is in SHARED, is there once. Every other is there twice, for English and for Japanese.
+`write` makes the file of them.
 """
 import struct
 
 NAME_BYTES = 40
 ALIGNMENT = 16
-FORMAT = 2
-BOTH, ENGLISH, JAPANESE = 0, 1, 2       # which language a section is for
-NO_LETTER = b'\xff'                     # behind the names of the language that has the shorter ones
-
-# What the game goes by, whichever language is shown: from the US version, though the Japanese one's is not the same.
-# A part's module adds the names of its own with `share`.
-SHARED = set()
-# From the Japanese version, in both languages: art that was changed for America.
-SHARED_JAPANESE = set()
-
-
-def share(*names, japanese=False):
-    (SHARED_JAPANESE if japanese else SHARED).update(names)
-
+FORMAT = 3
 
 CODES = {'u8': 'B', 's8': 'b', 'u16': 'H', 's16': 'h', 'u32': 'I', 's32': 'i'}
 
@@ -115,44 +101,14 @@ class Pack:
         self.change(name, b''.join(blocks))
 
 
-def widened(section, element):
-    """A list of names with room in each for `element` letters."""
-    name, narrow, count, data = section
-    if narrow == element:
-        return section
-    if narrow > element or not name.endswith('_names'):
-        raise ValueError('%s: %d and %d bytes for each' % (name, narrow, element))
-    rows = (data[at:at + narrow] for at in range(0, len(data), narrow))
-    return name, element, count, b''.join(row + NO_LETTER * (element - narrow) for row in rows)
-
-
-def merged(english, japanese):
-    """The sections of the file: language, name, element bytes, count, data. Those that only one version has come with
-    BOTH as well: nothing of the other name is there to be found instead."""
-    others = {section[0]: section for section in japanese.sections}
-    sections = []
-    for section in english.sections:
-        name = section[0]
-        other = others.get(name, section)
-        if name in SHARED_JAPANESE:
-            sections.append((BOTH,) + other)
-        elif name in SHARED or section == other:
-            sections.append((BOTH,) + section)
-        else:
-            element = max(section[1], other[1])
-            sections.append((ENGLISH,) + widened(section, element))
-            sections.append((JAPANESE,) + widened(other, element))
-    return sections + [(BOTH,) + section for section in japanese.sections if section[0] not in english.names]
-
-
-def write(path, english, japanese):
-    sections = merged(english, japanese)
-    head = 24 + (NAME_BYTES + 20) * len(sections)
+def write(path, pack):
+    sections = pack.sections
+    head = 24 + (NAME_BYTES + 16) * len(sections)
     first = (head + ALIGNMENT - 1) // ALIGNMENT * ALIGNMENT
     table, body = [], []
     at = first
-    for language, name, element, count, data in sections:
-        table.append(struct.pack('<%ds5I' % NAME_BYTES, name.encode(), language, element, count, at, len(data)))
+    for name, element, count, data in sections:
+        table.append(struct.pack('<%ds4I' % NAME_BYTES, name.encode(), element, count, at, len(data)))
         body.append(data + bytes(-len(data) % ALIGNMENT))
         at += len(body[-1])
     header = struct.pack('<8s4I', b'CTDATA', FORMAT, 0, len(sections), at)

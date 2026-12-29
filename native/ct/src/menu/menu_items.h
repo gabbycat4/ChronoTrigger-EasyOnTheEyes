@@ -7,8 +7,8 @@
 #include "menu/menu_gear.h"
 
 extern u8 bag_cursor, bag_scroll;       /* kept while the player wants the cursors kept; bag_scroll in rows */
-/* English has one place of the bag in a row, Japanese two side by side. */
-static inline u8 bag_places_a_row(void) { return VER(1, 2); }
+/* So many places of the bag stand side by side. */
+static inline u8 bag_places_a_row(void) { return 1; }
 enum { BAG_ROWS_IN_SIGHT = 10 };
 extern u8 item_chosen;                  /* the item that a list, a window or a purchase is about; 0 for none */
 extern u8 item_place;                   /* its place in the bag */

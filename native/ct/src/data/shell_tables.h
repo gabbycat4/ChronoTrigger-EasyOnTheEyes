@@ -10,7 +10,7 @@
 #include "system/game.h"
 #include "video/picture.h"
 
-/* What the seven and the Epoch are called before the player names them, in the language's glyphs. The game's first
+/* What the seven and the Epoch are called before the player names them. The game's first
    script writes them as a new game begins. */
 extern const u8 (*first_names)[NAME_LETTERS];
 

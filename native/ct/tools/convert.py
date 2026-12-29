@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""convert.py: makes assets/game.dat, the game's data in both languages, from the player's own two cartridges.
+"""convert.py: makes assets/game.dat, the game's data, from the player's own cartridge (the American one).
 
     python3 native/ct/tools/convert.py      (from the repository's root)
 
@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 
 from convert import movies
 from convert.cartridge import Cartridge
-from convert.pack import SHARED, SHARED_JAPANESE, Pack, write
+from convert.pack import Pack, write
 
 ALONE = 'field_sides'
 
@@ -33,37 +33,30 @@ def parts():
         return re.findall(r'^(?:SOUND_)?PART\((\w+)\)$', f.read(), re.M)
 
 
-def convert(version, of):
-    """The sections of some parts, by part, and what they say that the versions share."""
-    rom, pack, made = Cartridge(version), Pack(), {}
+def convert(of):
+    """The sections of some parts, by part."""
+    rom, pack, made = Cartridge(), Pack(), {}
     for part in of:
         before = len(pack.sections)
         importlib.import_module('convert.' + part).build(rom, pack)
         made[part] = len(pack.sections) - before
     sections = iter(pack.sections)
-    return {part: [next(sections) for _ in range(count)] for part, count in made.items()}, SHARED, SHARED_JAPANESE
+    return {part: [next(sections) for _ in range(count)] for part, count in made.items()}
 
 
-def both_versions():
+def whole():
     """The scenery beside the places takes longest and needs no other part, nor another it: it is made meanwhile."""
     names = parts()
-    rest = [part for part in names if part != ALONE]
-    with concurrent.futures.ProcessPoolExecutor(3) as pool:
-        jobs = [(version, pool.submit(convert, version, of)) for version, of in
-                (('us', [ALONE]), ('us', rest), ('jp', names))]
-        made = {'us': {}, 'jp': {}}
-        for version, job in jobs:
-            sections, shared, shared_japanese = job.result()
-            made[version].update(sections)
-            SHARED.update(shared)
-            SHARED_JAPANESE.update(shared_japanese)
-    packs = []
-    for version in ('us', 'jp'):
-        pack = Pack()
-        pack.sections = [section for part in names for section in made[version][part]]
-        pack.names = {section[0] for section in pack.sections}
-        packs.append(pack)
-    return packs
+    made = {}
+    with concurrent.futures.ProcessPoolExecutor(2) as pool:
+        for sections in pool.map(convert, ([ALONE], [part for part in names if part != ALONE])):
+            made.update(sections)
+    pack = Pack()
+    pack.sections = [section for part in names for section in made[part]]
+    pack.names = {section[0] for section in pack.sections}
+    if len(pack.names) != len(pack.sections):
+        raise SystemExit('two parts have a section of the same name')
+    return pack
 
 
 def main(argv):
@@ -71,7 +64,7 @@ def main(argv):
         sys.exit(__doc__)
     out = os.path.join(os.path.dirname(HERE), 'assets', 'game.dat')
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    sections = write(out, *both_versions())
+    sections = write(out, whole())
     print('%s: %d sections, %d bytes' % (out, sections, os.path.getsize(out)))
     if movies.take(os.path.dirname(out)):
         print('with the movies')

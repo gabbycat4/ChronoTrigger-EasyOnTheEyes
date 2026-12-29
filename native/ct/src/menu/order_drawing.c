@@ -153,11 +153,6 @@ static void write_question(void)
 {
     enum { COLUMN = 6, ROW = 21, LINE_ROWS = 2, LINES = 2, WIDTH = 8, MARGIN = 1 };
 
-    if (JP) {
-        menu_base = menu_at(LAYER_1, 0, 0);
-        MenuCommandsRun(things_taken_away ? LIST_ORDER_CANNOT : LIST_ORDER_WHOM);
-        return;
-    }
     (void)MenuTextDraw(&menu_tiles, TILES_QUESTION, LINES, &menu_notices,
                        things_taken_away ? NOTICE_CANNOT_BE_DONE : NOTICE_WHOM_TO_REPLACE);
     (void)MenuTextTilesPlace(menu_at(LAYER_1, COLUMN, ROW), TILES_QUESTION, WIDTH, 0);

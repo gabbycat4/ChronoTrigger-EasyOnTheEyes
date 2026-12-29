@@ -8,11 +8,9 @@ its art.
 """
 import struct
 
-from convert.pack import share
 from convert.pictures import tiles
 from convert.text import glyphs
 
-share('touch_pictures')
 
 TILE = 64                               # bytes of a tile, a dot each
 MEMBERS, FACES = 7, 8                   # the last face is the Epoch's
@@ -144,7 +142,7 @@ def tent_poses(rom, number):
 def event_script(rom, place):
     """Behind the number of its objects."""
     number = rom.u16(0xF60008 + 14 * place)[0]
-    return rom.unpack(rom.u24(rom.ver(0xFCF9F0, 0xF6A000) + 3 * number)[0])[1:]
+    return rom.unpack(rom.u24(0xFCF9F0 + 3 * number)[0])[1:]
 
 
 # ---- a chest ----
@@ -289,12 +287,10 @@ def build(rom, pack):
     at = names.index(bytes((0x4E, 0x23, 0x2C, 0x7E, 0x32, 0x00))) + 6     # the command that writes them all
     pack.raw('first_names', names[at:at + 48], 6)
     dots, count = glyphs(rom)
-    first = [rom.ver(0xA0 + ord(letter) - ord('A'), number)
+    first = [(0xA0 + ord(letter) - ord('A'))
              for letter, number in (('A', 241), ('B', 242), ('L', 244), ('R', 245), ('X', 125), ('Y', 243))]
     size = len(dots) // count
     pack.raw('lock_letters', b''.join(dots[n * size:n * size + size] for n in first), size)
-    if rom.jp:
-        return
     epoch, dactyls = Craft(rom, 0, 0), Craft(rom, DACTYLS_WORLD, 4)
     pictures = [menu_sprite(rom, 0xFF9CF0), menu_sprite(rom, 0xFF9D70), choice(rom, 4), choice(rom, 5), chest(rom)]
     light = Figure(rom, 0xE4F023 + 5 * 0x79, True)

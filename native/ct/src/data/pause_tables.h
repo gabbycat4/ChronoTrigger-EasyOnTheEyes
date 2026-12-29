@@ -12,27 +12,21 @@
 
 /* ---- letters ---- */
 
-/* The menus' letters by their code, from the first one there is a picture for. The Latin ones are the American
-   version's, the kana the Japanese one's, whichever language is shown. Dots are 0 to 3. */
+/* The menus' letters by their code, from the first one there is a picture for. Dots are 0 to 3. */
 enum { PAUSE_FIRST_LETTER = 0x20, PAUSE_LETTERS = 0x100 - PAUSE_FIRST_LETTER };
-extern const Tile *pause_letters_latin, *pause_letters_kana;
+extern const Tile *pause_letters;
 
 /* The colours of dots 0 to 3, 15 bits each, red lowest. */
 typedef enum PauseColour {
     COLOUR_WHITE,
     COLOUR_DIM,                         /* a choice that is not in force */
     COLOUR_LARGE,                       /* the large letters */
-    COLOUR_YELLOW,                      /* in English: what a setting stands at, in the settings' bottom line */
+    COLOUR_YELLOW,                      /* what a setting stands at, in the settings' bottom line */
     PAUSE_COLOURS,
     COLOUR_GREEN = PAUSE_COLOURS        /* not of the game: the yellow with little red (pause/pause_art.c) */
 } PauseColour;
 enum { PAUSE_LETTER_COLOURS = 4 };
 extern const u16 (*pause_letter_colours)[PAUSE_LETTER_COLOURS];
-
-/* The large letters, those of the texts (text_glyphs), of each language, whichever is shown. */
-enum { LATIN_GLYPHS = 256, KANA_GLYPHS = 768 };
-extern const Glyph *pause_glyphs_latin, *pause_glyphs_kana;
-extern const u8 *pause_widths_latin;    /* a kana is 12 dots wide */
 
 /* ---- windows ---- */
 
@@ -60,7 +54,7 @@ extern const u16 (*pause_face_colours)[PAUSE_FACE_COLOURS];
 
 /* ---- a saved game ---- */
 
-/* Names in the present language's large letters, by their numbers, with PAUSE_NO_LETTER behind the shorter ones. */
+/* Names in the large letters, by their numbers, with PAUSE_NO_LETTER behind the shorter ones. */
 enum { PAUSE_CHAPTERS = 26, PAUSE_ERAS = 8, PAUSE_PLACES = 512, PAUSE_STORY_NAME = 24, PAUSE_NO_LETTER = 0xFFFF };
 extern const u16 (*pause_chapters)[PAUSE_STORY_NAME];
 extern const u8 *pause_chapter_starts;  /* how far the story has come (STORY_PROGRESS) when each begins */

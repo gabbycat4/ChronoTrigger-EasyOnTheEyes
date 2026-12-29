@@ -26,12 +26,11 @@ static Cell MenuButtonLetter(u8 button)
 {
     enum { LETTERS = 7 };
     static const u8 bits[LETTERS] = { LAYOUT_A, LAYOUT_X, LAYOUT_L, LAYOUT_R, LAYOUT_B, LAYOUT_Y, LAYOUT_SELECT };
-    static const u8 english[LETTERS] = { 0xA0, 0xB7, 0xAB, 0xB1, 0xA1, 0xB8, 0xB2 };
-    static const u8 japanese[LETTERS] = { 0xF1, 0x3E, 0xF4, 0xF5, 0xF2, 0xF3, 0x3F };
+    static const u8 letters[LETTERS] = { 0xA0, 0xB7, 0xAB, 0xB1, 0xA1, 0xB8, 0xB2 };
 
     for (unsigned n = 0; n < LETTERS; n++) {
         if ((button & bits[n]) != 0) {
-            return menu_cell(VER(english, japanese)[n], 0);
+            return menu_cell(letters[n], 0);
         }
     }
     return blank();

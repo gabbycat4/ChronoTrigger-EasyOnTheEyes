@@ -40,8 +40,6 @@ static const char *const names[MOVIES] = {
     [MOVIE_OCEAN_PALACE] = "ocean_palace.str",
     [MOVIE_ENDING] = "ending.str",
     [MOVIE_ENDING_LAST] = "ending_last.str",
-    [MOVIE_ENDING_WRITTEN] = "ending_written.str",
-    [MOVIE_ENDING_LAST_WRITTEN] = "ending_last_written.str"
 };
 
 bool movie_is_there(Movie movie)

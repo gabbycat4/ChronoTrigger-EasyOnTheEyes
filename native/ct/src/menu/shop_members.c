@@ -164,7 +164,7 @@ static MenuPlace worn_at(void)
 {
     enum { ROW = 32 };
 
-    return menu_at(LAYER_1, VER(18, 21), ROW);
+    return menu_at(LAYER_1, 18, ROW);
 }
 
 void ShopDrawWorn(void)

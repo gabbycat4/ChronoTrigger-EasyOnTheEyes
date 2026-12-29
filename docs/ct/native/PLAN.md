@@ -1,5 +1,7 @@
 # Chrono Trigger on the native engine: the design and the standard
 
+> Easy on the Eyes is in English alone (step 7): what is said here of Japanese and of two languages is the original port's.
+
 The record is `src/ct` (certified C) and `asm/ct`; they are never edited. The native game is `native/ct`: ordinary typed C on the nativeshvc
 engine, whose contract is `../nativeshvc/docs/api.md`. It is one game, in English and in Japanese, and changes from one to the other
 while it is played.

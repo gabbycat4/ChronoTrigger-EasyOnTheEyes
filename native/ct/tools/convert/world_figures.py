@@ -1,6 +1,4 @@
-"""world_figures.py: the numbers of the world maps: sines, directions, chance, speeds, pictures by the way one looks. The game
-goes by the US version's."""
-from convert.pack import share
+"""world_figures.py: the numbers of the world maps: sines, directions, chance, speeds, pictures by the way one looks."""
 
 WAYS = 4
 
@@ -10,8 +8,6 @@ def pairs(values):
 
 
 def build(rom, pack):
-    share('world_quarter_directions', 'world_facing_of_angle', 'world_sines', 'world_fine_sines', 'world_chance_numbers',
-          'world_noise')
     pack.raw('world_quarter_directions', rom.bytes(0xC0F300, 32 * 32))
     pack.raw('world_facing_of_angle', rom.bytes(0xC0F700, 256))
     pack.raw('world_sines', rom.bytes(0xC0F800, 256))
@@ -33,6 +29,4 @@ def build(rom, pack):
     speeds = rom.u32(0xC6F640, 16 * 2)
     pack.records('world_chance_speeds', 'ii', pairs([speed - (speed >> 31 << 32) for speed in speeds]))
     pack.raw('world_ground_tilts', rom.bytes(0xC6EB23, 24))
-    pack.raw('world_dot_patterns', rom.bytes(rom.ver(0xC27C28, 0xC27B7C), 4 * 8), 8)
-    pack.raw('world_name_sprites', rom.bytes(rom.ver(0xC257B0, 0xC257B9), 9))
-    pack.raw('world_name_offsets', rom.bytes(rom.ver(0xC257B9, 0xC257C2), 9))
+    pack.raw('world_dot_patterns', rom.bytes(0xC27C28, 4 * 8), 8)

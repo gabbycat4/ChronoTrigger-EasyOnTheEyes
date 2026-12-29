@@ -1,35 +1,24 @@
 """cartridge.py: reading the player's cartridge.
 
-A place is written as the game's own number, bank and address together
-(0xCC0000); `ver` picks between the two versions' places:
-
-    rom.u8(rom.ver(0xCC0000, 0xCC0000), 14)      a list of bytes
+A place is written as the game's own number, bank and address together (0xCC0000).
 """
 import hashlib
 import os
 import struct
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-FILES = {
-    'us': ('Chrono Trigger (USA).sfc', 'de5822f4f2f7a55acb8926d4c0eaa63d5d989312'),
-    'jp': ('Chrono Trigger (Japan).sfc', 'a82f0fba9bb111ffd0a878853a4563917d9b67bb'),
-}
+FILE, SHA1 = 'Chrono Trigger (USA).sfc', 'de5822f4f2f7a55acb8926d4c0eaa63d5d989312'
 
 
 class Cartridge:
-    def __init__(self, version):
-        name, sha1 = FILES[version]
-        path = os.path.join(ROOT, 'references', name)
+    def __init__(self):
+        path = os.path.join(ROOT, 'references', FILE)
+        if not os.path.exists(path):
+            raise SystemExit('not there: ' + path)
         with open(path, 'rb') as f:
             self.data = f.read()
-        if hashlib.sha1(self.data).hexdigest() != sha1:
+        if hashlib.sha1(self.data).hexdigest() != SHA1:
             raise SystemExit('wrong dump: ' + path)
-        self.version = version
-        self.jp = version == 'jp'
-
-    def ver(self, us, jp):
-        """The value for this version."""
-        return jp if self.jp else us
 
     def _offset(self, place):
         bank = place >> 16

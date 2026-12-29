@@ -9,38 +9,22 @@
 enum { LINE_WINDOW = 1 << 2 };          /* of menu_lines_on: the small window is open */
 
 /* The hand's places at the three characters begin here. */
-static u8 first_member_place(void) { return VER(12, 23); }
-
-/* In Japanese things stand in two columns, and the window opens over the one where the hand is not. */
-static bool window_on_left(void)
-{
-    return JP && (bag_cursor & 1) != 0;
-}
+static u8 first_member_place(void) { return 12; }
 
 /*
  * @routine C2:AFB5 MenuItemWindowPlace
- * WHAT IT DOES: Shifts the columns so that the small window stands where it does not hide the item. In Japanese the
- * hand's places go along.
+ * WHAT IT DOES: Shifts the columns so that the small window stands where it does not hide the item.
  * HOW: The window is drawn at the left of the pages' lower half. On the lines between the two edges the columns of that
  * side show it: down from there, and on the right side across as well.
  */
 static void MenuItemWindowPlace(void)
 {
-    enum { LEFT = 2, RIGHT = 16, COLUMNS = 14, ACROSS = 0x90, DOWN = 0xAF, HAND_LEFT = 8, HAND_RIGHT = 0x78 };
+    enum { RIGHT = 16, COLUMNS = 14, ACROSS = 0x90, DOWN = 0xAF };
 
     MenuShiftsOff(SHIFTS_THIRD, false);
     MenuShiftsOff(SHIFTS_THIRD, true);
-    if (window_on_left()) {
-        MenuShiftColumns(SHIFTS_THIRD, false, LEFT, COLUMNS, SHOW_1 | SHOW_2, DOWN);
-    } else {
-        MenuShiftColumns(SHIFTS_THIRD, true, RIGHT, COLUMNS, SHOW_1 | SHOW_2, ACROSS);
-        MenuShiftColumns(SHIFTS_THIRD, false, RIGHT, COLUMNS, SHOW_1 | SHOW_2, DOWN);
-    }
-    if (JP) {
-        for (unsigned n = 0; n < PARTY; n++) {
-            hand_places[first_member_place() + n].x = window_on_left() ? HAND_LEFT : HAND_RIGHT;
-        }
-    }
+    MenuShiftColumns(SHIFTS_THIRD, true, RIGHT, COLUMNS, SHOW_1 | SHOW_2, ACROSS);
+    MenuShiftColumns(SHIFTS_THIRD, false, RIGHT, COLUMNS, SHOW_1 | SHOW_2, DOWN);
 }
 
 /* ---- the facts of something to wear ---- */
@@ -70,11 +54,10 @@ static void MenuItemWearers(void)
  */
 static void MenuItemStrength(void)
 {
-    enum { TEXT_ATTACK = 57, TEXT_DEFENCE = 58, WORD_WIDTH = 11, SHORT_WIDTH = 9 };
+    enum { TEXT_ATTACK = 57, TEXT_DEFENCE = 58, WORD_WIDTH = 11 };
     static const u8 blanks[] = {
         TEXT_BLANKS, WORD_WIDTH, TEXT_NEW_LINE, TEXT_NEW_LINE, TEXT_BLANKS, WORD_WIDTH, TEXT_END
     };
-    static const u8 blanks_japanese[] = { TEXT_BLANKS, SHORT_WIDTH, TEXT_END };
     Bytes word;
 
     switch (MenuItemClass(item_chosen)) {
@@ -85,7 +68,7 @@ static void MenuItemStrength(void)
         word = block(&menu_texts, TEXT_DEFENCE);
         break;
     default:
-        word = JP ? (Bytes){ blanks_japanese, sizeof blanks_japanese } : (Bytes){ blanks, sizeof blanks };
+        word = (Bytes){ blanks, sizeof blanks };
         break;
     }
     text_count = item_facts[item_chosen].strength;
@@ -115,13 +98,13 @@ void MenuItemFacts(void)
  */
 static void MenuItemDrawMembers(void)
 {
-    enum { FIRST_ROW = 30, ROWS_APART = 5, FIRST_LINE = 120, LINES_APART = 40, RIGHT = 228, LEFT = 116 };
+    enum { FIRST_ROW = 30, ROWS_APART = 5, FIRST_LINE = 120, LINES_APART = 40, RIGHT = 228 };
 
     for (u8 row = 0; row < PARTY && row < party_count; row++) {
         member_row = row;
         if (MenuCopyChosenMember()) {
             MenuDrawMemberWindow(menu_at(LAYER_1, 0, FIRST_ROW + row * ROWS_APART));
-            MenuTargetFigure(window_on_left() ? LEFT : RIGHT, (s16)(FIRST_LINE + row * LINES_APART));
+            MenuTargetFigure(RIGHT, (s16)(FIRST_LINE + row * LINES_APART));
         }
     }
     MenuShow(SHOW_LAYER_1_LOWER);

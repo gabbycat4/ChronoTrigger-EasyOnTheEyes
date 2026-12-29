@@ -105,12 +105,12 @@ void MenuModeDraw(void);
 /* The letters on the screen: the one under the hand, and how many the name has. They are more than hand_places holds, so
    the hand's only place there goes from letter to letter: whoever sets the three below before the step moves the hand
    (MenuReadButtons does, for a finger) has it there. */
-extern u8 name_letter_column, name_letter_row, name_letter_page;        /* page 1: only the Japanese letters have it */
+extern u8 name_letter_column, name_letter_row;
 extern u8 name_length;
 enum { NAME_LETTER_DOTS = 16 };         /* from one to the next, across and down */
-static inline u8 name_letter_columns(void) { return VER(NAME_COLUMNS_ENGLISH, NAME_COLUMNS_JAPANESE); }
-static inline int name_letter_x(int column) { return VER(0x24, 0x14) + column * NAME_LETTER_DOTS; }     /* the hand's */
-static inline int name_letter_y(int row) { return VER(0x53, 0x57) + row * NAME_LETTER_DOTS; }
+static inline u8 name_letter_columns(void) { return NAME_COLUMNS; }
+static inline int name_letter_x(int column) { return 0x24 + column * NAME_LETTER_DOTS; }     /* the hand's */
+static inline int name_letter_y(int row) { return 0x53 + row * NAME_LETTER_DOTS; }
 /* Whether a name can be typed here: input/typing.h. */
 static inline bool name_being_entered(void) { return menu_screen == SCREEN_NAMING && menu_step == 1; }
 /* The notice that says how to enter a name lies over the letters. */

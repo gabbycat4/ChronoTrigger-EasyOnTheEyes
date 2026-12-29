@@ -7,13 +7,6 @@ colours in bank CD, each found by pointers of two bytes. Here all scripts are on
 enemies', and the pieces that all of them call."""
 import struct
 
-from . import pack as packing
-
-packing.share('weapon_looks', 'party_technique_looks', 'item_looks', 'enemy_technique_looks', 'enemy_attack_looks',
-              'character_attack_scripts', 'weapon_sounds', 'weapon_colours', 'action_scripts', 'action_script_heads',
-              'script_common_pieces', 'action_frames', 'action_frame_sets', 'action_colours', 'action_colour_starts',
-              'effect_small_colours', 'effect_large_colours', 'effect_pieces', 'effect_layouts',
-              'fighter_effect_colours')
 
 PARTY_BANK, PARTY_END = 0xCE0000, 0x8870                # where its scripts end and the lists of frames begin
 ENEMY_BANK, ENEMY_FROM, ENEMY_END = 0xCD0000, 0x6E0C, 0xEE23

@@ -13,85 +13,69 @@
 #include "pause/pause_panel.h"
 #include "pause/pause_saved.h"
 #include "scene/scene.h"
-#include "system/language.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
 
 /* ---- the texts ---- */
 
-typedef struct Words { const char *english, *japanese; } Words;
-
-static const char *in_words(const Words *of)
-{
-    return VER(of->english, of->japanese);
-}
-
 /* What stands in a list, in one line or two, and what the line at the foot says about it. */
 enum { LABEL_LINES = 2 };
-typedef struct ItemWords { Words label[LABEL_LINES], says; } ItemWords;
+typedef struct ItemWords { const char *label[LABEL_LINES], *says; } ItemWords;
 
 /* What an action does as the game is delivered. The settings of the game can give its work to another button. */
 static const ItemWords item_words[ITEMS] = {
-    [ACTION_UP] = { { { "Up", "うえ" } }, { "Move up", "うえへ" } },
-    [ACTION_DOWN] = { { { "Down", "した" } }, { "Move down", "したへ" } },
-    [ACTION_LEFT] = { { { "Left", "ひだり" } }, { "Move left", "ひだりへ" } },
-    [ACTION_RIGHT] = { { { "Right", "みぎ" } }, { "Move right", "みぎへ" } },
-    [ACTION_CONFIRM] = { { { "Confirm", "けってい" } }, { "Choose, talk, open", "きめる、はなす" } },
-    [ACTION_CANCEL] = { { { "Cancel", "キャンセル" } }, { "Go back, hold to dash", "もどる、ダッシュ" } },
-    [ACTION_MENU] = { { { "Menu", "メニュー" } }, { "Open the menu", "メニューをひらく" } },
-    [ACTION_EXCHANGE] = { { { "Party", "いれかえ" } }, { "Who goes along, warp", "なかま、ワープ" } },
-    [ACTION_PREVIOUS] = { { { "Back", "まえ" } }, { "Page back, flee", "まえのページ、にげる" } },
-    [ACTION_NEXT] = { { { "Next", "つぎ" } }, { "Next page, flee", "つぎのページ、にげる" } },
-    [ACTION_MAP] = { { { "Map", "マップ" } }, { "Map of the world", "ワールドマップ" } },
-    [ACTION_PAUSE] = { { { "Pause", "ポーズ" } }, { "This screen", "このがめん" } },
-    [ITEM_RESUME] = { { { "Resume", "つづける" } }, { "Back to the game", "ゲームにもどります" } },
+    [ACTION_UP] = { { "Up" }, "Move up" },
+    [ACTION_DOWN] = { { "Down" }, "Move down" },
+    [ACTION_LEFT] = { { "Left" }, "Move left" },
+    [ACTION_RIGHT] = { { "Right" }, "Move right" },
+    [ACTION_CONFIRM] = { { "Confirm" }, "Choose, talk, open" },
+    [ACTION_CANCEL] = { { "Cancel" }, "Go back, hold to dash" },
+    [ACTION_MENU] = { { "Menu" }, "Open the menu" },
+    [ACTION_EXCHANGE] = { { "Party" }, "Who goes along, warp" },
+    [ACTION_PREVIOUS] = { { "Back" }, "Page back, flee" },
+    [ACTION_NEXT] = { { "Next" }, "Next page, flee" },
+    [ACTION_MAP] = { { "Map" }, "Map of the world" },
+    [ACTION_PAUSE] = { { "Pause" }, "This screen" },
+    [ITEM_RESUME] = { { "Resume" }, "Back to the game" },
     [ITEM_DEFAULTS] = {
-        { { "Default", "そうさを" }, { "Controls", "もとにもどす" } },
-        { "All controls as they were", "そうさをはじめのものにします" }
+        { "Default", "Controls" },
+        "All controls as they were"
     },
-    [ITEM_SAVE] = { { { "Save State", "クイックセーブ" } }, { "Save right here", "このばでセーブします" } },
+    [ITEM_SAVE] = { { "Save State" }, "Save right here" },
     [ITEM_LOAD] = {
-        { { "Load State", "クイックロード" } }, { "Go on from a save state", "クイックセーブからつづけます" }
+        { "Load State" }, "Go on from a save state"
     },
-    [ITEM_WINDOW] = { { { "Fullscreen", "ぜんがめん" }, { "Windowed", "ウィンドウ" } }, { "Screen", "がめん" } },
-    [ITEM_LANGUAGE] = { { { "English", "English" }, { "にほんご", "にほんご" } }, { "Language", "ことば" } },
-    [ITEM_EYES] = { { { "Comfort", "Comfort" } }, { "Easy on the Eyes", "Easy on the Eyes" } },
-    [ITEM_BACK] = { { { "Back", "もどる" } }, { "Back to the first page", "もどる" } },
-    [ITEM_LIST_BACK] = { { { "Back", "もどる" } }, { "Back to the first page", "もどる" } },
+    [ITEM_WINDOW] = { { "Fullscreen", "Windowed" }, "Screen" },
+    [ITEM_EYES] = { { "Comfort" }, "Easy on the Eyes" },
+    [ITEM_BACK] = { { "Back" }, "Back to the first page" },
+    [ITEM_LIST_BACK] = { { "Back" }, "Back to the first page" },
     [ITEM_TITLE] = {
-        { { "Quit to", "タイトルに" }, { "Title", "もどる" } },
-        { "Unsaved progress is lost", "セーブしていないぶんはきえます" }
+        { "Quit to", "Title" },
+        "Unsaved progress is lost"
     },
     [ITEM_QUIT] = {
-        { { "Quit Game", "ゲームをやめる" } }, { "Unsaved progress is lost", "セーブしていないぶんはきえます" }
+        { "Quit Game" }, "Unsaved progress is lost"
     }
 };
-static const Words words[PAUSE_WORDS] = {
-    [SAYS_NO_QUICK_SAVE] = { "No save state yet", "クイックセーブがありません" },
-    [SAYS_EMPTY] = { "Nothing is saved here", "クイックセーブがありません" },
-    [SAYS_OTHER_VERSION] = { "Older version: cannot be loaded", "べつのバージョンのセーブです" },
-    [SAYS_NOT_WRITTEN] = { "Could not be saved", "セーブできませんでした" },
-    [SAYS_NOT_LOADED] = { "Could not be loaded", "ロードできませんでした" }
+static const char *const words[PAUSE_WORDS] = {
+    [SAYS_NO_QUICK_SAVE] = "No save state yet",
+    [SAYS_EMPTY] = "Nothing is saved here",
+    [SAYS_OTHER_VERSION] = "Older version: cannot be loaded",
+    [SAYS_NOT_WRITTEN] = "Could not be saved",
+    [SAYS_NOT_LOADED] = "Could not be loaded"
 };
-static const Words text_press = { "Press a key or button", "キーかボタンをおしてください" };
-static const Words text_press_button = { "Press a button", "ボタンをおしてください" };
-static const Words text_really = { "Really?", "ほんとうに?" };
-static const Words text_once_more = { "Choose it again to quit", "もういちどえらぶとやめます" };
+static const char text_press[] = "Press a key or button";
+static const char text_press_button[] = "Press a button";
+static const char text_really[] = "Really?";
+static const char text_once_more[] = "Choose it again to quit";
 
 /* Of the two in the label the first is in force, or the second; the others have a name. */
-static bool is_choice(PauseItem item)
-{
-    return item == ITEM_WINDOW || item == ITEM_LANGUAGE;
-}
-
-static unsigned in_force(PauseItem item)
-{
-    return item == ITEM_WINDOW ? !settings_full_screen() : settings_japanese();
-}
+static bool is_choice(PauseItem item) { return item == ITEM_WINDOW; }
+static unsigned in_force(void) { return !settings_full_screen(); }
 
 static unsigned label_lines(PauseItem item)
 {
-    return item_words[item].label[1].english != NULL ? 2 : 1;
+    return item_words[item].label[1] != NULL ? 2 : 1;
 }
 
 /* ---- where everything is ---- */
@@ -113,7 +97,7 @@ enum {
     EYES_X = 32, EYES_TITLE_Y = 28, EYES_FIRST_Y = 56, EYES_DOWN = 16, EYES_CHOICE_X = 128,
     EYES_WIDE = SCREEN_WIDTH - 24 - EYES_X
 };
-static const Words text_eyes_title = { "Easy on the Eyes", "Easy on the Eyes" };
+static const char text_eyes_title[] = "Easy on the Eyes";
 /* The rows by Comfort: the name, what the line at the foot says of it, and the choices. */
 enum { CHOICES_MOST = 4 };
 static const struct { const char *name, *says, *choices[CHOICES_MOST]; } eyes_rows[COMFORTS] = {
@@ -425,7 +409,7 @@ static void draw_row(ArtScreen *screen, Action action, const PauseShows *shows)
     if (shows->asks_for_key && shows->chosen == (PauseItem)action) {
         snprintf(key, sizeof key, "...");
     }
-    art_text(screen, place.x, place.y, in_words(&item_words[action].label[0]), COLOUR_WHITE);
+    art_text(screen, place.x, place.y, item_words[action].label[0], COLOUR_WHITE);
     art_text(screen, KEY_X, place.y, key, COLOUR_WHITE);
 }
 
@@ -435,7 +419,7 @@ static bool any_to_load(void) { return quick_save_newest() != SLOTS || quick_sav
 static PauseColour label_colour(PauseItem item, unsigned line)
 {
     if (is_choice(item)) {
-        return line == in_force(item) ? COLOUR_WHITE : COLOUR_DIM;
+        return line == in_force() ? COLOUR_WHITE : COLOUR_DIM;
     }
     return item == ITEM_LOAD && !any_to_load() ? COLOUR_DIM : COLOUR_WHITE;
 }
@@ -447,11 +431,11 @@ static void draw_item(ArtScreen *screen, PauseItem item, const PauseShows *shows
     int x = place.x, y = place.y;
 
     if (shows->asks_again == item) {
-        art_text(screen, x, y, in_words(&text_really), COLOUR_WHITE);
+        art_text(screen, x, y, text_really, COLOUR_WHITE);
         return;
     }
     for (unsigned line = 0; line < label_lines(item); line++) {
-        const char *text = in_words(&item_words[item].label[line]);
+        const char *text = item_words[item].label[line];
 
         art_text(screen, x, y, text, label_colour(item, line));
         if (place.lines > 1) {
@@ -477,33 +461,33 @@ static const char *slot_says(PausePage page, unsigned slot)
 }
 
 /* What the item is that the hand is on, and how it stands, as the settings say it: the name in white, the rest in
-   yellow. In Japanese they have both in white. */
+   yellow. */
 static void draw_foot(ArtScreen *screen, const PauseShows *shows)
 {
     enum { APART = 8 };
     const char *says = is_comfort(shows->chosen) ? eyes_rows[shows->chosen - ITEM_COMFORT].says
                      : is_slot(shows->chosen) ? slot_says(shows->page, (unsigned)shows->chosen - ITEM_SLOT)
-                                              : in_words(&item_words[shows->chosen].says);
+                                              : item_words[shows->chosen].says;
     char key[KEY_TEXT] = "";
     const char *stands = key;
     int x;
 
     if (shows->asks_for_key) {
-        says = in_words(settings_has_window() ? &text_press : &text_press_button);
+        says = settings_has_window() ? text_press : text_press_button;
     } else if (shows->says != SAYS_NOTHING) {
-        says = in_words(&words[shows->says]);
+        says = words[shows->says];
     } else if (shows->asks_again != ITEM_NONE) {
-        says = in_words(&text_once_more);
+        says = text_once_more;
     } else if ((unsigned)shows->chosen < ACTIONS) {
         key_name((Action)shows->chosen, key);
     } else if (is_comfort(shows->chosen)) {
         stands = eyes_choice(shows->chosen);
     } else if (is_choice(shows->chosen)) {
-        stands = in_words(&item_words[shows->chosen].label[in_force(shows->chosen)]);
+        stands = item_words[shows->chosen].label[in_force()];
     }
     art_window(screen, &foot_box, game.settings.window_design);
     x = art_text_large(screen, FOOT_X, FOOT_Y, says, COLOUR_LARGE);
-    art_text_large(screen, x + APART, FOOT_Y, stands, VER(COLOUR_YELLOW, COLOUR_LARGE));
+    art_text_large(screen, x + APART, FOOT_Y, stands, COLOUR_YELLOW);
 }
 
 static void draw_first_page(ArtScreen *screen, const PauseShows *shows)
@@ -530,7 +514,7 @@ static void draw_first_page(ArtScreen *screen, const PauseShows *shows)
 static void draw_eyes(ArtScreen *screen, const PauseShows *shows)
 {
     art_window(screen, &eyes_box, game.settings.window_design);
-    art_text_large(screen, EYES_X, EYES_TITLE_Y, in_words(&text_eyes_title), COLOUR_LARGE);
+    art_text_large(screen, EYES_X, EYES_TITLE_Y, text_eyes_title, COLOUR_LARGE);
     for (unsigned item = ITEM_COMFORT; item < ITEM_BACK; item++) {
         int y = item_place((PauseItem)item).y;
 
@@ -664,16 +648,12 @@ void panel_show(const PauseShows *shows)
 {
     static ArtScreen drawn;
     Screen at = find_screen();
-    bool before;
     u32 wide = (u32)ceilf(at.dot_wide * SCREEN_WIDTH), high = (u32)ceilf(at.dot_high * SCREEN_LINES);
 
     if (wide == 0 || high == 0 || !image_fits(wide, high)) {
         return;
     }
-    /* The language chosen here is seen here at once; the game behind may take a moment. */
-    before = language_show(settings_japanese());
     draw_screen(&drawn, shows);
-    (void)language_show(before);
     if (memcmp(&drawn, &shown, sizeof drawn) != 0 || memcmp(&at, &shown_at, sizeof at) != 0) {
         enlarge(&drawn, &at, wide, high);
         shown = drawn;

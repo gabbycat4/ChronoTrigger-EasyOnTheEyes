@@ -153,7 +153,7 @@ static void start_arrows(void)
 {
     enum { LINE = 0x2A };
 
-    scroll_bar_column = VER(0xF0, 0xE8);
+    scroll_bar_column = 0xF0;
     scroll_bar_line = LINE;
     MenuStartScrollBar();
 }
@@ -167,13 +167,13 @@ static void ShopWriteWare(MenuPlace at, u8 item, u32 price)
     enum { DIGITS = 5 };
 
     if (item == 0) {
-        for (int n = 0; n < VER(16, 15); n++) {
+        for (int n = 0; n < 16; n++) {
             at = MenuLetterWrite(at, LETTER_BLANK, 0);
         }
         return;
     }
     at = MenuItemNameWrite(at, item);
-    (void)MenuNumberWrite((MenuPlace)(at + VER(0, 1)), price, NUMBER_DIGITS(DIGITS));
+    (void)MenuNumberWrite(at, price, NUMBER_DIGITS(DIGITS));
 }
 
 /* ---- what is for sale ---- */

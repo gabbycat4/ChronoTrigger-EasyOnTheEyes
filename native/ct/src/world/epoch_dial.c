@@ -245,17 +245,3 @@ bool WorldEpochNeedle(WorldObject *needle)
     WorldDrawNeedle(world_dial.angle);
     return false;
 }
-
-/* ---- another language ---- */
-
-/*
- * WHAT IT DOES: What is written on the dial or under the era's map is written anew, in the language the game is in now.
- */
-void WorldScreenLanguageChanged(void)
-{
-    if (world_shown == SHOWS_DIAL) {
-        WorldEpochLoadDialSprites();
-    } else if (world_shown == SHOWS_ERA_MAP) {
-        WorldDrawEraName();
-    }
-}

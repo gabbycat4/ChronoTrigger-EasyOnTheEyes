@@ -98,9 +98,6 @@ void WorldShowEraBackdrop(void);
 
 void WorldDrawEraName(void);
 
-/* The names on whichever of the two screens is shown are written again, in the other language (epoch_dial.c). */
-void WorldScreenLanguageChanged(void);
-
 /* ---- the tilted ground (tilted_ground.c): the first world from the air, in one scene ---- */
 
 /* Distances and places are the original's, in dots of its small picture of the world (WorldDrawPlane): in float, since

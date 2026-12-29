@@ -19,7 +19,7 @@ static u8 choice_shown;
 enum { NO_TEXT = 0xFF, TILE_DOTS = 8 };
 
 #define HELP_LOOK   ((u8)(LOOK_IN_FRONT | 4 * LOOK_FIRST_PALETTE))
-#define CHOICE_LOOK ((u8)(LOOK_IN_FRONT | VER(6, 4) * LOOK_FIRST_PALETTE))     /* a setting's choice: yellow */
+#define CHOICE_LOOK ((u8)(LOOK_IN_FRONT | 6 * LOOK_FIRST_PALETTE))     /* a setting's choice: yellow */
 static u8 help_look;
 
 /* So many tiles hold the letters of a line. */
@@ -111,7 +111,7 @@ void MenuHelpShow(u8 item)
 /* ---- the settings ---- */
 
 enum { SETTING_ROWS = 2, SETTING_SEEN_ROW = 8 };
-static MenuPlace setting_name_at(void) { return menu_at(LAYER_3, VER(5, 4), 0); }
+static MenuPlace setting_name_at(void) { return menu_at(LAYER_3, 5, 0); }
 
 /*
  * @routine C2:F943 MenuSettingTextShow
@@ -172,7 +172,7 @@ Flow MenuSettingTextTask(void)
             return flow_wait();
         }
         choice_at = (MenuPlace)(setting_name_at()
-                                + VER(help_writer.dots / TILE_DOTS + 1, tiles_for(help_writer.dots) - 1));
+                                + (help_writer.dots / TILE_DOTS + 1));
         step->at = CHOICE;
         /* fall through */
     case CHOICE:

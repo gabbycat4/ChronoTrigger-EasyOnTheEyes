@@ -1,14 +1,10 @@
 /*
- * data.h: the game's own data. assets/game.dat is made from the player's two
- * cartridges by tools/convert.py: every table as an array of numbers or of
+ * data.h: the game's own data. assets/game.dat is made from the player's
+ * cartridge by tools/convert.py: every table as an array of numbers or of
  * the struct the game reads it as, every packed picture, map and layout
  * unpacked. It is read once, at the start.
  *
- * What depends on the language (texts, names, letters, pictures with writing in
- * them, the places on a screen) is in it twice, and data_language says which of
- * the two the pointers below lead to. A list of names has rows as wide as the
- * language with the longer ones needs; the letters used are VER(13, 9) or so.
- * Everything the game goes by is there once.
+ * A list of names has rows of one width, wider than some of its names.
  *
  * Each part of the game has its tables in data/<part>_tables.{h,c}: a typed,
  * constant pointer for each table, bound to its section by name. Game code reads
@@ -34,8 +30,7 @@ static inline Bytes block(const BlockSet *set, u32 n)
     return (Bytes){ set->bytes + set->starts[n], set->starts[n + 1] - set->starts[n] };
 }
 
-void data_load(bool in_japanese);       /* at the start; ends the run with a message when game.dat is missing or an older one */
-void data_language(bool in_japanese);   /* from now on; what was read before stays good (system/language.h) */
+void data_load(void);   /* at the start; ends the run with a message when game.dat is missing or an older one */
 
 /* ---- for the quick save (system/state.h) ---- */
 
@@ -48,11 +43,9 @@ u32 data_print(void);           /* a number of all its bytes: another for other 
    back in *found when it is not NULL); anything else ends the run with the section's name. */
 const void *data_section(const char *name, size_t size, u32 count, u32 *found);
 BlockSet data_blocks(const char *name, u32 count);
-/* One that is there for each language, of the one asked for, whichever the present one is. */
-const void *data_section_of(bool japanese, const char *name, size_t size, u32 count);
 #define DATA_BIND(pointer, name, count) ((pointer) = data_section((name), sizeof *(pointer), (count), NULL))
 
-/* Each part's binding, for one language and then the other. */
+/* Each part's binding. */
 #define PART(name) void data_bind_##name(void);
 #define SOUND_PART(name) void data_bind_##name(void);
 #include "data/parts.h"

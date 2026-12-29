@@ -28,12 +28,11 @@ void art_window(ArtScreen *screen, const ArtBox *box, unsigned design);
 
 /* ---- small letters ---- */
 
-/* A text by the upper left dot of its first letter. It is given in UTF-8: Latin letters, figures and kana, whose marks
-   stand above the line. */
+/* A text by the upper left dot of its first letter. It is given in UTF-8: letters, figures and signs. */
 void art_text(ArtScreen *screen, int x, int y, const char *text, PauseColour colour);
 bool art_has_letters(const char *text);                 /* whether all of it can be written */
 unsigned art_letters(const char *text);                 /* how many */
-/* So many of the game's own letter codes, as the present language has them: a character's name, a number. 0xFF and
+/* So many of the game's own letter codes: a character's name, a number. 0xFF and
    what is below the first letter are blank. */
 void art_codes(ArtScreen *screen, int x, int y, const u8 *codes, unsigned count, PauseColour colour);
 
@@ -41,7 +40,7 @@ void art_codes(ArtScreen *screen, int x, int y, const u8 *codes, unsigned count,
 
 /* The same texts. Gives back where the next letter would be. */
 int art_text_large(ArtScreen *screen, int x, int y, const char *text, PauseColour colour);
-/* A text in their codes, as the game's own texts have them in the present language; '|' is the new line that is given.
+/* A text in their codes, as the game's own texts have them; '|' is the new line that is given.
    Gives back how many. */
 unsigned art_large_codes(const char *text, u8 new_line, u8 *codes, unsigned most);
 /* A name of data/pause_tables.h. */

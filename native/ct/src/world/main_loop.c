@@ -330,7 +330,7 @@ Flow WorldRun(void)
     return flow_wait();
 }
 
-/* ---- the quick save (system/quick_save.h), and the language ---- */
+/* ---- the quick save (system/quick_save.h) ---- */
 
 /* Whether the party stands free: the world can be opened again with it there. */
 bool WorldMayQuickSave(void)
@@ -353,13 +353,4 @@ void WorldQuickNote(Game *of)
     } else if (of->travel.by == BY_DACTYLS) {
         of->travel.dactyl = here;
     }
-}
-
-void WorldLanguageChanged(void)
-{
-    if (world_shown != SHOWS_WORLD) {
-        WorldScreenLanguageChanged();
-    }
-    WorldLoadYearSign();
-    name_again();
 }

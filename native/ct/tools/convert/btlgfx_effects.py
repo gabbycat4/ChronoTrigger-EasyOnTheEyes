@@ -4,13 +4,8 @@ the effect sprites, and for the effects over the whole screen their tiles, maps,
 Tiles are kept once in the cartridge and put together by lists, turned and with more planes made of the ones they
 have; here every set of a list is there as it is seen."""
 from . import effect_sides
-from . import pack as packing
 from .pictures import cells, tiles
 
-packing.share('effect_sprite_tiles', 'effect_screen_tiles', 'effect_records', 'effect_maps', 'effect_maps.starts',
-              'effect_side_maps', 'effect_side_maps.starts',
-              'effect_colours', 'screen_script_code', 'screen_script_starts', 'screen_opcode_operands', 'fall_curve',
-              'screen_edge_points', 'triangle_models', 'scene_fades', 'flash_kinds', 'battle_sines')
 
 EFFECTS, SCRIPTS, SPRITE_SETS, SCREEN_SETS, COLOUR_SETS = 139, 148, 256, 128, 71
 CODE, CODE_END = 0x6594, 0xA233                 # the scripts in bank D1
@@ -139,7 +134,7 @@ def words_of_scripts(rom):
 
 def build(rom, pack):
     global BITS
-    BITS = rom.u8(rom.ver(0xCEF03E, 0xCEF002), 8)
+    BITS = rom.u8(0xCEF03E, 8)
 
     # ---- tiles ----
     pack.raw('effect_sprite_tiles', b''.join(sprite_set(rom, n) for n in range(SPRITE_SETS)), 32 * 64)
@@ -171,9 +166,9 @@ def build(rom, pack):
     pack.numbers('screen_opcode_operands', 'u8', OPERANDS)
 
     # ---- shapes, curves and colour changes ----
-    pack.numbers('fall_curve', 's8', rom.s8(rom.ver(0xCEF1D2, 0xCEF196), 124))
-    pack.raw('screen_edge_points', rom.bytes(rom.ver(0xCEF28E, 0xCEF252), 512), 2)
+    pack.numbers('fall_curve', 's8', rom.s8(0xCEF1D2, 124))
+    pack.raw('screen_edge_points', rom.bytes(0xCEF28E, 512), 2)
     pack.raw('triangle_models', rom.bytes(0xD1EC5F, 112), 16)
-    pack.raw('scene_fades', rom.bytes(rom.ver(0xCEEFFE, 0xCEEFC2), 64), 16)
-    pack.raw('flash_kinds', rom.bytes(rom.ver(0xCEF0E6, 0xCEF0AA), 64), 16)
-    pack.numbers('battle_sines', 'u8', rom.u8(rom.ver(0xCEF48E, 0xCEF452), 256))
+    pack.raw('scene_fades', rom.bytes(0xCEEFFE, 64), 16)
+    pack.raw('flash_kinds', rom.bytes(0xCEF0E6, 64), 16)
+    pack.numbers('battle_sines', 'u8', rom.u8(0xCEF48E, 256))

@@ -39,7 +39,7 @@ typedef struct SceneResult {
 } SceneResult;
 extern SceneResult scene_result;
 
-extern bool scene_title_shows;          /* the title: the language may change at once, and there is no way back to it */
+extern bool scene_title_shows;          /* the title: there is no way back to it */
 
 void SceneFrameWork(void);
 TouchGame SceneTouchGame(void);

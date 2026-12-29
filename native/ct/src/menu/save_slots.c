@@ -40,7 +40,7 @@ static void MenuSlotNumber(void)
 
     TextCanvasClear(&writer.canvas);
     TextStart(&writer, &menu_setting_help, HELP_FIRST_SLOT + save_place);
-    writer.dots = VER(dots_before[save_place], 2);
+    writer.dots = dots_before[save_place];
     TextStep(&writer);
 }
 
@@ -51,15 +51,7 @@ static void MenuSlotNumber(void)
  */
 static void MenuSlotNoData(void)
 {
-    enum { COLUMNS_BEFORE = 4 };
-
-    if (JP) {
-        tiles_clear(&menu_front_tiles, chapter_tiles(), HELP_TILES);
-        tiles_write(&menu_front_tiles, (u32)chapter_tiles() + HELP_COLUMNS + COLUMNS_BEFORE, menu_no_data_tiles,
-                    NO_DATA_TILES);
-    } else {
-        (void)MenuTextDraw(&menu_front_tiles, chapter_tiles(), 1, &menu_chapter_names, CHAPTER_NO_DATA);
-    }
+    (void)MenuTextDraw(&menu_front_tiles, chapter_tiles(), 1, &menu_chapter_names, CHAPTER_NO_DATA);
 }
 
 /*
@@ -128,7 +120,7 @@ static void MenuSlotDraw(void)
     int row = ROW + save_place * SLOT_ROWS;
 
     (void)MenuTextTilesPlace(menu_at(LAYER_3, COLUMN, row), number_tiles(), NUMBER_TILES, front_look);
-    (void)MenuTextTilesPlace(menu_at(LAYER_3, VER(10, 9), row), chapter_tiles(), VER(16, 15), front_look);
+    (void)MenuTextTilesPlace(menu_at(LAYER_3, 10, row), chapter_tiles(), 16, front_look);
     MenuSlotWindow();
 }
 
@@ -152,7 +144,7 @@ static void draw_numbers(const Game *saved)
 {
     enum { MOST_SAVES = 999, MONEY_MARK_AT = 0x190, NO_MONEY = 0x80 };
     enum { TIME_COLUMN = 8, TIME_ROW = 20, ERA_ROW = 17 };
-    MenuPlace at = menu_at(LAYER_3, VER(4, 6), ERA_ROW);
+    MenuPlace at = menu_at(LAYER_3, 4, ERA_ROW);
     u8 era = menu_place_eras[saved->arrival.place % PLACES_WITH_ERA], width;
 
     text_slot_money = (saved->story[MONEY_MARK_AT] & NO_MONEY) != 0 ? 0 : saved->money;
@@ -160,9 +152,6 @@ static void draw_numbers(const Game *saved)
     MenuCommandsRun(LIST_SLOT_NUMBERS);
     (void)MenuTimeWrite(menu_at(LAYER_1, TIME_COLUMN, TIME_ROW), &saved->time);
 
-    if (JP) {
-        at = MenuTextTilesPlace(at, number_tiles(), NUMBER_TILES, front_look);
-    }
     width = MenuTextDraw(&menu_front_tiles, FRONT_ERA, 1, &menu_era_names, era);
     (void)MenuTextTilesPlace(at, FRONT_ERA, width, front_look);
 }

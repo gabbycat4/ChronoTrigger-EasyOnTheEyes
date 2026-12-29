@@ -15,7 +15,6 @@ typedef enum PauseItem {
     ITEM_RESUME = ACTIONS, ITEM_DEFAULTS,
     ITEM_SAVE, ITEM_LOAD,               /* to the lists of the quick saves (system/quick_save.h) */
     ITEM_WINDOW,                        /* full screen, or a window */
-    ITEM_LANGUAGE,                      /* English or Japanese */
     ITEM_EYES,                          /* to the page Easy on the Eyes */
     ITEM_TITLE, ITEM_QUIT,
     ITEM_YES, ITEM_NO,                  /* the answers on the quick save's page */

@@ -6,13 +6,15 @@
  * other. What is a plain number here has a line in `reached`, which says where those bytes are found in it. The few
  * things that have another form, or are asked of another part of the game, are answered by themselves.
  */
+#include <string.h>
+
 #include "data/field_moving_tables.h"
+#include "data/shell_tables.h"
 #include "field/field_colours.h"
 #include "field/field_events.h"
 #include "field/field_frame.h"
 #include "scene/scene.h"
 #include "sound/sound.h"
-#include "system/language.h"
 
 /* The volume that the song goes back to after the exchange of members ($7E04FB); 0: the full one. */
 static u8 song_volume;
@@ -427,7 +429,7 @@ EventNext EventWriteVariableWord(u16 at)
 /*
  * @routine C0:6846 EventCopyBlock
  * WHAT IT DOES: Event command $4E: copies the bytes that follow in the script into the game's state. Scripts carry
- *   colours this way. The names of a new game are not taken from the script but are the game's own in both languages.
+ *   colours this way. The names of a new game are not taken from the script but are the game's own.
  * HOW: What it is, which byte of that, a length, the bytes. The length counts itself too, so it is 2 more than the
  *   bytes.
  */
@@ -438,7 +440,7 @@ EventNext EventCopyBlock(u16 at)
     u16 length = EventWord((u16)(at + HEAD));
 
     if (to.what == MEMORY_NAMES) {
-        language_names_begin(&game);
+        memcpy(game.names, first_names, sizeof game.names);
     } else {
         for (unsigned n = 2; n < length; n++) {
             EventMemorySet(to.what, (u16)(to.which + n - 2), EventByte((u16)(at + HEAD + n)));

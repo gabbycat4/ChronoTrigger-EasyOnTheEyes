@@ -1,5 +1,4 @@
-/* tech_list.c: the window of the techniques: the lines in view, their headings, and which of them can be used now.
-   English has a technique in a line and Japanese two. */
+/* tech_list.c: the window of the techniques: the lines in view, their headings, and which of them can be used now. */
 #include "btlgfx/btlgfx_figures.h"
 #include "btlgfx/btlgfx_menus.h"
 #include "data/btlgfx_windows_tables.h"
@@ -24,29 +23,23 @@ static unsigned column_in_view(unsigned row)
 /*
  * @routine C1:0AD3 BattleGfxMarkTechLines
  * WHAT IT DOES: Tells whether the hand can stop at an entry of a member's list: at a technique, but not at a heading
- *   nor where nothing is. In Japanese also beside the last technique of a sort, where the other half of the line is
- *   empty.
+ *   nor where nothing is.
  */
 bool technique_line_stops_hand(u8 member, unsigned line)
 {
     if (!is_member(member) || line >= TECHNIQUE_ENTRIES || line >= technique_list_length[member]) {
         return false;
     }
-    return technique_list[member][line].line == LINE_TECHNIQUE
-        || (JP && technique_list[member][line].line == LINE_NOT_LEARNED);
+    return technique_list[member][line].line == LINE_TECHNIQUE;
 }
 
-/* "Double technique" and "triple technique", over the whole line in English. */
+/* "Double technique" and "triple technique", over the whole line. */
 static void put_heading(unsigned row, unsigned which)
 {
-    enum { JAPANESE_LETTERS = 8 };
-    const TechniqueHeading *heading = &technique_headings[which];
-    unsigned line = row / list_columns(), count = JP ? JAPANESE_LETTERS : HEADING_LETTERS;
+    unsigned line = row / list_columns();
 
-    window_letters(PAGE_TECHNIQUES, 2 * line + 1, column_in_view(row), heading->letters, count, TEXT_GREY);
-    if (JP) {
-        window_letters(PAGE_TECHNIQUES, 2 * line, column_in_view(row), heading->marks, count, TEXT_GREY);
-    }
+    window_letters(PAGE_TECHNIQUES, 2 * line + 1, column_in_view(row), technique_headings[which], HEADING_LETTERS,
+                   TEXT_GREY);
 }
 
 /*
@@ -55,17 +48,17 @@ static void put_heading(unsigned row, unsigned which)
  */
 static void BattleGfxBuildTechLine(unsigned row)
 {
-    enum { ENGLISH_INDENT = 3 };
+    enum { INDENT = 3 };
     TechniqueListEntry entry = entry_in_view(row);
     u8 number = technique_menu[battle_menu.active][entry.entry].number;
-    unsigned letters = VER(11, 8);
-    NameRows name;
+    unsigned letters = 11;
+    NameRow name;
 
     if (entry.line == LINE_PAIR_HEADING || entry.line == LINE_TRIPLE_HEADING) {
         put_heading(row, entry.line == LINE_PAIR_HEADING ? 0 : 1);
     } else if (entry.line == LINE_TECHNIQUE && number < TECHNIQUE_NAMES) {
-        name = BattleGfxSplitMarks(technique_names[number], letters);
-        window_name(PAGE_TECHNIQUES, row / list_columns(), column_in_view(row) + VER(ENGLISH_INDENT, 0), &name, letters,
+        name = BattleGfxNameRow(technique_names[number], letters);
+        window_name(PAGE_TECHNIQUES, row / list_columns(), column_in_view(row) + INDENT, &name, letters,
                     TEXT_GREY);
     }
 }
@@ -158,8 +151,8 @@ void BattleGfxCheckTechs(void)
                    || (entry.line == LINE_TRIPLE_HEADING && battle_menu.windows_open < 3)) {
             colour = TEXT_GREY;
         }
-        window_colour(PAGE_TECHNIQUES, 2 * line, column_in_view(row), VER(18, 8), colour);
-        window_colour(PAGE_TECHNIQUES, 2 * line + 1, column_in_view(row), VER(18, 8), colour);
+        window_colour(PAGE_TECHNIQUES, 2 * line, column_in_view(row), 18, colour);
+        window_colour(PAGE_TECHNIQUES, 2 * line + 1, column_in_view(row), 18, colour);
     }
     battle_menu.techniques_checked = true;
 }

@@ -8,7 +8,6 @@ u8 hand_place_count;
 u8 menu_cursor, cursor_before;
 bool cursor_stays, cursor_hidden, cursor_mirrored;
 u8 menu_buttons, pressed_directions, direction_number;
-bool buttons_asked;
 u8 list_top, list_rows_shown, list_last_top, list_first_cursor, list_last_cursor;
 bool list_can_scroll;
 
@@ -136,7 +135,6 @@ void MenuReadButtons(void)
     bool new_step = menu_step != step_before;
 
     step_before = menu_step;
-    buttons_asked = true;
     cursor_before = menu_cursor;
     menu_buttons = 0;
     pressed_directions = 0;

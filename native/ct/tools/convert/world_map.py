@@ -1,7 +1,7 @@
 """world_map.py: the eight world maps: tiles, colours, the maps of both layers, the kinds of ground, the regions, the exits
-and other places, and the places' names. Both cartridges have the same ones but for the names and some art."""
+and other places, and the places' names."""
 from convert import cloud_field, pictures, world_1999, world_sky
-from convert.scene_quilt import pack_strip, share_strip
+from convert.scene_quilt import pack_strip
 from convert.text import CODES_WITH_OPERAND
 
 RECORDS, WORLDS, RECORD_BYTES, NOTHING = 0xC6FD00, 8, 23, 0x80
@@ -16,7 +16,7 @@ ON, TO_PLACE = 0x80, 0x1FF
 # the world over the clouds: from this line of layer 1 on there are clouds, from that one on they are not pressed flat
 FLOATING, CLOUDS_FROM, CLOUDS_FLAT_FROM, CLOUDS_WIDE = 5, 352, 400, 768
 FIXED_COLOURS = 0xC6F5E0
-NAMES, NAME_COUNT, NAME_ENDS = 0xC6F400, 112, 9
+NAMES, NAME_COUNT = 0xC6F400, 112
 
 
 def unpacked(rom, place_and_count):
@@ -34,12 +34,12 @@ def halves(data):
 
 
 def place_name(rom, place):
-    """A place's name with its end: 0, in the Japanese version the end of a page."""
+    """A place's name with its end, 0."""
     at = place
     while True:
         code = rom.u8(at)[0]
         at += 2 if code in CODES_WITH_OPERAND else 1
-        if code == 0 or code == NAME_ENDS and rom.jp:
+        if code == 0:
             return rom.bytes(place, at - place)
 
 
@@ -75,9 +75,7 @@ def clouds_below(rom, pack):
 
 
 def build(rom, pack):
-    share_strip('world_wide_clouds')
-    if not rom.jp:
-        clouds_below(rom, pack)
+    clouds_below(rom, pack)
     pack.blocks('world_tile_blocks', [pictures.tiles(data, 2 if n in LAYER_3_TILES else 4)
                                       for n, data in enumerate(unpacked(rom, TILES))])
     pack.blocks('world_sprite_blocks', [pictures.tiles(data, 4) for data in unpacked(rom, SPRITES)])

@@ -54,31 +54,17 @@ void BattleGfxBlankZeros(NumberLetters *number)
 
 /*
  * @routine C1:01A9 BattleGfxSplitMarks
- * WHAT IT DOES: Splits a name of up to 16 letters into two rows: the letters, and the marks that stand above them.
- * HOW: The kana with two small strokes, or with a small ring, have codes of their own; they become the plain kana and
- *   the mark.
+ * WHAT IT DOES: Gets a name of up to 16 letters ready for a window, with blanks behind it.
  */
-NameRows BattleGfxSplitMarks(const u8 *name, unsigned count)
+NameRow BattleGfxNameRow(const u8 *name, unsigned count)
 {
-    enum { WITH_STROKES = 0x40, WITH_RING = 0x69, PLAIN = 0x73, STROKES = 0x71, RING = 0x72 };
-    enum { FROM_STROKES = 0x40, FROM_RING = 0x17 };     /* on to the plain kana */
-    NameRows rows;
+    NameRow row;
 
-    memset(&rows, LETTER_BLANK, sizeof(rows));
+    memset(&row, LETTER_BLANK, sizeof row);
     for (unsigned i = 0; i < count && i < NAME_LETTERS_MOST && name[i] != 0; i++) {
-        u8 letter = name[i];
-
-        if (letter >= WITH_STROKES && letter < WITH_RING) {
-            rows.letters[i] = (u8)(letter + FROM_STROKES);
-            rows.marks[i] = STROKES;
-        } else if (letter >= WITH_RING && letter < PLAIN) {
-            rows.letters[i] = (u8)(letter + FROM_RING);
-            rows.marks[i] = RING;
-        } else {
-            rows.letters[i] = letter;
-        }
+        row.letters[i] = name[i];
     }
-    return rows;
+    return row;
 }
 
 /* ---- sine and angles ---- */

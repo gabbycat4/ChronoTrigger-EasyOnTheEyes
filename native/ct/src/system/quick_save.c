@@ -11,7 +11,6 @@
 #include "nshvc/nshvc.h"
 #include "sound/message.h"
 #include "sound/sound_state.h"
-#include "system/language.h"
 #include "system/print.h"
 #include "system/quick_save.h"
 #include "system/state.h"
@@ -207,8 +206,7 @@ bool quick_save_can_load(unsigned slot)
     return quick_save_kind(slot) == SLOT_EXACT || quick_save_kind(slot) == SLOT_PLACE;
 }
 
-/* The state in the place of the one there is. The saved games are not of it: they stay as they are now. The game is in
-   the language it was in when the state was made, until it changes (language.h). */
+/* The state in the place of the one there is. The saved games are not of it: they stay as they are now. */
 static bool take_state(u8 *state, size_t bytes, u8 *sound)
 {
     if (sound != NULL && !sound_state_unpack(sound)) {
@@ -217,7 +215,6 @@ static bool take_state(u8 *state, size_t bytes, u8 *sound)
     if (!state_take(state, bytes)) {
         return false;
     }
-    data_language(language_japanese);
     picture_came_back();
     saved_games_read_again();
     sound_state_take(sound);
@@ -272,7 +269,6 @@ bool quick_save_return(void)
     }
     wanted = false;
     game = wanted_place.game;
-    language_names_fit(&game);
     last_saved_place = wanted_place.last_saved_place;
     play_time_stopped = false;
     SoundRequest(SOUND_MONO, game.settings.mono, 0, 0);

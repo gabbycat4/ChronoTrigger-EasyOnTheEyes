@@ -16,7 +16,6 @@ Flow WorldRun(void);
 
 void WorldFrameWork(void);                      /* once a frame, while a world, the dial or the era's map is shown */
 TouchGame WorldTouchGame(void);
-void WorldLanguageChanged(void);
 bool WorldMayQuickSave(void);
 
 #endif

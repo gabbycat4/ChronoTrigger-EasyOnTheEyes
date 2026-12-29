@@ -15,22 +15,22 @@ NO_LETTER = 0xFFFF
 
 
 def letters(rom):
-    """The menus' small letters by their code, from 0x20 up. Sixteen of them are each version's own."""
+    """The menus' small letters by their code, from 0x20 up. Sixteen of them lie elsewhere."""
     data = bytearray(rom.bytes(0xFF8E60, 0xE00))
-    data[0x100:0x200] = rom.bytes(rom.ver(0xFFC9FC, 0xFFC896), 0x100)
+    data[0x100:0x200] = rom.bytes(0xFFC9FC, 0x100)
     return tiles(bytes(data), 2)
 
 
 def letter_colours(rom):
     """Sets of four, by PauseColour: the letters of a menu, those of a choice that is not in force, the large letters,
     and what the settings screen says a setting stands at."""
-    return b''.join(rom.bytes(place, 8) for place in (0xFF9C68, 0xFF9C70, 0xFF9C78, rom.ver(0xFFCBB4, 0xFFCA4E)))
+    return b''.join(rom.bytes(place, 8) for place in (0xFF9C68, 0xFF9C70, 0xFF9C78, 0xFFCBB4))
 
 
 def window_shades(rom):
     """The sixteen steps of a window's height as grey that is added to its colours, or taken away. Each is two
     registers: whether to take away, and how much."""
-    return [-(word >> 8 & 31) if word & 0x80 else word >> 8 & 31 for word in rom.u16(rom.ver(0xC28771, 0xC2876D), 16)]
+    return [-(word >> 8 & 31) if word & 0x80 else word >> 8 & 31 for word in rom.u16(0xC28771, 16)]
 
 
 def hand(rom):
@@ -41,15 +41,15 @@ def hand(rom):
 
 
 def faces(rom):
-    first = rom.u8(rom.ver(0xC2D4B4, 0xC2D55D), CHARACTERS)
-    sheet = tiles(rom.bytes(rom.ver(0xFFE55C, 0xFFDD90), CHARACTERS * FACE_TILES * 32), 4)
+    first = rom.u8(0xC2D4B4, CHARACTERS)
+    sheet = tiles(rom.bytes(0xFFE55C, CHARACTERS * FACE_TILES * 32), 4)
     return b''.join(sheet[(at - 0xE0) * 64:(at - 0xE0 + FACE_TILES) * 64] for at in first)
 
 
 def spelt(rom, words, place):
     """A text as numbers of the large letters (text_glyphs), the common words in it written out."""
     out, data, at = [], text(rom, place), 0
-    first_letter = rom.ver(0xA0, 0x40)
+    first_letter = 0xA0
 
     def add(of):
         i = 0
@@ -88,25 +88,24 @@ def names(rom, words, place, count):
 
 def place_eras(rom):
     """The era of each place: half a byte for one, the lower half first."""
-    return [byte >> shift & 15 for byte in rom.u8(rom.ver(0xFFD296, 0xFFCF90), PLACES // 2) for shift in (0, 4)]
+    return [byte >> shift & 15 for byte in rom.u8(0xFFD296, PLACES // 2) for shift in (0, 4)]
 
 
 def build(rom, pack):
-    # The Latin letters are in the American version alone, the kana in the Japanese one; both are for both languages.
-    pack.raw('pause_letters_kana' if rom.jp else 'pause_letters_latin', letters(rom), 64)
+    pack.raw('pause_letters', letters(rom), 64)
     pack.raw('pause_letter_colours', letter_colours(rom), 8)
     pack.raw('pause_window_tiles', tiles(rom.bytes(0xFF9E10, DESIGNS * WINDOW_TILES * 32), 4), WINDOW_TILES * 64)
     pack.raw('pause_window_colours', rom.bytes(0xFFB210, DESIGNS * 16), 16)
-    pack.numbers('pause_window_pattern', 'u8', rom.u8(rom.ver(0xC2EEF5, 0xC2F027), 16))
+    pack.numbers('pause_window_pattern', 'u8', rom.u8(0xC2EEF5, 16))
     pack.numbers('pause_window_shades', 's8', window_shades(rom))
     hand_tiles, hand_colours = hand(rom)
     pack.raw('pause_hand', hand_tiles, 64)
     pack.numbers('pause_hand_colours', 'u16', hand_colours)
     pack.raw('pause_faces', faces(rom), FACE_TILES * 64)
-    pack.raw('pause_face_colours', rom.bytes(rom.ver(0xFFCC84, 0xFFCB1E), CHARACTERS * 32), 32)
+    pack.raw('pause_face_colours', rom.bytes(0xFFCC84, CHARACTERS * 32), 32)
 
     words = common_words(rom)
-    pack.raw('pause_chapters', names(rom, words, rom.ver(0xFFD03E, 0xFFCE34), CHAPTERS), NAME_LETTERS * 2)
-    pack.numbers('pause_chapter_starts', 'u8', rom.u8(rom.ver(0xFFD024, 0xFFCE1A), CHAPTERS))
-    pack.raw('pause_eras', names(rom, words, rom.ver(0xFFD396, 0xFFD090), ERAS), NAME_LETTERS * 2)
+    pack.raw('pause_chapters', names(rom, words, 0xFFD03E, CHAPTERS), NAME_LETTERS * 2)
+    pack.numbers('pause_chapter_starts', 'u8', rom.u8(0xFFD024, CHAPTERS))
+    pack.raw('pause_eras', names(rom, words, 0xFFD396, ERAS), NAME_LETTERS * 2)
     pack.numbers('pause_place_eras', 'u8', place_eras(rom))

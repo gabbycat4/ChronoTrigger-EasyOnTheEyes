@@ -11,30 +11,28 @@ BANK = 0xFF0000
 
 # The lists, in the order of enum MenuList. A list that only one version has is empty in the other.
 LISTS = (
-    ('MAIN_CHOICES', 0xBD2E, 0xBB52), ('MAIN_CHOSEN', 0xBD51, 0xBB75),
-    ('EQUIP_PANEL', 0xBD74, 0xBB98), ('EQUIP_SCREEN', 0xBDCD, 0xBBF1), ('EQUIP_BACK', 0xBDEF, 0xBC13),
-    ('MEMBER_WINDOW', 0xBE0E, 0xBC32), ('EMPTY_WINDOW', 0xBE15, 0xBC39), ('EQUIP_VALUES', 0xBE1C, 0xBC40),
-    ('EQUIP_ONE_MEMBER', 0xBE26, 0xBC4A), ('EQUIP_MEMBERS', 0xBE5B, 0xBC7F), ('EQUIP_PLACES', 0xBE6D, 0xBC91),
-    ('EQUIP_LIST_GLIDES', 0xBEA4, 0xBCC8), ('EQUIP_PLACES_AGAIN', 0xBEBD, 0xBCE1), ('EQUIP_COMPARED', 0xBEE2, 0xBD06),
-    ('EQUIP_LIST', 0xBEEC, 0xBD10),
-    ('ORDER', 0xBF05, 0xBD29), ('ACTIVE_ALONE', 0xBF48, 0xBD6C), ('ORDER_CHOOSE', 0xBF7B, 0xBD9F),
-    ('ORDER_WHOM', None, 0xBD5E), ('ORDER_CANNOT', None, 0xBD65),
-    ('TECH_SCREEN', 0xBFA0, 0xBDC4), ('TECH_CHOOSE', 0xBFDA, 0xBDFE), ('TECH_MEMBER_PANEL', 0xC01F, 0xBE43),
-    ('TECH_MARKED', 0xC026, 0xBE4A), ('TECH_EMPTY_PANEL', 0xC030, 0xBE54), ('TECH_CLOSED', 0xC037, 0xBE5B),
-    ('TECH_CHOOSE_LAYERS', 0xC042, 0xBE66), ('TECH_TARGET', 0xC056, 0xBE7A),
-    ('ITEM_PANEL', 0xC05D, 0xBE81), ('ITEM_SCREEN', 0xC0A6, 0xBECA), ('ITEM_FACTS', 0xC0D5, 0xBEF9),
-    ('ITEM_MEMBERS', 0xC0E4, 0xBF23),
-    ('SLOTS', 0xC0ED, 0xBF2C), ('SAVE_CHOOSE', 0xC138, 0xBF77), ('SLOT_NUMBERS', 0xC15E, 0xBF9D),
-    ('SLOT_MEMBER', 0xC168, 0xBFA7), ('SAVE_QUESTION', 0xC16F, 0xBFAE), ('QUESTION_DONE', 0xC191, 0xBFD0),
-    ('FILES', 0xC322, 0xC161), ('FILES_FINISHED', 0xC36B, 0xC1AA), ('FILE_DELETE', 0xC391, 0xC1DA),
-    ('FILES_WHICH', None, 0xC1D0),
-    ('SETTINGS_TEXTS', 0xC19C, 0xBFDB), ('SETTINGS_WINDOWS', 0xC1B9, 0xBFF8), ('SETTINGS_CHOOSE', 0xC1F6, 0xC035),
-    ('SHOP', 0xC213, 0xC052), ('SHOP_COMMANDS', 0xC2B0, 0xC0EF), ('SHOP_BUY', 0xC2C1, 0xC100),
-    ('SHOP_SELL', 0xC2CB, 0xC10A), ('SHOP_MEMBERS', 0xC2D5, 0xC114), ('SHOP_COUNT', 0xC2DE, 0xC11D),
-    ('SHOP_EQUIPMENT', 0xC309, 0xC148), ('SHOP_COMPARED', 0xC318, 0xC157),
-    ('SHOP_FACTS_WEAPON', 0, None), ('SHOP_FACTS_ARMOUR', 1, None), ('SHOP_FACTS_HELMET', 2, None),
-    ('SHOP_FACTS_ACCESSORY', 3, None), ('SHOP_FACTS_OTHER', 4, None),
-    ('NAME', 0xC3BC, 0xC205), ('NAME_ENTERED', 0xC41F, 0xC268), ('MODE', 0xC429, 0xC272),
+    ('MAIN_CHOICES', 0xBD2E), ('MAIN_CHOSEN', 0xBD51),
+    ('EQUIP_PANEL', 0xBD74), ('EQUIP_SCREEN', 0xBDCD), ('EQUIP_BACK', 0xBDEF),
+    ('MEMBER_WINDOW', 0xBE0E), ('EMPTY_WINDOW', 0xBE15), ('EQUIP_VALUES', 0xBE1C),
+    ('EQUIP_ONE_MEMBER', 0xBE26), ('EQUIP_MEMBERS', 0xBE5B), ('EQUIP_PLACES', 0xBE6D),
+    ('EQUIP_LIST_GLIDES', 0xBEA4), ('EQUIP_PLACES_AGAIN', 0xBEBD), ('EQUIP_COMPARED', 0xBEE2),
+    ('EQUIP_LIST', 0xBEEC),
+    ('ORDER', 0xBF05), ('ACTIVE_ALONE', 0xBF48), ('ORDER_CHOOSE', 0xBF7B),
+    ('TECH_SCREEN', 0xBFA0), ('TECH_CHOOSE', 0xBFDA), ('TECH_MEMBER_PANEL', 0xC01F),
+    ('TECH_MARKED', 0xC026), ('TECH_EMPTY_PANEL', 0xC030), ('TECH_CLOSED', 0xC037),
+    ('TECH_CHOOSE_LAYERS', 0xC042), ('TECH_TARGET', 0xC056),
+    ('ITEM_PANEL', 0xC05D), ('ITEM_SCREEN', 0xC0A6), ('ITEM_FACTS', 0xC0D5),
+    ('ITEM_MEMBERS', 0xC0E4),
+    ('SLOTS', 0xC0ED), ('SAVE_CHOOSE', 0xC138), ('SLOT_NUMBERS', 0xC15E),
+    ('SLOT_MEMBER', 0xC168), ('SAVE_QUESTION', 0xC16F), ('QUESTION_DONE', 0xC191),
+    ('FILES', 0xC322), ('FILES_FINISHED', 0xC36B), ('FILE_DELETE', 0xC391),
+    ('SETTINGS_TEXTS', 0xC19C), ('SETTINGS_WINDOWS', 0xC1B9), ('SETTINGS_CHOOSE', 0xC1F6),
+    ('SHOP', 0xC213), ('SHOP_COMMANDS', 0xC2B0), ('SHOP_BUY', 0xC2C1),
+    ('SHOP_SELL', 0xC2CB), ('SHOP_MEMBERS', 0xC2D5), ('SHOP_COUNT', 0xC2DE),
+    ('SHOP_EQUIPMENT', 0xC309), ('SHOP_COMPARED', 0xC318),
+    ('SHOP_FACTS_WEAPON', 0), ('SHOP_FACTS_ARMOUR', 1), ('SHOP_FACTS_HELMET', 2),
+    ('SHOP_FACTS_ACCESSORY', 3), ('SHOP_FACTS_OTHER', 4),
+    ('NAME', 0xC3BC), ('NAME_ENTERED', 0xC41F), ('MODE', 0xC429),
 )
 
 # enum MenuCommandKind
@@ -57,7 +55,7 @@ class Lists:
     def __init__(self, rom):
         self.rom = rom
         self.commands, self.runs, self.hands, self.mixes, self.shades = [], [], [], [], []
-        self.lengths = BANK | rom.ver(0xBD18, 0xBB3C)       # by the command's number: the bytes of its record, less one
+        self.lengths = BANK | 0xBD18       # by the command's number: the bytes of its record, less one
 
     def number(self, of, what):
         """The place of a thing in its section; a thing that is there already is not made again."""
@@ -142,7 +140,7 @@ class Lists:
             row.update(kind=SHADING, number=self.shading(raw))
         elif to in (0x969A, 0x9710):
             # The second is also where the marks of the saved games lie, which are of another kind.
-            marks = place in (self.rom.ver(0xBB68, 0xB98C), self.rom.ver(0xBB76, 0xB99A))
+            marks = place in (0xBB68, 0xBB76)
             number = self.run_list(raw, None if marks else '<H', 0)
             row.update(kind=KEPT if to == 0x969A else KEPT_BEFORE, number=number)
         elif to == 0x9750:
@@ -267,7 +265,7 @@ def text(rom, bank, at, out, inside=False):
 
 def menu_texts(rom):
     out = []
-    for place in rom.u16(BANK | rom.ver(0xC457, 0xC2A0), TEXTS):
+    for place in rom.u16(BANK | 0xC457, TEXTS):
         one = []
         text(rom, 0xFF, place, one)
         out.append(bytes(one))
@@ -276,14 +274,12 @@ def menu_texts(rom):
 
 def build(rom, pack):
     lists, starts = Lists(rom), []
-    facts = rom.u16(rom.ver(0xC2DFC5, 0xC2E070), 5)
-    for name, us, jp in LISTS:
+    facts = rom.u16(0xC2DFC5, 5)
+    for name, place in LISTS:
         starts.append(len(lists.commands))
-        place = jp if rom.jp else us
         if name.startswith('SHOP_FACTS'):
-            place = facts[us]
-        if place is not None:
-            lists.add(place)
+            place = facts[place]
+        lists.add(place)
     starts.append(len(lists.commands))
     pack.numbers('menu_list_starts', 'u16', starts)
     pack.records('menu_commands', '10B2H', [[row.get(field, 0) for field in FIELDS] for row in lists.commands])

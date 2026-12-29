@@ -9,7 +9,6 @@ goes where is by chance, but the same each time.
 import random
 import struct
 
-from convert.pack import share
 
 BARE = 60                               # how different a dot is from none
 DRAWS = 100                             # drawn at most for each that is tried: most may not come where they would
@@ -129,8 +128,3 @@ def pack_strip(pack, name, rows, palette, colours):
             cells.append(struct.pack('<H4B', numbers.setdefault(tile, len(numbers)), palette, 0, 0, 0))
     pack.raw(name + '_tiles', b''.join(numbers), 64)
     pack.raw(name, b''.join(cells), 6)
-
-
-def share_strip(name):
-    """It is the same in both versions, and takes a while."""
-    share(name + '_tiles', name)

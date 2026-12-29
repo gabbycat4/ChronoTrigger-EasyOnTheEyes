@@ -2,12 +2,8 @@
 colours, the hand at its answers, two small sprites, the letters of the credits over a map with their text, and the flight
 through the tunnel.
 """
-from . import pack as packing
 from .pictures import tiles
 
-packing.share('window_frame_tiles', 'window_design_colours', 'window_pointer_tiles', 'small_sprite_tiles', 'credits_tiles',
-              'tunnel_window_sizes', 'tunnel_flicker_levels', 'tunnel_ground_reds',
-              'tunnel_ground_blues', 'tunnel_star_blues', 'tunnel_tint_shades')
 
 DESIGNS, FRAME_BYTES = 8, 640
 CREDITS_SENT = 1024

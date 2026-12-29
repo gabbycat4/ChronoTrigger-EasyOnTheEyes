@@ -116,31 +116,17 @@ static u32 next_sign(const char **text)
 
 /* The letters as they follow each other from a code on. */
 typedef struct LetterRow { u8 first; const char *signs; } LetterRow;
-static const LetterRow rows_latin[] = {
+static const LetterRow letter_rows[] = {
     { 0xA0, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?/" },
     { 0xE3, ":&()'.,=-+%#" }
 };
-static const LetterRow rows_kana[] = {
-    { 0x80, "ハはヒひフふヘへホほカかキきクくケけコこサさシしスすセせソそタた" },
-    { 0xA0, "チちツつテてトとウうアあイいエえオおナなニにヌぬネねノのマまミみ" },
-    { 0xC0, "ヤやユゆヨよワわンんヲをッっャゃムむメめモもラらリりルるレれロろ" },
-    { 0xE0, "ュゅョょァーィ" }, { 0xE8, "ゥ" }, { 0xEA, "ェ" }, { 0xEC, "ォ" }, { 0xF0, "。" }, { 0xF9, "、" }
-};
-/* The kana's marks. In the large letters a kana that has one is a letter of its own, so many codes before the plain
-   one. */
-enum { SPACE_LARGE = 0xEF, MARK_VOICED = 0x71, MARK_HALF_VOICED = 0x72, VOICED_BEFORE = 0x40, HALF_VOICED_BEFORE = 0x17 };
+enum { SPACE_LARGE = 0xEF };
 
-typedef struct Letter {
-    u8 code;                            /* BLANK: there is none */
-    u8 mark;                            /* over it; 0: none */
-    bool kana;
-} Letter;
-
-static u8 code_in(const LetterRow *rows, size_t count, u32 sign)
+static u8 code_of(u32 sign)             /* BLANK: there is none */
 {
-    for (size_t i = 0; i < count; i++) {
-        const char *signs = rows[i].signs;
-        u8 code = rows[i].first;
+    for (size_t i = 0; i < COUNT(letter_rows); i++) {
+        const char *signs = letter_rows[i].signs;
+        u8 code = letter_rows[i].first;
 
         for (u32 there = next_sign(&signs); there != END_OF_TEXT; there = next_sign(&signs), code++) {
             if (there == sign) {
@@ -151,29 +137,10 @@ static u8 code_in(const LetterRow *rows, size_t count, u32 sign)
     return BLANK;
 }
 
-/* A voiced kana comes right behind its plain one, and a half voiced one behind that. */
-static Letter letter_of(u32 sign)
-{
-    enum { KANA = 0x3000 };
-    static const u8 marks[] = { 0, MARK_VOICED, MARK_HALF_VOICED };
-
-    if (sign < KANA) {
-        return (Letter){ code_in(rows_latin, COUNT(rows_latin), sign), 0, false };
-    }
-    for (u32 i = 0; i < COUNT(marks); i++) {
-        u8 code = code_in(rows_kana, COUNT(rows_kana), sign - i);
-
-        if (code != BLANK) {
-            return (Letter){ code, marks[i], true };
-        }
-    }
-    return (Letter){ BLANK, 0, true };
-}
-
 bool art_has_letters(const char *text)
 {
     for (u32 sign = next_sign(&text); sign != END_OF_TEXT; sign = next_sign(&text)) {
-        if (sign != ' ' && letter_of(sign).code == BLANK) {
+        if (sign != ' ' && code_of(sign) == BLANK) {
             return false;
         }
     }
@@ -190,29 +157,12 @@ unsigned art_letters(const char *text)
     return count;
 }
 
-/* What the Japanese large letters have beside the kana. */
-static const LetterRow rows_large_japanese[] = {
-    { 0x73, "0123456789" }, { 0x7D, "X" }, { 0xF1, "ABYLR" }, { 0xE9, "！" }, { 0xEB, "？" }, { 0xEE, "「」" }, { 0xFF, " " }
-};
-
 unsigned art_large_codes(const char *text, u8 new_line, u8 *codes, unsigned most)
 {
     unsigned count = 0;
 
     for (u32 sign = next_sign(&text); sign != END_OF_TEXT && count < most; sign = next_sign(&text)) {
-        Letter letter = letter_of(sign);
-        unsigned before = letter.mark == 0 ? 0 : letter.mark == MARK_VOICED ? VOICED_BEFORE : HALF_VOICED_BEFORE;
-        u8 other = JP ? code_in(rows_large_japanese, COUNT(rows_large_japanese), sign) : BLANK;
-
-        if (sign == '|') {
-            codes[count++] = new_line;
-        } else if (JP && other != BLANK) {
-            codes[count++] = other;
-        } else if (sign == ' ') {
-            codes[count++] = VER(SPACE_LARGE, BLANK);
-        } else {
-            codes[count++] = (u8)(letter.code - before);
-        }
+        codes[count++] = sign == '|' ? new_line : sign == ' ' ? SPACE_LARGE : code_of(sign);
     }
     return count;
 }
@@ -235,42 +185,24 @@ static const u16 *colours_of(PauseColour colour)
     return green;
 }
 
-static void put_letter(ArtScreen *screen, int x, int y, Letter letter, PauseColour colour)
+static void put_letter(ArtScreen *screen, int x, int y, u8 code, PauseColour colour)
 {
-    const Tile *tiles = letter.kana ? pause_letters_kana : pause_letters_latin;
-
-    if (letter.code < PAUSE_FIRST_LETTER || letter.code == BLANK) {
-        return;
-    }
-    art_tile(screen, x, y, &tiles[letter.code - PAUSE_FIRST_LETTER], colours_of(colour), false);
-    if (letter.mark != 0) {
-        art_tile(screen, x, y - TILE, &tiles[letter.mark - PAUSE_FIRST_LETTER], colours_of(colour), false);
+    if (code >= PAUSE_FIRST_LETTER && code != BLANK) {
+        art_tile(screen, x, y, &pause_letters[code - PAUSE_FIRST_LETTER], colours_of(colour), false);
     }
 }
 
 void art_text(ArtScreen *screen, int x, int y, const char *text, PauseColour colour)
 {
     for (u32 sign = next_sign(&text); sign != END_OF_TEXT; sign = next_sign(&text), x += LETTER_DOTS) {
-        put_letter(screen, x, y, letter_of(sign), colour);
+        put_letter(screen, x, y, code_of(sign), colour);
     }
 }
 
-/* A kana with a mark has a code of its own, for which the plain one is drawn, and the mark in the row above it
-   (MenuTextSplitKana). */
 void art_codes(ArtScreen *screen, int x, int y, const u8 *codes, unsigned count, PauseColour colour)
 {
-    enum { VOICED = 0x40, HALF_VOICED = 0x69, OTHERS = 0x73 };
-
     for (unsigned i = 0; i < count; i++, x += LETTER_DOTS) {
-        Letter letter = { codes[i], 0, JP };
-
-        if (JP && codes[i] >= VOICED && codes[i] < OTHERS) {
-            bool half = codes[i] >= HALF_VOICED;
-
-            letter.code = (u8)(codes[i] + (half ? HALF_VOICED_BEFORE : VOICED_BEFORE));
-            letter.mark = half ? MARK_HALF_VOICED : MARK_VOICED;
-        }
-        put_letter(screen, x, y, letter, colour);
+        put_letter(screen, x, y, codes[i], colour);
     }
 }
 
@@ -294,21 +226,12 @@ static void put_glyph(ArtScreen *screen, int x, int y, const Glyph *glyph, Pause
 int art_text_large(ArtScreen *screen, int x, int y, const char *text, PauseColour colour)
 {
     for (u32 sign = next_sign(&text); sign != END_OF_TEXT; sign = next_sign(&text)) {
-        Letter letter = letter_of(sign);
+        u8 code = code_of(sign);
 
-        if (letter.kana) {
-            unsigned before = letter.mark == 0 ? 0 : letter.mark == MARK_VOICED ? VOICED_BEFORE : HALF_VOICED_BEFORE;
-
-            if (letter.code != BLANK) {
-                put_glyph(screen, x, y, &pause_glyphs_kana[letter.code - before], colour);
-            }
-            x += GLYPH_COLUMNS;
-        } else if (letter.code != BLANK) {
-            put_glyph(screen, x, y, &pause_glyphs_latin[letter.code], colour);
-            x += pause_widths_latin[letter.code];
-        } else {
-            x += pause_widths_latin[SPACE_LARGE];
+        if (code != BLANK) {
+            put_glyph(screen, x, y, &text_glyphs[code], colour);
         }
+        x += text_glyph_widths[code != BLANK ? code : SPACE_LARGE];
     }
     return x;
 }

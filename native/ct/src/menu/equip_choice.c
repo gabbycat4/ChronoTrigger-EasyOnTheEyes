@@ -98,7 +98,7 @@ void MenuEquipMarkPlace(void)
 {
     enum { ROW = 9 };
 
-    MenuMarkPlace(menu_at(LAYER_1, VER(17, 20), ROW));
+    MenuMarkPlace(menu_at(LAYER_1, 17, ROW));
 }
 
 /*
@@ -111,7 +111,7 @@ void MenuMarkPlace(MenuPlace at)
     u8 chosen = class_in_row(equipment_place);
 
     for (u8 row = 0; row < PLACES; row++) {
-        MenuTextLineAttributes((MenuPlace)(at + row * 2 * MENU_ROW), VER(11, 9), row == chosen ? 0 : DULL);
+        MenuTextLineAttributes((MenuPlace)(at + row * 2 * MENU_ROW), 11, row == chosen ? 0 : DULL);
     }
 }
 
@@ -207,17 +207,16 @@ void MenuEquipDrawList(void)
         unsigned row = wearable_scroll + n;
         bool there = row < wearable_count;
 
-        MenuEquipDrawRow(menu_at(LAYER_3, COLUMN, (int)(ROW + 2 * n)), there ? wearable_items[row] : 0,
-                         there ? wearable_counts[row] : 0);
+        MenuEquipDrawRow(menu_at(LAYER_3, COLUMN, (int)(ROW + 2 * n)), there ? wearable_items[row] : 0);
     }
 }
 
 /*
  * @routine C2:A59A MenuEquipDrawRow
- * WHAT IT DOES: Writes one row of the list: the item's name without the picture of its kind, which is the same for all;
- * in Japanese the count behind it. For no item blanks are written.
+ * WHAT IT DOES: Writes one row of the list: the item's name without the picture of its kind, which is the same for all.
+ * For no item blanks are written.
  */
-void MenuEquipDrawRow(MenuPlace at, u8 item, u8 count)
+void MenuEquipDrawRow(MenuPlace at, u8 item)
 {
     enum { ROW_LETTERS = 10 };
 
@@ -227,11 +226,7 @@ void MenuEquipDrawRow(MenuPlace at, u8 item, u8 count)
             at = MenuLetterWrite(at, LETTER_BLANK, NO_LIMIT);
         }
     } else {
-        at = MenuTextWrite(at, item_names[item] + 1, VER(10, 8));
-        if (JP) {
-            letter_look = LOOK_IN_FRONT;
-            (void)MenuNumberWrite(at, count, NUMBER_DIGITS(2));
-        }
+        (void)MenuTextWrite(at, item_names[item] + 1, 10);
     }
     letter_look = 0;
 }

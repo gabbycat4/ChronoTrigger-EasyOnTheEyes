@@ -247,7 +247,7 @@ static void technique_buttons(void)
     } else if (pressed(BUTTON_UP)) {
         BattleGfxHandSound();
         technique_back(line);
-    } else if (pressed(BUTTON_DOWN) && (JP || !pressed(BUTTON_LEFT))) {
+    } else if (pressed(BUTTON_DOWN) && !pressed(BUTTON_LEFT)) {
         BattleGfxHandSound();
         technique_on(line);
     } else if (pressed(BUTTON_LEFT)) {
@@ -299,31 +299,6 @@ static void item_line_down(void)
     }
 }
 
-/* Japanese: one item back, over the line's end if need be. */
-static void item_back(void)
-{
-    ListPlace *hand = &battle_menu.item_hand;
-
-    if (hand->row != 0) {
-        hand->row--;
-    } else if (hand->top != 0) {
-        hand->row = 1;
-        BattleGfxItemListUp();
-    }
-}
-
-static void item_on(void)
-{
-    ListPlace *hand = &battle_menu.item_hand;
-
-    if (hand->row + 1u < list_rows_in_view()) {
-        hand->row++;
-    } else if (hand->top < LAST_ITEM_TOP) {
-        hand->row--;
-        BattleGfxItemListDown();
-    }
-}
-
 /* A window's height at once. L and R together are held to run away, and turn no page. */
 static void item_pages(void)
 {
@@ -356,18 +331,12 @@ static void item_buttons(void)
         BattleGfxHandSound();
         leave_list();
         battle_menu.item_hand_drawn = (ListPlace){ WINDOW_NONE, WINDOW_NONE };
-    } else if (pressed(BUTTON_UP) || (!JP && pressed(BUTTON_LEFT))) {
+    } else if (pressed(BUTTON_UP) || pressed(BUTTON_LEFT)) {
         BattleGfxHandSound();
         item_line_up();
-    } else if (pressed(BUTTON_DOWN) || (!JP && pressed(BUTTON_RIGHT))) {
+    } else if (pressed(BUTTON_DOWN) || pressed(BUTTON_RIGHT)) {
         BattleGfxHandSound();
         item_line_down();
-    } else if (pressed(BUTTON_LEFT)) {
-        BattleGfxHandSound();
-        item_back();
-    } else if (pressed(BUTTON_RIGHT)) {
-        BattleGfxHandSound();
-        item_on();
     } else {
         item_pages();
     }

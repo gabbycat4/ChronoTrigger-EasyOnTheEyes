@@ -26,13 +26,13 @@ void data_bind_menu_lists(void)
     menu_item_help = data_blocks("menu_item_help", ITEMS);
     menu_technique_help = data_blocks("menu_technique_help", 130);
     menu_setting_help = data_blocks("menu_setting_help", 50);
-    menu_notices = data_blocks("menu_notices", VER(7, 4));
-    menu_chapter_names = data_blocks("menu_chapter_names", CHAPTER_NAMES + VER(1, 0));
-    menu_era_names = data_blocks("menu_era_names", VER(8, 9));
+    menu_notices = data_blocks("menu_notices", 7);
+    menu_chapter_names = data_blocks("menu_chapter_names", CHAPTER_NAMES + 1);
+    menu_era_names = data_blocks("menu_era_names", 8);
     menu_item_kinds = data_blocks("menu_item_kinds", ITEMS);
     menu_place_names = data_blocks("menu_place_names", PLACE_NAMES);
     DATA_BIND(menu_name_letters, "menu_name_letters",
-              (u32)NAME_LETTER_ROWS * VER(NAME_COLUMNS_ENGLISH, 2 * NAME_COLUMNS_JAPANESE));
+              (u32)NAME_LETTER_ROWS * NAME_COLUMNS);
     menu_shop_wares = data_blocks("menu_shop_wares", SHOPS);
     DATA_BIND(menu_technique_heals, "menu_technique_heals", TECHNIQUES);
     DATA_BIND(menu_bare_hand_attack, "menu_bare_hand_attack", LEVELS);

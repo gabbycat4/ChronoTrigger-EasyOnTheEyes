@@ -1,6 +1,5 @@
 """battle_enemies.py: the kinds of enemies and their scripts (src/data/battle_enemies_tables.h)."""
 from convert.items import NONE, cut, fighter_field
-from convert.pack import share
 
 KINDS = 256
 END_OF_LIST, END = 0xFE, 0xFF
@@ -125,9 +124,9 @@ def action(of):
 
 
 def scripts(rom, pack):
-    places = rom.u16(rom.ver(0xCC8B08, 0xCC8A58), KINDS)
+    places = rom.u16(0xCC8B08, KINDS)
     parts, conditions, actions, rows = [], [], [], []
-    for kind, place in enumerate(places + [rom.ver(0x8D08, 0x8C58), rom.ver(0x8D1E, 0x8C6E)]):
+    for kind, place in enumerate(places + [0x8D08, 0x8D1E]):
         at, first, counts = 0xCC0000 + place, len(parts), []
         for _ in range(2):
             count = 0
@@ -161,12 +160,11 @@ def scripts(rom, pack):
 
 
 def build(rom, pack):
-    rows = [(low | high << 8, *rest) for low, high, *rest in cut(rom.u8(rom.ver(0xCC4700, 0xCC4800), 23 * KINDS), 23)]
+    rows = [(low | high << 8, *rest) for low, high, *rest in cut(rom.u8(0xCC4700, 23 * KINDS), 23)]
     pack.records('enemy_records', 'H21Bx', rows)
     rows = [(one[0] | one[1] << 8, one[2] | one[3] << 8, *one[4:])
-            for one in cut(rom.u8(rom.ver(0xCC5E00, 0xCC6000), 7 * KINDS), 7)]
+            for one in cut(rom.u8(0xCC5E00, 7 * KINDS), 7)]
     pack.records('enemy_loot', 'HH3Bx', rows)
     scripts(rom, pack)
 
 
-share('enemy_records', 'enemy_loot', 'enemy_scripts', 'script_parts', 'script_conditions', 'script_actions')

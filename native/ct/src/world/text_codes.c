@@ -59,7 +59,7 @@ bool TextReadOn(TextWriter *writer)
     while (writer->word_at >= writer->word_letters) {
         u8 code = next_byte(writer);
 
-        if (code >= VER(0xA0, 0x40)) {
+        if (code >= 0xA0) {
             say_letter(writer, code);
         } else if (code >= CODE_FIRST_WORD) {
             Bytes word = block(&text_common_words, code - CODE_FIRST_WORD);

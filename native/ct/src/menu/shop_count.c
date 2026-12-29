@@ -6,7 +6,7 @@
 enum { FACTS_COLUMN = 14 };
 static u8 facts_columns(void)
 {
-    return VER(16, 15);
+    return 16;
 }
 
 /*

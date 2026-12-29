@@ -10,13 +10,12 @@ enum { FILE_VERSION = 1 };
 typedef struct SavedSettings {
     u32 version, size;                  /* FILE_VERSION, and that of this record */
     u8 full_screen;
-    u8 japanese;
+    u8 none;                            /* 0: the language, while there were two */
     Bindings bindings;
 } SavedSettings;
 
 static const char settings_file[] = "settings.sav";
 static bool wants_full_screen = true;   /* until the player chooses a window */
-static bool wants_japanese;
 
 /* A file that is not whole, or whose controls could not be played with, is left alone, and everything is as usual. */
 static void settings_load(void)
@@ -28,7 +27,6 @@ static void settings_load(void)
         return;
     }
     wants_full_screen = file.full_screen != 0;
-    wants_japanese = file.japanese != 0;
     bindings = file.bindings;
 }
 
@@ -40,7 +38,6 @@ void settings_save(void)
     file.version = FILE_VERSION;
     file.size = sizeof file;
     file.full_screen = wants_full_screen;
-    file.japanese = wants_japanese;
     file.bindings = bindings;
     nshvc_save_write(settings_file, &file, sizeof file);
 }
@@ -79,15 +76,4 @@ void settings_switch_full_screen(void)
         nshvc_full_screen(wants_full_screen);
         settings_save();
     }
-}
-
-bool settings_japanese(void)
-{
-    return wants_japanese;
-}
-
-void settings_switch_language(void)
-{
-    wants_japanese = !wants_japanese;
-    settings_save();
 }

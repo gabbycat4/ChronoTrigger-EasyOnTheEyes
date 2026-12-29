@@ -52,9 +52,9 @@ enum { TOUCH_STEPS = 9 };
 
 static u8 step_meant(void)
 {
-    enum { FIRST_TARGET_ENGLISH = 12, FIRST_TARGET_JAPANESE = 23 };
+    enum { FIRST_TARGET = 12 };
     bool targets = menu_screen == SCREEN_ITEMS && menu_step == AT_ITEMS_SECOND
-        && menu_cursor >= VER(FIRST_TARGET_ENGLISH, FIRST_TARGET_JAPANESE);
+        && menu_cursor >= FIRST_TARGET;
 
     return targets ? AT_ITEMS_TARGETS : menu_step;
 }
@@ -82,51 +82,49 @@ typedef enum GroupName {
 } GroupName;
 
 typedef struct PlaceGroup {
-    u8 first[2], count[2];              /* in English and in Japanese, as the next two */
-    u8 before[2], wide[2];
+    u8 first, count;
+    u8 before, wide;
     u8 above, high;
     bool shows_first;                   /* the first touch only leads the hand there */
     const u8 *top;
 } PlaceGroup;
 
 static const PlaceGroup place_groups[GROUPS] = {
-    [GROUP_GEAR_MEMBERS] = { { 0, 0 }, { 3, 3 }, { 0, 0 }, { 104, 104 }, 19, 48, false, &member_scroll },
-    [GROUP_WORN] = { { 0, 0 }, { 4, 4 }, { 8, 8 }, { 136, 112 }, 3, 12, false, NULL },
-    [GROUP_WEARABLE] = { { 4, 4 }, { 8, 8 }, { 0, 0 }, { 104, 104 }, 3, 12, true, &wearable_scroll },
+    [GROUP_GEAR_MEMBERS] = { 0, 3, 0, 104, 19, 48, false, &member_scroll },
+    [GROUP_WORN] = { 0, 4, 8, 136, 3, 12, false, NULL },
+    [GROUP_WEARABLE] = { 4, 8, 0, 104, 3, 12, true, &wearable_scroll },
 
-    [GROUP_BAG] = { { 0, 0 }, { 10, 20 }, { 8, 0 }, { 224, 112 }, 3, 12, true, &bag_scroll },
-    [GROUP_BAG_WORDS] = { { 10, 20 }, { 2, 2 }, { 16, 16 }, { 96, 96 }, 15, 32, false, NULL },
-    [GROUP_BAG_TARGETS] = { { 12, 23 }, { 3, 3 }, { 0, 0 }, { 128, 128 }, 19, 40, true, NULL },
+    [GROUP_BAG] = { 0, 10, 8, 224, 3, 12, true, &bag_scroll },
+    [GROUP_BAG_WORDS] = { 10, 2, 16, 96, 15, 32, false, NULL },
+    [GROUP_BAG_TARGETS] = { 12, 3, 0, 128, 19, 40, true, NULL },
 
-    [GROUP_TECH_MEMBERS] = { { 11, 11 }, { 3, 3 }, { 0, 0 }, { 120, 112 }, 19, 48, false, &tech_member_scroll },
-    [GROUP_TECHS] = { { 0, 0 }, { 8, 8 }, { 0, 0 }, { 120, 120 }, 3, 12, true, &tech_list_scroll },
-    [GROUP_TECH_TARGETS] = { { 8, 8 }, { 3, 3 }, { 0, 0 }, { 128, 128 }, 15, 32, true, NULL },
+    [GROUP_TECH_MEMBERS] = { 11, 3, 0, 120, 19, 48, false, &tech_member_scroll },
+    [GROUP_TECHS] = { 0, 8, 0, 120, 3, 12, true, &tech_list_scroll },
+    [GROUP_TECH_TARGETS] = { 8, 3, 0, 128, 15, 32, true, NULL },
 
-    [GROUP_SETTING_SIGNS] = { { 0, 0 }, { 10, 10 }, { 0, 0 }, { 48, 48 }, 11, 32, true, NULL },
-    [GROUP_OWN_BUTTONS] = { { 15, 15 }, { 6, 6 }, { 16, 16 }, { 128, 128 }, 3, 12, true, NULL },
+    [GROUP_SETTING_SIGNS] = { 0, 10, 0, 48, 11, 32, true, NULL },
+    [GROUP_OWN_BUTTONS] = { 15, 6, 16, 128, 3, 12, true, NULL },
 
-    [GROUP_ACTIVE] = { { 0, 0 }, { 3, 3 }, { 0, 0 }, { 120, 120 }, 19, 48, false, NULL },
-    [GROUP_ACTIVE_ALONE] = { { 0, 0 }, { 3, 3 }, { 0, 0 }, { 136, 136 }, 19, 48, false, NULL },
-    [GROUP_WAITING] = { { 3, 3 }, { 4, 4 }, { 104, 104 }, { 120, 120 }, 19, 48, false, &order_list_scroll },
+    [GROUP_ACTIVE] = { 0, 3, 0, 120, 19, 48, false, NULL },
+    [GROUP_ACTIVE_ALONE] = { 0, 3, 0, 136, 19, 48, false, NULL },
+    [GROUP_WAITING] = { 3, 4, 104, 120, 19, 48, false, &order_list_scroll },
 
-    [GROUP_SLOTS] = { { 0, 0 }, { 3, 3 }, { 0, 0 }, { 240, 240 }, 13, 32, true, NULL },
-    [GROUP_SAVE_ANSWERS] = { { 3, 3 }, { 2, 2 }, { 8, 8 }, { 72, 72 }, 4, 16, false, NULL },
-    [GROUP_FILES] = { { 0, 0 }, { 3, 3 }, { 0, 0 }, { 240, 240 }, 13, 32, true, NULL },
-    [GROUP_DELETE_ANSWERS] = { { 4, 4 }, { 2, 2 }, { 8, 8 }, { 72, 72 }, 4, 16, false, NULL },
+    [GROUP_SLOTS] = { 0, 3, 0, 240, 13, 32, true, NULL },
+    [GROUP_SAVE_ANSWERS] = { 3, 2, 8, 72, 4, 16, false, NULL },
+    [GROUP_FILES] = { 0, 3, 0, 240, 13, 32, true, NULL },
+    [GROUP_DELETE_ANSWERS] = { 4, 2, 8, 72, 4, 16, false, NULL },
 
-    [GROUP_SHOP_WORDS] = { { 8, 8 }, { 2, 2 }, { 8, 8 }, { 48, 48 }, 7, 24, false, NULL },
-    [GROUP_BUY] = { { 0, 0 }, { 8, 8 }, { 0, 0 }, { 152, 152 }, 3, 12, true, &buy_scroll },
-    [GROUP_SELL] = { { 0, 0 }, { 8, 8 }, { 0, 0 }, { 152, 152 }, 3, 12, true, &sell_scroll },
-    [GROUP_SHOP_MEMBERS] = { { 12, 12 }, { 7, 7 }, { 0, 0 }, { 32, 32 }, 19, 64, false, NULL },
-    [GROUP_SHOP_WORN] = { { 0, 0 }, { 4, 4 }, { 16, 8 }, { 136, 104 }, 3, 12, false, NULL },
-    [GROUP_SHOP_WEARABLE] = { { 4, 4 }, { 8, 8 }, { 0, 0 }, { 104, 104 }, 3, 12, true, &wearable_scroll },
+    [GROUP_SHOP_WORDS] = { 8, 2, 8, 48, 7, 24, false, NULL },
+    [GROUP_BUY] = { 0, 8, 0, 152, 3, 12, true, &buy_scroll },
+    [GROUP_SELL] = { 0, 8, 0, 152, 3, 12, true, &sell_scroll },
+    [GROUP_SHOP_MEMBERS] = { 12, 7, 0, 32, 19, 64, false, NULL },
+    [GROUP_SHOP_WORN] = { 0, 4, 16, 136, 3, 12, false, NULL },
+    [GROUP_SHOP_WEARABLE] = { 4, 8, 0, 104, 3, 12, true, &wearable_scroll },
 
-    [GROUP_MODES] = { { 0, 0 }, { 2, 2 }, { 16, 16 }, { 128, 128 }, 4, 16, true, NULL }
+    [GROUP_MODES] = { 0, 2, 16, 128, 4, 16, true, NULL }
 };
 
-static unsigned version(void) { return JP ? 1 : 0; }
-
-/* Places side by side: the bag in Japanese. */
+/* Places side by side. */
 static u8 columns_of(GroupName group)
 {
     return group == GROUP_BAG ? bag_places_a_row() : 1;
@@ -135,7 +133,7 @@ static u8 columns_of(GroupName group)
 /* So many rows of a list lie beyond those in sight; 0: it has no more, or is none. */
 static int list_end(GroupName group)
 {
-    const int waiting_in_sight = place_groups[GROUP_WAITING].count[0];
+    const int waiting_in_sight = place_groups[GROUP_WAITING].count;
 
     switch (group) {
     case GROUP_GEAR_MEMBERS:
@@ -158,7 +156,7 @@ static u8 shop_members_reached(void)
 /* Whether there is anything at a place now. The hand never goes to the others. */
 static bool place_in_use(GroupName group, u8 place)
 {
-    unsigned n = (unsigned)place - place_groups[group].first[version()];
+    unsigned n = (unsigned)place - place_groups[group].first;
 
     switch (group) {
     case GROUP_GEAR_MEMBERS:
@@ -240,17 +238,17 @@ static Area area_of_place(GroupName group, u8 place)
 {
     const PlaceGroup *is = &place_groups[group];
     const HandPlace *hand = &hand_places[place % MENU_HANDS];
-    s16 left = (s16)(hand->x - is->before[version()]), top = (s16)(hand->y - is->above);
+    s16 left = (s16)(hand->x - is->before), top = (s16)(hand->y - is->above);
 
-    return (Area){ left, top, (s16)(left + is->wide[version()]), (s16)(top + is->high) };
+    return (Area){ left, top, (s16)(left + is->wide), (s16)(top + is->high) };
 }
 
 /* All of a group, with places that have nothing now. */
 static Area area_of_group(GroupName group)
 {
     const PlaceGroup *is = &place_groups[group];
-    Area all = area_of_place(group, is->first[version()]);
-    Area last = area_of_place(group, (u8)(is->first[version()] + is->count[version()] - 1));
+    Area all = area_of_place(group, is->first);
+    Area last = area_of_place(group, (u8)(is->first + is->count - 1));
 
     all.right = last.right > all.right ? last.right : all.right;
     all.bottom = last.bottom > all.bottom ? last.bottom : all.bottom;
@@ -297,8 +295,8 @@ static u8 place_at(const StepTouch *step, s16 column, s16 line, GroupName *of)
         GroupName group = group_of_step(step, i);
         const PlaceGroup *is = &place_groups[group];
 
-        for (unsigned n = 0; group != GROUP_NONE && n < is->count[version()]; n++) {
-            u8 place = (u8)(is->first[version()] + n);
+        for (unsigned n = 0; group != GROUP_NONE && n < is->count; n++) {
+            u8 place = (u8)(is->first + n);
             int away = away_from(area_of_place(group, place), column, line);
 
             if (away <= least && place_in_use(group, place)) {
@@ -691,9 +689,9 @@ static u8 value_beside(s16 column)
 
 static u8 gauge_form_beside(s16 column)
 {
-    enum { FIRST_ENGLISH = 144, FIRST_JAPANESE = 152, FORM_WIDE = 24 };
+    enum { FIRST_FORM = 144, FORM_WIDE = 24 };
 
-    return choice_beside(column, VER(FIRST_ENGLISH, FIRST_JAPANESE), FORM_WIDE, GAUGE_FORMS);
+    return choice_beside(column, FIRST_FORM, FORM_WIDE, GAUGE_FORMS);
 }
 
 /* The choice that belongs to a place in the picture, from a finger that came down on that line. */
@@ -978,18 +976,13 @@ static void go_to_letter(u8 across, u8 down)
     }
 }
 
-/* The hand goes with the finger, and the letter it is lifted from is written. A stroke up or down turns the page of the
-   Japanese letters, and a touch on the name brings the system's keyboard, or puts it away. */
+/* The hand goes with the finger, and the letter it is lifted from is written. A touch on the name brings the system's keyboard, or puts it away. */
 static bool letters_follow(bool lifted)
 {
     static const Area name = { 80, 8, 240, 72 };
-    int way = JP ? stroke(false) : 0;
     u8 across, down;
 
-    if (way != 0) {
-        press(way > 0 ? MENU_PAGE_DOWN : MENU_PAGE_UP);
-        finger.spent = true;
-    } else if (within(name, finger.from_column, finger.from_line)) {
+    if (within(name, finger.from_column, finger.from_line)) {
         if (lifted && within(name, finger.column, finger.line) && typing_needs_keyboard()) {
             typing_switch_keyboard();
         }
@@ -1050,7 +1043,7 @@ static bool items_way(s16 column, s16 line, Way *way)
     static const Area words = { 16, 16, 240, 48 }, things = { 16, 80, 240, 208 };
     enum { SORT_FROM = 120 };
     const Way back = { .place = NO_HAND, .button = MENU_CANCEL };
-    const Way to_things = { .place = place_groups[GROUP_BAG_WORDS].first[version()], .button = MENU_CONFIRM,
+    const Way to_things = { .place = place_groups[GROUP_BAG_WORDS].first, .button = MENU_CONFIRM,
                             .at_once = true };
 
     switch (step_meant()) {
@@ -1314,7 +1307,7 @@ static void push_list(GroupName group, bool down, int far)
 {
     enum { TOO_FAR_TO_GLIDE = 2 };
     const PlaceGroup *is = &place_groups[group];
-    unsigned columns = columns_of(group), first = is->first[version()], count = is->count[version()];
+    unsigned columns = columns_of(group), first = is->first, count = is->count;
     unsigned column = (unsigned)menu_cursor >= first ? (menu_cursor - first) % columns : 0;
 
     menu_cursor = (u8)(first + (down ? count - columns : 0) + column);
@@ -1423,7 +1416,7 @@ static void drag_list(const StepTouch *step, GroupName group, bool lifted)
 {
     enum { BEGINS = 7, QUICK = 4, FEW_FRAMES = 20, LOOKS_AFTER = 12 };
     const PlaceGroup *is = &place_groups[group];
-    int up = -finger_down(), rows = is->count[version()] / columns_of(group), top;
+    int up = -finger_down(), rows = is->count / columns_of(group), top;
 
     if (!finger.drags && !finger.looks) {
         finger.drags = list_end(group) != 0 && abs(up) >= BEGINS && abs(up) >= abs(finger_across());
@@ -1691,7 +1684,7 @@ static u64 spots_of(const StepTouch *step)
         spots |= SPOT_BIT(SPOT_DELETE);
     }
     if (in_step(SCREEN_NAMING, AT_NAMING_LETTERS)) {
-        spots |= (JP ? SPOTS_PAGES : 0) | (typing_needs_keyboard() ? SPOT_BIT(SPOT_TYPE) : 0);
+        spots |= typing_needs_keyboard() ? SPOT_BIT(SPOT_TYPE) : 0;
     }
     return spots;
 }

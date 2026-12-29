@@ -1,10 +1,8 @@
 /* pause_tables.c: what the pause screen is drawn with, bound to its sections. */
 #include "data/pause_tables.h"
 
-const Tile *pause_letters_latin, *pause_letters_kana;
+const Tile *pause_letters;
 const u16 (*pause_letter_colours)[PAUSE_LETTER_COLOURS];
-const Glyph *pause_glyphs_latin, *pause_glyphs_kana;
-const u8 *pause_widths_latin;
 const Tile (*pause_window_tiles)[PAUSE_WINDOW_TILES];
 const u16 (*pause_window_colours)[PAUSE_WINDOW_COLOURS];
 const u8 *pause_window_pattern;
@@ -20,12 +18,8 @@ const u8 *pause_place_eras;
 
 void data_bind_pause(void)
 {
-    DATA_BIND(pause_letters_latin, "pause_letters_latin", PAUSE_LETTERS);
-    DATA_BIND(pause_letters_kana, "pause_letters_kana", PAUSE_LETTERS);
+    DATA_BIND(pause_letters, "pause_letters", PAUSE_LETTERS);
     DATA_BIND(pause_letter_colours, "pause_letter_colours", PAUSE_COLOURS);
-    pause_glyphs_latin = data_section_of(false, "text_glyphs", sizeof(Glyph), LATIN_GLYPHS);
-    pause_glyphs_kana = data_section_of(true, "text_glyphs", sizeof(Glyph), KANA_GLYPHS);
-    pause_widths_latin = data_section_of(false, "text_glyph_widths", sizeof(u8), LATIN_GLYPHS);
     DATA_BIND(pause_window_tiles, "pause_window_tiles", PAUSE_WINDOW_DESIGNS);
     DATA_BIND(pause_window_colours, "pause_window_colours", PAUSE_WINDOW_DESIGNS);
     DATA_BIND(pause_window_pattern, "pause_window_pattern", PAUSE_WINDOW_PATTERN * PAUSE_WINDOW_PATTERN);

@@ -21,39 +21,14 @@ typedef struct Writing {
 } Writing;
 
 /*
- * @routine_jp C2:F242 MenuTextSplitKana
- * WHAT IT DOES: Splits a kana with a voicing mark into the plain kana and the mark, which goes into the row above.
- */
-static u8 MenuTextSplitKana(u8 *letter)
-{
-    enum { VOICED = 0x40, HALF_VOICED = 0x69, OTHERS = 0x73, MARK_VOICED = 0x71, MARK_HALF_VOICED = 0x72 };
-    enum { VOICED_FROM = 0xC0, HALF_VOICED_FROM = 0xE9 };
-
-    if (*letter < VOICED || *letter >= OTHERS) {
-        return LETTER_BLANK;
-    }
-    if (*letter >= HALF_VOICED) {
-        *letter = (u8)(*letter - HALF_VOICED_FROM);
-        return MARK_HALF_VOICED;
-    }
-    *letter = (u8)(*letter - VOICED_FROM);
-    return MARK_VOICED;
-}
-
-/*
  * @routine C2:EF97 MenuTextLetter
  * WHAT IT DOES: Writes one letter as letter_look says.
- * HOW: In English a blank also blanks the row above. In Japanese the row above gets the letter's voicing mark or a
- * blank. Neither is done where there is one row only.
+ * HOW: A blank also blanks the row above, but where there is one row only.
  */
 MenuPlace MenuLetterWrite(MenuPlace at, u8 letter, u8 how)
 {
-    if ((how & TEXT_ONE_ROW) == 0) {
-        u8 above = JP ? MenuTextSplitKana(&letter) : LETTER_BLANK;
-
-        if (JP || letter == LETTER_BLANK) {
-            menu_cells[at - MENU_ROW] = menu_letter_cell(above, letter_look);
-        }
+    if ((how & TEXT_ONE_ROW) == 0 && letter == LETTER_BLANK) {
+        menu_cells[at - MENU_ROW] = menu_letter_cell(LETTER_BLANK, letter_look);
     }
     menu_cells[at] = menu_letter_cell(letter, letter_look);
     return at + 1;
@@ -127,13 +102,12 @@ static void run(Writing *to, const u8 *text);
 
 /*
  * @routine C2:F036 MenuTextName
- * WHAT IT DOES: Code 5: writes a name in a field five letters wide. In English the row above it stays as it is; in
- * Japanese it gets the letters' marks.
+ * WHAT IT DOES: Code 5: writes a name in a field five letters wide. The row above it stays as it is.
  */
 static void MenuTextName(Writing *to, u8 value)
 {
     enum { FIELD = NAME_LETTERS - 1 };
-    Writing name = { .at = to->at, .line = to->line, .mode = VER(TEXT_ONE_ROW, 0), .left = FIELD };
+    Writing name = { .at = to->at, .line = to->line, .mode = TEXT_ONE_ROW, .left = FIELD };
 
     run(&name, name_of(value));
     while (name.at < to->at + FIELD) {

@@ -145,7 +145,7 @@ void MenuTechListWrite(void)
 /*
  * @routine C2:BD99 MenuTechWriteRow
  * @routine C2:BDB2 MenuTechWriteName
- * WHAT IT DOES: Writes one row of the list: the name, or blanks for technique 0; in Japanese what it costs behind it.
+ * WHAT IT DOES: Writes one row of the list: the name, or blanks for technique 0.
  * HOW: The next one to be learnt has a colour of its own, and those that can be used here another, unless the character
  * waits outside the active party.
  */
@@ -163,11 +163,7 @@ void MenuTechWriteRow(MenuPlace at, u8 technique)
     }
     look = tech_next[technique] ? NEXT : tech_for_menu[technique] && !member_is_waiting ? USABLE : 0;
     letter_look = look;
-    at = MenuTechNameWrite(at, technique, true);
-    if (JP) {
-        letter_look = look;
-        (void)MenuNumberWrite(at + 1, cost_of(technique), NUMBER_DIGITS(2));
-    }
+    (void)MenuTechNameWrite(at, technique, true);
     letter_look = 0;
 }
 
@@ -184,87 +180,36 @@ void MenuTechShowMark(void)
 
 /* ---- the foot of the screen ---- */
 
-enum { HELP_ROW = 21, HELP_ROWS = 4 };  /* two lines of text; in Japanese the second is for the names of the parts */
+enum { HELP_ROW = 21, HELP_ROWS = 4 };  /* two lines of text */
 
 /*
  * @routine C2:BE44 MenuTechStartText
- * WHAT IT DOES: Starts the task that writes one of the texts about techniques, unless it stands there already. True: it
- * was started.
+ * WHAT IT DOES: Starts the task that writes one of the texts about techniques, unless it stands there already.
  */
-static bool MenuTechStartText(u8 text, u8 column, u8 speed)
+static void MenuTechStartText(u8 text, u8 column, u8 speed)
 {
     u8 usual_speed = help_speed;
 
     if (!help_text_anew && text == help_text_shown) {
-        return false;
+        return;
     }
     help_text_shown = text;
     help_text_anew = false;
     help_speed = speed;
     MenuHelpStart(&menu_technique_help, text, menu_at(LAYER_3, column, HELP_ROW), HELP_ROWS, HELP_ROW);
     help_speed = usual_speed;
-    return true;
-}
-
-/*
- * @routine_jp C2:BEC8 MenuTechPartName
- * WHAT IT DOES: Writes the name of an own technique in the middle of its eight places.
- */
-static MenuPlace MenuTechPartName(MenuPlace at, u8 technique)
-{
-    enum { PLACES = 8 };
-    const u8 *name = technique_names[technique];
-    unsigned letters = PLACES, before;
-
-    while (letters != 0 && (name[letters - 1] == LETTER_BLANK || name[letters - 1] == TEXT_END)) {
-        letters--;
-    }
-    before = (PLACES - letters) / 2;
-    for (unsigned n = 0; n < PLACES; n++) {
-        bool inside = n >= before && n < before + letters;
-
-        at = MenuLetterWrite(at, inside ? name[n - before] : LETTER_BLANK, 0);
-    }
-    return at;
-}
-
-/*
- * @routine_jp C2:BE6C MenuTechPartsOfTwo
- * @routine_jp C2:BE99 MenuTechPartsOfThree
- * @routine_jp C2:BEC2 MenuTechPartWithSign
- * WHAT IT DOES: Writes the names of the own techniques that a pair's or a three's is made of, with a sign between them.
- */
-static void name_parts(void)
-{
-    enum { ROW = HELP_ROW + 3, COLUMN_OF_TWO = 6, COLUMN_OF_THREE = 3, AND_SIGN = 0x33 };
-    bool two = tech_kind == TECH_DOUBLE;
-    MenuPlace at = menu_at(LAYER_3, two ? COLUMN_OF_TWO : COLUMN_OF_THREE, ROW);
-
-    letter_look = LOOK_IN_FRONT;
-    for (unsigned n = 0; n < (two ? 2u : 3u); n++) {
-        if (n != 0) {
-            at = two ? MenuLetterWrite(at, LETTER_BLANK, 0) : at;
-            at = MenuLetterWrite(at, AND_SIGN, 0);
-            at = two ? MenuLetterWrite(at, LETTER_BLANK, 0) : at;
-        }
-        at = MenuTechPartName(at, tech_partner_techs[n]);
-    }
-    letter_look = 0;
 }
 
 /*
  * @routine C2:BE01 MenuTechExplain
  * @routine C2:BE33 MenuTechNameEffect
- * WHAT IT DOES: Shows what the technique under the hand does, when the hand has come to another one. In Japanese the
- * parts of a pair's or a three's are named as well.
+ * WHAT IT DOES: Shows what the technique under the hand does, when the hand has come to another one.
  */
 void MenuTechExplain(void)
 {
     enum { COLUMN = 2, SPEED = 1 };
 
-    if (MenuTechStartText(tech_chosen, COLUMN, SPEED) && JP && tech_kind != TECH_SINGLE) {
-        name_parts();
-    }
+    MenuTechStartText(tech_chosen, COLUMN, SPEED);
 }
 
 /*
@@ -276,5 +221,5 @@ void MenuTechNameKind(void)
     enum { SPEED = 10 };
 
     menu_lines_on = TECH_LINES_SCREEN;
-    (void)MenuTechStartText(HELP_TECHNIQUE_KINDS + tech_kind, VER(11, 10), SPEED);
+    MenuTechStartText(HELP_TECHNIQUE_KINDS + tech_kind, 11, SPEED);
 }

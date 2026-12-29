@@ -5,8 +5,8 @@
  * The panel and the lists are never seen together: each has a page of its own, WINDOW_ROWS rows of cells of layer 3
  * (`window_text`), and one page is shown. Behind them are the frames, cells of layer 1 (`window_frame`), the same for
  * all pages. Whoever has written to a page or to the frame calls BattleGfxShowWindowText or BattleGfxShowWindowFrame,
- * which put the cells into the maps' rows of a battle. A line of text takes two rows: over the letters is a row for the
- * marks that a kana can have.
+ * which put the cells into the maps' rows of a battle. A line of text takes two rows, the letters
+ * in the lower one.
  */
 #ifndef CT_BTLGFX_MENUS_H
 #define CT_BTLGFX_MENUS_H
@@ -54,13 +54,12 @@ void BattleGfxShowWindowText(WindowPage page);      /* battle_blank_transfers.c:
 void BattleGfxShowWindowFrame(void);                /* and the transfer of the panel's map */
 void BattleGfxClearWindowLayer(void);               /* command_window.c: the panel's frame without any window over it */
 
-/* A name in two rows. */
 enum { NAME_LETTERS_MOST = 16, MEMBER_NAME_LETTERS = 5, KIND_NAME_LETTERS = 11, LISTED_KINDS = 3 };
-typedef struct NameRows { u8 letters[NAME_LETTERS_MOST], marks[NAME_LETTERS_MOST]; } NameRows;
+typedef struct NameRow { u8 letters[NAME_LETTERS_MOST]; } NameRow;
 /* `name` ends at a 0 or after `count` letters; the rest is blank (battle_numbers.c). */
-NameRows BattleGfxSplitMarks(const u8 *name, unsigned count);
-extern NameRows member_name_rows[MEMBERS];          /* $7E9412 */
-extern NameRows kind_name_rows[LISTED_KINDS];       /* $7EACBC */
+NameRow BattleGfxNameRow(const u8 *name, unsigned count);
+extern NameRow member_name_rows[MEMBERS];          /* $7E9412 */
+extern NameRow kind_name_rows[LISTED_KINDS];       /* $7EACBC */
 extern u8 listed_kinds[LISTED_KINDS];               /* the enemies the panel names, WHO_NONE: $7E98FF */
 extern u8 listed_kind_counts[LISTED_KINDS];         /* $7E98CC */
 
@@ -100,8 +99,7 @@ typedef struct BattleMenu {
     u8 command_hand[MEMBERS];           /* MenuCommand: $7E95DC */
     bool command_hand_redraw;           /* $7EA43F */
     ListPlace technique_hand[MEMBERS];  /* $7E95DF, $7E95EB */
-    ListPlace item_hand;                /* $7E95E5, $7E95E6. In Japanese a line has two items, and the hand's row counts
-                                           them */
+    ListPlace item_hand;                /* $7E95E5, $7E95E6. */
     ListPlace item_hand_drawn;          /* WINDOW_NONE to have it drawn again: $7E991F */
     bool item_window_redraw;            /* $7EA0D0 */
     bool frame_wanted;                  /* the techniques' frame is to be put up: $7EA86A */
@@ -145,7 +143,7 @@ extern u16 escape_held_frames;          /* L and R held: $7E99CF */
 extern bool escape_tried;               /* the battle has said once that nobody can run: $7E99D1 */
 extern bool no_escape;                  /* $7EA0A7 */
 
-/* The list of techniques as its window has it: lines of one entry in English and of two in Japanese. */
+/* The list of techniques as its window has it. */
 typedef enum TechniqueLine {
     LINE_TECHNIQUE, LINE_NOT_LEARNED, LINE_PAIR_HEADING, LINE_TRIPLE_HEADING, LINE_EMPTY
 } TechniqueLine;
@@ -156,7 +154,7 @@ extern u8 technique_list_length[MEMBERS];   /* $7EA02A */
 extern bool has_pair_techniques[MEMBERS], has_triple_technique[MEMBERS];    /* $7E9F25, $7E9F28 */
 extern bool magus_present;              /* who has no techniques with one other alone: $7EA117 */
 extern u8 magus_place;
-static inline unsigned list_columns(void) { return VER(1u, 2u); }
+static inline unsigned list_columns(void) { return 1; }        /* entries in a line */
 
 /* ---- targets ---- */
 
@@ -202,9 +200,9 @@ extern BattleMessages message_band;
    (field_over_tiles, effect_layer_tiles). */
 enum { MESSAGE_COLUMNS = 32, MESSAGE_UPPER = FIELD_OVER_LETTERS, MESSAGE_LOWER = FIELD_OVER_LETTERS + 0x30 };
 
-/* setting up (battle_start_records.c, battle_start_vram.c); in another language again (battle_language.c) */
+/* setting up (battle_start_records.c, battle_start_vram.c) */
 void BattleGfxMakeNames(void);                      /* the members' and the listed kinds' */
-void BattleGfxListTechniques(void);                 /* technique_list, by the columns of the language */
+void BattleGfxListTechniques(void);                 /* technique_list */
 void BattleGfxLoadLetters(void);                    /* the font, into both sets of layer 3 */
 void BattleGfxClearWindows(void);                   /* all pages blank, the panel's frame and the band's */
 /* battle_messages.c */
@@ -238,7 +236,7 @@ void BattleGfxHandItemBack(void);                   /* items_won of all who have
    them. */
 void window_page_clear(WindowPage page);
 void window_letters(WindowPage page, unsigned row, unsigned column, const u8 *letters, unsigned count, u8 colour);
-void window_name(WindowPage page, unsigned line, unsigned column, const NameRows *name, unsigned count, u8 colour);
+void window_name(WindowPage page, unsigned line, unsigned column, const NameRow *name, unsigned count, u8 colour);
 void window_colour(WindowPage page, unsigned row, unsigned column, unsigned count, u8 colour);
 void window_hand(WindowPage page, unsigned line, unsigned column);
 void window_hand_away(WindowPage page, unsigned line, unsigned column);

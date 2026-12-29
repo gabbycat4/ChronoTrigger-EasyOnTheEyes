@@ -72,9 +72,7 @@ void MenuSettingsDraw(void)
 
     MenuColours(LOW, menu_low_colours, FEW_COLOURS);
     MenuColours(LOW + FEW_COLOURS, menu_low_colours, FEW_COLOURS);
-    if (!JP) {
-        MenuColours(LETTERS, menu_second_letter_colours, FEW_COLOURS);
-    }
+    MenuColours(LETTERS, menu_second_letter_colours, FEW_COLOURS);
     MenuColours(PICTURES, menu_settings_colours, PICTURE_COLOURS);
     MenuBuildWindowShading();
     menu_lines_on = LINES_CLOSED;

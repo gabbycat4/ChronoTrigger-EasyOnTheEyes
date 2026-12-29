@@ -26,10 +26,10 @@ static void say_technique(TextWriter *writer)
         return;
     }
     name = technique_names[technique];
-    if (!JP && name[0] == NAME_PICTURE) {
+    if (name[0] == NAME_PICTURE) {
         TextSayName(writer, name + 1, NAME_END, NAME_ROW - 1);
     } else {
-        TextSayName(writer, name, NAME_END, VER(11, 8));
+        TextSayName(writer, name, NAME_END, 11);
     }
 }
 
@@ -42,7 +42,7 @@ static void say_enemy(TextWriter *writer)
     u8 enemy = next_insert(writer);
 
     if (enemy < ENEMY_NAMES) {
-        TextSayWord(writer, enemy_names[enemy], VER(11, 8), VER(11, 8));
+        TextSayWord(writer, enemy_names[enemy], 11, 11);
     }
 }
 
@@ -68,16 +68,12 @@ void TextExtraCode(TextWriter *writer, u8 code)
 
 /*
  * @routine C2:5B56 WorldTextSaySecondNickname
- * WHAT IT DOES: Text code 30: the other name of the second character. In English it is a name of five letters that is
- * always the same, in Japanese the first three letters of the name the player gave.
+ * WHAT IT DOES: Text code 30: the other name of the second character. It is a name of five letters that is always the
+ * same.
  */
 static void say_second_nickname(TextWriter *writer)
 {
-    if (JP) {
-        TextSayGivenName(writer, MARLE, 3);
-    } else {
-        TextSayWord(writer, text_second_nickname, SECOND_NICKNAME_LETTERS, SECOND_NICKNAME_LETTERS);
-    }
+    TextSayWord(writer, text_second_nickname, SECOND_NICKNAME_LETTERS, SECOND_NICKNAME_LETTERS);
 }
 
 /*
@@ -90,8 +86,7 @@ static void say_second_nickname(TextWriter *writer)
  * WHAT IT DOES: The text codes that name somebody or something: the character whose number is the next of the text's
  * (17), one of the seven (19 to 25), the first as a friend says it (26), whoever stands first, second or third in the
  * party (27 to 29), the second by her other name (30), the item an event has chosen (31), and the Epoch (32).
- * HOW: A friend says the first two letters of the Japanese name, and the whole English one. Where nobody stands in the
- * party nothing is written.
+ * HOW: Where nobody stands in the party nothing is written.
  */
 void TextPutIn(TextWriter *writer, u8 code)
 {
@@ -110,7 +105,7 @@ void TextPutIn(TextWriter *writer, u8 code)
     } else if (code >= CODE_FIRST_CHARACTER && code <= CODE_LAST_CHARACTER) {
         TextSayGivenName(writer, code - CODE_FIRST_CHARACTER, GIVEN_NAME_LETTERS);
     } else if (code == CODE_FIRST_NICKNAME) {
-        TextSayGivenName(writer, CRONO, VER(GIVEN_NAME_LETTERS, 2));
+        TextSayGivenName(writer, CRONO, GIVEN_NAME_LETTERS);
     } else if (code >= CODE_MEMBER && code <= CODE_LAST_MEMBER) {
         if (member_there(code - CODE_MEMBER)) {
             TextSayGivenName(writer, game.march[code - CODE_MEMBER], GIVEN_NAME_LETTERS);
@@ -119,7 +114,7 @@ void TextPutIn(TextWriter *writer, u8 code)
         say_second_nickname(writer);
     } else if (code == CODE_ITEM) {
         if (writer->item < ITEM_NAMES) {
-            TextSayName(writer, item_names[writer->item] + 1, NAME_END, VER(10, 8));
+            TextSayName(writer, item_names[writer->item] + 1, NAME_END, 10);
         }
     } else if (code == CODE_EPOCH) {
         TextSayGivenName(writer, EPOCH, GIVEN_NAME_LETTERS);

@@ -2,10 +2,10 @@
    story and the place allow. */
 #include <string.h>
 
+#include "data/shell_tables.h"
 #include "menu/menu_gear.h"
 #include "menu/menu_items.h"
 #include "menu/menu_tech.h"
-#include "system/language.h"
 
 bool things_taken_away, bag_hidden, not_on_world_map, no_shelter_here, active_members_only;
 u32 money_shown;
@@ -59,7 +59,7 @@ void MenuNewGameMemory(void)
     game.rounds_finished = 0;
     game.begun = false;
     game.kept_cursors = (KeptCursors){ 0 };
-    language_names_begin(&game);
+    memcpy(game.names, first_names, sizeof game.names);
 }
 
 /*
@@ -118,14 +118,4 @@ void MenuUpdateAllValues(void)
         MenuCopyMember(character);
         MenuUpdateMemberValues();
     }
-}
-
-/* In the other language the lists have other rows, so that the places where the hands were left in them mean
-   nothing. */
-void MenuForgetCursors(void)
-{
-    bag_cursor = 0;
-    bag_scroll = 0;
-    game.kept_cursors.item_top = 0;
-    game.kept_cursors.item_row = 0;
 }

@@ -18,9 +18,7 @@ static const u16 frames_of[MOVIES] = {
     [MOVIE_EPOCH] = 350,
     [MOVIE_OCEAN_PALACE] = 785,
     [MOVIE_ENDING] = 2390,
-    [MOVIE_ENDING_LAST] = 470,
-    [MOVIE_ENDING_WRITTEN] = 2390,
-    [MOVIE_ENDING_LAST_WRITTEN] = 470
+    [MOVIE_ENDING_LAST] = 470
 };
 
 MovieShown movie_shown;
@@ -57,19 +55,6 @@ TouchGame MovieTouchGame(void)
     return (TouchGame){ .layout = TOUCH_TALK, .spots = SPOT_BIT(SPOT_NEXT) };
 }
 
-/* The one that is shown for it: the two of the end are there with writing and without. */
-static Movie in_this_language(Movie movie)
-{
-    switch (movie) {
-    case MOVIE_ENDING:
-        return JP ? MOVIE_ENDING_WRITTEN : MOVIE_ENDING;
-    case MOVIE_ENDING_LAST:
-        return JP ? MOVIE_ENDING_LAST_WRITTEN : MOVIE_ENDING_LAST;
-    default:
-        return movie;
-    }
-}
-
 /* The title's own round of scenes goes through some of the places where a movie belongs in the story. */
 static bool belongs_here(Movie movie)
 {
@@ -93,7 +78,7 @@ Flow MoviePlay(Movie movie)
     struct {
         Buttons held;                   /* the buttons of the frame before */
         u8 brightness;                  /* the caller's */
-        u8 shown;                       /* a Movie: the language may change meanwhile */
+        u8 shown;                       /* a Movie */
     } *k;
     FlowStep *step = FLOW_ENTER(k);
     Buttons held = pad_held(0), pressed = held & (Buttons)~k->held;
@@ -101,7 +86,7 @@ Flow MoviePlay(Movie movie)
     k->held = held;
     switch (step->at) {
     case START:
-        k->shown = (u8)in_this_language(movie);
+        k->shown = (u8)movie;
         if (!belongs_here(movie) || !movie_is_there(k->shown)) {
             return flow_done();
         }

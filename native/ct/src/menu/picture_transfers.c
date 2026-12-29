@@ -57,10 +57,6 @@ void MenuShow(MenuPart part)
 {
     const ShownPart *of = &shown_parts[part];
 
-    /* The Japanese version shows all its text where the targets of a technique change. */
-    if (part == SHOW_LAYER_1_TARGETS && JP) {
-        of = &shown_parts[SHOW_LAYER_1_TEXT];
-    }
     MenuShowRows(of->layer, of->first_row, of->rows, of->seen_row);
 }
 

@@ -1,6 +1,6 @@
 /*
  * menu_settings.h: the settings screen. The settings are game.settings, one value each; nothing is packed or unpacked.
- * Those of the port itself (screens, sound, language) are the pause screen's.
+ * Those of the port itself (screens, sound) are the pause screen's.
  */
 #ifndef CT_MENU_SETTINGS_H
 #define CT_MENU_SETTINGS_H

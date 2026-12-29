@@ -11,7 +11,6 @@ const u16 (*menu_face_colours)[16];
 const Tile *menu_shop_number_tiles;
 const Tile *menu_mode_tiles;
 const Tile *menu_exchange_tiles;
-const Tile *menu_no_data_tiles;
 const u16 (*menu_window_colours)[DESIGN_COLOURS];
 const u16 *menu_hand_colours;
 const u16 *menu_low_colours;
@@ -42,10 +41,6 @@ void data_bind_menu_pictures(void)
     DATA_BIND(menu_shop_number_tiles, "menu_shop_number_tiles", SHOP_NUMBER_TILES);
     DATA_BIND(menu_mode_tiles, "menu_mode_tiles", MODE_TILES);
     DATA_BIND(menu_exchange_tiles, "menu_exchange_tiles", EXCHANGE_TILES);
-    menu_no_data_tiles = NULL;
-    if (JP) {
-        DATA_BIND(menu_no_data_tiles, "menu_no_data_tiles", NO_DATA_TILES);
-    }
     DATA_BIND(menu_window_colours, "menu_window_colours", WINDOW_DESIGNS);
     DATA_BIND(menu_hand_colours, "menu_hand_colours", 16);
     DATA_BIND(menu_low_colours, "menu_low_colours", 4);
@@ -62,6 +57,6 @@ void data_bind_menu_pictures(void)
     DATA_BIND(menu_mode_colours, "menu_mode_colours", 16);
     DATA_BIND(menu_number_colours, "menu_number_colours", 4);
     DATA_BIND(menu_exchange_colours, "menu_exchange_colours", 8);
-    DATA_BIND(menu_element_pictures, "menu_element_pictures", VER(5, 4));
-    DATA_BIND(menu_element_colours, "menu_element_colours", VER(5 * 16, 4 * 8));
+    DATA_BIND(menu_element_pictures, "menu_element_pictures", 5);
+    DATA_BIND(menu_element_colours, "menu_element_colours", 5 * 16);
 }

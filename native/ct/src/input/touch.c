@@ -1,5 +1,6 @@
 /* touch.c: which controls the fingers hold, and where the controls are (touch.h). */
 #include <math.h>
+#include <string.h>
 
 #include "input/touch.h"
 #include "input/typing.h"
@@ -85,18 +86,16 @@ static Room find_room(void)
 
 /* ---- where the buttons and the stick are ---- */
 
-typedef struct Word { const char *english, *japanese; } Word;
-
 /* What the button under the right thumb does now. */
-static Word deed_word(void)
+static const char *deed_word(void)
 {
-    static const Word words[TOUCH_DEEDS] = {
-        [DEED_TALK] = { "Talk", "はなす" }, [DEED_LOOK] = { "Look", "しらべる" },
-        [DEED_OPEN] = { "Open", "あける" },
-        [DEED_SAVE] = { "Save", "セーブ" }, [DEED_ENTER] = { "Enter", "はいる" },
-        [DEED_BOARD_EPOCH] = { "Board", "のる" },
-        [DEED_BOARD_DACTYLS] = { "Fly", "とぶ" }, [DEED_LAND] = { "Land", "おりる" },
-        [DEED_GO] = { "Go", "いく" }
+    static const char *const words[TOUCH_DEEDS] = {
+        [DEED_TALK] = "Talk", [DEED_LOOK] = "Look",
+        [DEED_OPEN] = "Open",
+        [DEED_SAVE] = "Save", [DEED_ENTER] = "Enter",
+        [DEED_BOARD_EPOCH] = "Board",
+        [DEED_BOARD_DACTYLS] = "Fly", [DEED_LAND] = "Land",
+        [DEED_GO] = "Go"
     };
 
     return words[doing.deed];
@@ -104,26 +103,25 @@ static Word deed_word(void)
 
 const char *touch_spot_word(TouchSpot spot)
 {
-    static const Word words[TOUCH_SPOTS] = {
-        [SPOT_MENU] = { "Menu", "メニュー" }, [SPOT_PARTY] = { "Party", "なかま" },
-        [SPOT_TIME] = { "Time", "じだい" },
-        [SPOT_MAP] = { "Map", "ちず" }, [SPOT_DASH] = { "Run", "はしる" },
-        [SPOT_MOVE] = { "Move", "うごかす" },
-        [SPOT_STOP] = { "Stop", "とまる" }, [SPOT_DRINK] = { "Drink", "のむ" },
+    static const char *const words[TOUCH_SPOTS] = {
+        [SPOT_MENU] = "Menu", [SPOT_PARTY] = "Party",
+        [SPOT_TIME] = "Time",
+        [SPOT_MAP] = "Map", [SPOT_DASH] = "Run",
+        [SPOT_MOVE] = "Move",
+        [SPOT_STOP] = "Stop", [SPOT_DRINK] = "Drink",
         /* The leader is shown in the figure; a longer word is wider than the button. */
-        [SPOT_DANCE_1] = { "1", "1" }, [SPOT_DANCE_2] = { "2", "2" },
-        [SPOT_DANCE_3] = { "3", "3" }, [SPOT_DANCE_4] = { "4", "4" },
-        [SPOT_DANCE_5] = { "5", "5" },
-        [SPOT_LEFT_ARM] = { "Left", "ひだりて" }, [SPOT_RIGHT_ARM] = { "Right", "みぎて" },
-        [SPOT_LAUGH] = { "Laugh", "わらう" }, [SPOT_STARTLE] = { "Gasp", "おどろく" },
-        [SPOT_CODE] = { "Code", "あんごう" }, [SPOT_LEAVE] = { "Close", "とじる" },
-        [SPOT_DELETE] = { "Delete", "けす" }, [SPOT_RESET] = { "Reset", "もとにもどす" },
-        [SPOT_LESS_TEN] = { "-10", "-10" }, [SPOT_MORE_TEN] = { "+10", "+10" },
-        [SPOT_RUN] = { "Run", "にげる" }, [SPOT_BOOST] = { "Boost", "ブースト" }
+        [SPOT_DANCE_1] = "1", [SPOT_DANCE_2] = "2",
+        [SPOT_DANCE_3] = "3", [SPOT_DANCE_4] = "4",
+        [SPOT_DANCE_5] = "5",
+        [SPOT_LEFT_ARM] = "Left", [SPOT_RIGHT_ARM] = "Right",
+        [SPOT_LAUGH] = "Laugh", [SPOT_STARTLE] = "Gasp",
+        [SPOT_CODE] = "Code", [SPOT_LEAVE] = "Close",
+        [SPOT_DELETE] = "Delete", [SPOT_RESET] = "Reset",
+        [SPOT_LESS_TEN] = "-10", [SPOT_MORE_TEN] = "+10",
+        [SPOT_RUN] = "Run", [SPOT_BOOST] = "Boost"
     };
-    Word word = spot == SPOT_HAND ? deed_word() : words[spot];
 
-    return VER(word.english, word.japanese);
+    return spot == SPOT_HAND ? deed_word() : words[spot];
 }
 
 static bool is_letter(TouchSpot spot)
@@ -194,12 +192,9 @@ int touch_spot_high(TouchSpot spot)
 
 unsigned touch_word_letters(TouchSpot spot)
 {
-    unsigned letters = 0;
+    const char *word = touch_spot_word(spot);
 
-    for (const char *at = touch_spot_word(spot); at != NULL && *at != '\0'; at++) {
-        letters += ((u8)*at & 0xC0) != 0x80;    /* a kana is three bytes */
-    }
-    return letters;
+    return word != NULL ? (unsigned)strlen(word) : 0;
 }
 
 /* How far a word hangs out over each side of its window. */

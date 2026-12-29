@@ -18,8 +18,8 @@ def build(rom, pack):
     pack.raw('title_word', map_cells(program.piece(WORD)), 6)
     pack.numbers('title_colours', 'u16', words(whole(program.piece(COLOURS), 2)))
     lists = [program.parts(place, 's8', 's8') for place in (UPPER_HALF, LOWER_HALF, LINE, FOOT, FOOT_REST)]
-    # a line about the licence, which only the American version has
-    lists.append([] if rom.jp else program.parts(LATE_LINE, large=True))
-    lists += [program.parts(program.own(place), 's8', 's8') for place in program.u16(GROUPS, GROUP_COUNT)]
+    # the late one is a line about the licence
+    lists.append(program.parts(LATE_LINE, large=True))
+    lists += [program.parts(place, 's8', 's8') for place in program.u16(GROUPS, GROUP_COUNT)]
     part_lists(pack, 'title_parts', lists)
     pack.numbers('title_group_speeds', 'u16', program.u16(GROUP_SPEEDS, GROUP_COUNT))

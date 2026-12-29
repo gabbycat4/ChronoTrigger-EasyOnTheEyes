@@ -20,8 +20,6 @@ const u8 (*world_wing_pictures)[WAYS];
 const WorldSpeed *world_chance_speeds;
 const u8 *world_ground_tilts;
 const u8 (*world_dot_patterns)[8];
-const u8 *world_name_sprites;
-const s8 *world_name_offsets;
 
 void data_bind_world_figures(void)
 {
@@ -44,6 +42,4 @@ void data_bind_world_figures(void)
     DATA_BIND(world_chance_speeds, "world_chance_speeds", CHANCE_SPEEDS);
     DATA_BIND(world_ground_tilts, "world_ground_tilts", GROUND_TILTS);
     DATA_BIND(world_dot_patterns, "world_dot_patterns", DOT_PATTERNS);
-    DATA_BIND(world_name_sprites, "world_name_sprites", NAME_LENGTHS);
-    DATA_BIND(world_name_offsets, "world_name_offsets", NAME_LENGTHS);
 }

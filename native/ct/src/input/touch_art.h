@@ -22,7 +22,7 @@ typedef struct TouchLook {
     u8 beat;                            /* which picture of one that moves */
     u8 member;                          /* whoever leads */
     u8 era;                             /* SPOT_MAP */
-    bool japanese, held;
+    bool held;
     bool hangs;                         /* SPOT_PROMPT */
     bool dactyls;                       /* DEED_LAND: they, not the Epoch */
 } TouchLook;

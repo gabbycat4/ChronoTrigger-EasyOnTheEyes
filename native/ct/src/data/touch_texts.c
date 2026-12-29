@@ -4,7 +4,7 @@
  * The rest of such a text stays as it is: a line here has the place in it whose words are another's, by its list, its
  * number and the bytes, and what stands there instead. '|' is a new line, in the way the text itself has them. Words in
  * marks, and those with a capital, are the ones on the controls (touch_spot_word). Letters on a lock or a lever of the
- * story are left alone, as their controls show the same; where the Japanese has the levers' colours they get letters.
+ * story are left alone, as their controls show the same.
  */
 #include "data/touch_texts.h"
 #include "data/field_scripts_tables.h"
@@ -23,7 +23,7 @@ typedef struct NewWords {
 } NewWords;
 
 /* By list, number and place. */
-static const NewWords words_english[] = {
+static const NewWords all_words[] = {
     { 1, 94, 14, 19, "Touch Drink much times!" },
     { 1, 166, 0, 18, "Touch 1 2 3 4 5 to dance!!" },
     { 1, 166, 19, 13, "Touch Stop to stop." },
@@ -51,44 +51,6 @@ static const NewWords words_english[] = {
     { 20, 31, 23, 25, "Touch Drink as fast as you can!" },
     { MENU_NOTICES, 0, 14, 27, "then touch|the tick." },
 };
-static const NewWords words_japanese[] = {
-    { 1, 94, 12, 8, "「のむ」をれんだ！" },
-    { 1, 166, 0, 9, "1から5でダンス" },
-    { 1, 166, 11, 5, "「とまる」でやめる" },
-    { 2, 3, 19, 14, "はしっておいかけて|「はなす」で" },
-    { 2, 4, 40, 21, "そのまえで|「あんごう」にふれるで" },
-    { 2, 36, 121, 9, "「じだい」で" },
-    { 2, 36, 146, 16, "いきたいじだいにふれると" },
-    { 2, 40, 38, 6, "「じだい」デ" },
-    { 2, 40, 56, 35, "タイムゲージノ|イキサキニ フレテ エラブ" },
-    { 2, 40, 93, 5, "「のる」「おりる」「いく」デ" },
-    { 2, 41, 29, 6, "「じだい」デ" },
-    { 2, 41, 47, 35, "タイムゲージノ|イキサキニ フレテ エラブ" },
-    { 2, 41, 84, 5, "「のる」「おりる」「いく」デ" },
-    { 3, 61, 0, 8, "あちこち" },
-    { 3, 63, 14, 8, "1から4で" },
-    { 6, 94, 19, 5, "「うごかす」で" },
-    { 6, 115, 0, 11, "「にげる」をおしつづけると" },
-    { 7, 14, 67, 31, "スティックヲ タオスト|ソノムキニ、イドウスル。" },
-    { 7, 14, 99, 12, "ターボハ「ブースト」ニフレロ。" },
-    { 7, 108, 42, 4, "" },
-    { 7, 109, 33, 4, "" },
-    { 9, 119, 11, 5, "「なかま」で" },
-    { 9, 121, 107, 9, "「はいる」をおせば" },
-    { 12, 155, 7, 3, "Yの" },
-    { 12, 156, 7, 3, "Yの" },
-    { 12, 157, 7, 3, "Yの" },
-    { 12, 158, 7, 3, "Yの" },
-    { 12, 159, 4, 4, "Xの" },
-    { 12, 160, 7, 3, "Xの" },
-    { 12, 161, 7, 3, "Xの" },
-    { 12, 162, 4, 4, "Xの" },
-    { 20, 25, 7, 9, "「はなす」をおしな。" },
-    { 20, 25, 32, 6, "「とまる」だ。" },
-    { 20, 31, 18, 8, "「のむ」をれんだ！" },
-    { MENU_NOTICES, 3, 0, 15, "チェックにふれてください" },
-};
-
 enum { TEXTS_MOST = 40, BYTES_MOST = 8192 };
 
 static BlockSet new_texts;
@@ -121,8 +83,8 @@ static u8 new_line_of(Bytes text)
 
 void touch_texts_make(void)
 {
-    const NewWords *next = JP ? words_japanese : words_english;
-    const NewWords *end = next + (JP ? COUNT(words_japanese) : COUNT(words_english));
+    const NewWords *next = all_words;
+    const NewWords *end = next + COUNT(all_words);
     u32 count = 0, at = 0;
 
     while (next < end && count < TEXTS_MOST) {

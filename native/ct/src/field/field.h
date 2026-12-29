@@ -30,7 +30,6 @@ void FieldClearMovingColours(void);
 
 void FieldFrameWork(void);              /* the field's frame work: whose screen it is, is asked by it */
 TouchGame FieldTouchGame(void);
-void FieldLanguageChanged(void);        /* a window that is open is written anew from the start of its text */
 bool FieldMayQuickSave(void);           /* and then FieldQuickNote (system/quick_save.h) says where the party is */
 
 #endif

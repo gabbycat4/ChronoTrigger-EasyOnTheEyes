@@ -22,10 +22,9 @@ enum { SHOP_NUMBER_TILES = 136, SHOP_HUNDREDS = 110 };
 extern const Tile *menu_shop_number_tiles;      /* 0 to 99 in a tile each, with two digits; from 100 on the digits
                                                    0 to 9 alone; from SHOP_HUNDREDS on the left part of a number: its
                                                    tens, and ten tiles on for each hundred */
-enum { MODE_TILES = 48, EXCHANGE_TILES = 96, NO_DATA_TILES = 7 };
+enum { MODE_TILES = 48, EXCHANGE_TILES = 96 };
 extern const Tile *menu_mode_tiles;
 extern const Tile *menu_exchange_tiles;         /* 4 colours */
-extern const Tile *menu_no_data_tiles;          /* 4 colours, Japanese: the words of an empty slot; NULL in English */
 
 enum { WINDOW_DESIGNS = 8, DESIGN_COLOURS = 8, DESIGN_TILES = 20 };
 extern const u16 (*menu_window_colours)[DESIGN_COLOURS];    /* the upper half of the palette of each design */
@@ -45,10 +44,9 @@ extern const u16 *menu_mode_colours;            /* 16 */
 extern const u16 *menu_number_colours;          /* 4: numbers that jump out of who is healed */
 extern const u16 *menu_exchange_colours;        /* 8 */
 
-/* The pictures of the kinds of magic. English has five of 6 by 2 tiles and 16 colours, Japanese four of 2 by 2 and
-   8. */
+/* The pictures of the kinds of magic. Five of 6 by 2 tiles and 16 colours. */
 typedef struct ElementPicture { u16 tile; u8 look; u8 unused; } ElementPicture;
 extern const ElementPicture *menu_element_pictures;
-extern const u16 *menu_element_colours;         /* VER(16, 8) for each */
+extern const u16 *menu_element_colours;         /* 16 for each */
 
 #endif

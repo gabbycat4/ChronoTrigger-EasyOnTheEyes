@@ -17,7 +17,7 @@ is the cartridge's:
 | Windows: the design that the player has chosen, 20 tiles and 8 colours each | `$FF:9E10`, `$FF:B210` |
 | The order of the tiles inside a window | `$C2:EEF5`, `$C2:F027` |
 | Shading: a window's height in sixteen steps, from 8 brighter to 7 darker | `$C2:8771`, `$C2:876D` |
-| Small letters: the Latin ones are the American version's, the kana the Japanese one's | `$FF:8E60`, `$FF:C9FC`, `$FF:C896` |
+| Small letters | `$FF:8E60`, `$FF:C9FC` |
 | Their colours: white, dim for what is not in force, the large letters', yellow | `$FF:9C68`, `$FF:9C70`, `$FF:9C78`, `$FF:CBB4`, `$FF:CA4E` |
 | Large letters: those of the texts (part `text`) | `$FF:2060` and on |
 | The hand and its colours | `$FF:9CF0`, `$FF:9D30`, `$FF:9DF0` |
@@ -26,8 +26,7 @@ is the cartridge's:
 | The eras' names and the era of each place | `$FF:D396`, `$FF:D090`; `$FF:D296`, `$FF:CF90` |
 
 `tools/convert/pause.py` takes them, and `data/pause_tables.h` has them. They are a part of their own and lean on
-none of the menus' tables. Letters of both languages are always there, as a key's name is Latin in a Japanese game
-too, and each language is written in its own letters.
+none of the menus' tables.
 
 `pause_art.c` draws windows, letters and pictures on a screen of its own; the touch controls use it as well.
 `pause_panel.c` lays the page out, makes it as large as the picture is shown, dot for dot, and puts it over the
@@ -37,9 +36,9 @@ picture. Nothing is blurred and the picture is not darkened.
 
 | Window | What is in it |
 |---|---|
-| Left | Resume, Default Controls, Quick Save, Quick Load, Fullscreen or Windowed, English or Japanese, Quit to Title, Quit Game |
+| Left | Resume, Default Controls, Quick Save, Quick Load, Fullscreen or Windowed, Quit to Title, Quit Game |
 | Right | the twelve actions of `input/controls.h`, each with its key, or with its button on the controller that was used last |
-| Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, the screen, the language |
+| Foot | what the item under the hand is, and in yellow how it stands: the whole name of the key, the screen |
 
 - **A key or a button** is chosen anew by choosing the action and pressing it. What had it before gets the other's.
   Escape, or a click, leaves it as it was. The game has one player, so there is one set.

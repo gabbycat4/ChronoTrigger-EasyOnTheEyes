@@ -101,7 +101,7 @@ void MenuMarkPlace(MenuPlace at);       /* the four lines of what is worn from t
 void MenuEquipPreviewList(void);
 void MenuEquipMakeList(void);
 void MenuEquipDrawList(void);
-void MenuEquipDrawRow(MenuPlace at, u8 item, u8 count);
+void MenuEquipDrawRow(MenuPlace at, u8 item);
 void MenuEquipTryItem(void);
 void MenuEquipCompare(void);            /* the values with what the copy wears, beside those of his record */
 void MenuEquipHandPlaces(bool on_list); /* which of LIST_EQUIP_PLACES the hand has: the four places, 0 to 3, or the

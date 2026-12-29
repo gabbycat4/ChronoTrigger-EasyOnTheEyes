@@ -1,5 +1,4 @@
-/* menu_open.c: opening the menus and leaving them, the first set-up, who is with the party, and the menus in another
-   language. */
+/* menu_open.c: opening the menus and leaving them, the first set-up, and who is with the party. */
 #include <string.h>
 
 #include "data/btlgfx_actions_tables.h"
@@ -9,14 +8,12 @@
 #include "menu/menu_tech.h"
 #include "menu/menu_touch.h"
 #include "sound/sound.h"
-#include "system/language.h"
 #include "system/state.h"
 #include "system/system.h"
 
 u8 member_list[MARCHERS + 1], member_places[MARCHERS];
 u8 party_count, members_count, members_shown_count;
 u16 low_hit_points[CHARACTERS];
-bool menu_question_open;
 
 static const FrameWork menu_frame_work = { .run = MenuFrameWork, .frames_late = 0 };
 static const FrameWork *callers_work;   /* whose the screen was */
@@ -124,9 +121,7 @@ static void MenuSetUp(void)
     letter_look = 0;
     help_text_shown = 0;
     help_text_anew = true;
-    menu_question_open = false;
     leave_button_held = false;
-    buttons_asked = false;
 
     MenuLoadPictures();
     MenuSlotsRead();
@@ -137,21 +132,6 @@ static void MenuSetUp(void)
     MenuBuildItemTables();
     MenuCountLowHitPoints();
     member_row = opened_for;
-}
-
-/*
- * The player has chosen the other language (system/language.h). The present step waits for the player and nothing is
- * half done, so the texts, the letters and the lists are found anew and the screen opens again; those that the first
- * screen leads to begin at that one.
- */
-static void in_other_language(void)
-{
-    language_change();
-    if (menu_screen <= SCREEN_SAVING) {
-        menu_screen = SCREEN_MAIN;
-    }
-    MenuSetUp();
-    MenuTasksBegin();
 }
 
 static void open_screen(MenuCode code)
@@ -203,11 +183,8 @@ Flow MenuOpen(MenuCode code, u8 argument, MenuAnswer *answer)
         opened_for = argument;
         open_screen(code);
         step->at = OPEN;
-    } else if (buttons_asked && !menu_question_open && language_may_change()) {
-        in_other_language();
     }
 
-    buttons_asked = false;
     MenuTasksTurn();
     if (menu_closed) {
         *answer = closed_with;

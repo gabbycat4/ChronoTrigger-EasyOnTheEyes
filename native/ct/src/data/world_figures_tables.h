@@ -11,8 +11,7 @@ typedef struct WorldShadow { s16 below; u16 picture; } WorldShadow;     /* how f
 typedef struct WorldSpeed { s32 x, y; } WorldSpeed;     /* 16.16 dots a frame */
 
 enum {
-    DIRECTION_STEPS = 32, WORLD_NOISE_LINES = 224, CHANCE_SPEEDS = 16, GROUND_TILTS = 24, DOT_PATTERNS = 4,
-    NAME_LENGTHS = 9
+    DIRECTION_STEPS = 32, WORLD_NOISE_LINES = 224, CHANCE_SPEEDS = 16, GROUND_TILTS = 24, DOT_PATTERNS = 4
 };
 
 extern const u8 (*world_quarter_directions)[DIRECTION_STEPS];   /* by distance down and across, 32 steps to half the
@@ -38,7 +37,5 @@ extern const u8 (*world_wing_pictures)[WAYS];   /* of each of the two */
 extern const WorldSpeed *world_chance_speeds;
 extern const u8 *world_ground_tilts;            /* how much further away each pair of lines is, for each tilt */
 extern const u8 (*world_dot_patterns)[8];       /* ever thicker: 8 rows of 8 dots, a bit each */
-extern const u8 *world_name_sprites;            /* Japanese: sprites that a place's name takes, by its letters */
-extern const s8 *world_name_offsets;            /* Japanese: and where it begins */
 
 #endif

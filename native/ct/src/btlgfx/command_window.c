@@ -26,9 +26,11 @@ void window_letters(WindowPage page, unsigned row, unsigned column, const u8 *le
     }
 }
 
-void window_name(WindowPage page, unsigned line, unsigned column, const NameRows *name, unsigned count, u8 colour)
+void window_name(WindowPage page, unsigned line, unsigned column, const NameRow *name, unsigned count, u8 colour)
 {
-    window_letters(page, 2 * line, column, name->marks, count, colour);
+    for (unsigned n = 0; n < count; n++) {
+        put_letter(page, 2 * line, column + n, LETTER_BLANK, colour);
+    }
     window_letters(page, 2 * line + 1, column, name->letters, count, colour);
 }
 

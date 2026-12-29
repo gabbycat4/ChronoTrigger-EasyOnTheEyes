@@ -171,7 +171,7 @@ STEP 6b, F6 AND THE TRIGGERS (her wish): DONE Dec 29. She says: works great
   A trigger counts from half way on, and again only when it was let back to a quarter: a finger that rests half way does not load over and over.
   TESTED with a made-up controller and with keys: save, run away, load: the same dot, and it walks on. A trigger that trembles round the half: one load.
 
-STEP 5, STILL SOFTENING (Dec 29): written and tested, waits for her eyes
+STEP 5, STILL SOFTENING: DONE Dec 29, she committed it
   Recipe: ~/Projects/EasyOnTheEyes_StillSoften.txt. Comfort page, row Softening: Off, Light 30, Medium 40 (usual), Strong 50.
   ENGINE: nshvc_screen.soften, 0 to 1. The picture is drawn into the frame target, and one more program (P_SOFTEN, soften.frag) takes it into the window: 3 by 3 of the
     WINDOW's pixels, 1 2 1 both ways. At 0 it is drawn straight into the window as before. Overlays (pause screen, the note, touch buttons) stay sharp.
@@ -180,4 +180,21 @@ STEP 5, STILL SOFTENING (Dec 29): written and tested, waits for her eyes
     Fights, menus and the title count as standing. CT_GLIDE=0 has none of it.
   TESTED: Off: 320 of 320 pictures as before, bit for bit; CT_GLIDE=0: 320 of 320. Medium: the picture is the recipe's to half a step of brightness (place, fight, a gate,
     world map). Fades out within 16 steps when she sets out; while walking on the picture is bit for bit the sharp one, so nothing jumps.
-  NOT TESTED: the time it takes on the real graphics card at 1440p and 240 Hz: pace log, STEPS.txt block 28.
+  ON HER GRAPHICS CARD (pace5.txt, 7 minutes, 105462 pictures, 1440p, 240 Hz): the softening costs nothing one can see. 268 pictures over 6 ms, but 236 of them in ONE
+    stretch, second 19 to 23 (not known what: something else on the computer?); the other 7 minutes have 32, as step 3 had 31. If there is ever a rough spot, look there first.
+
+STEP 7, ENGLISH ONLY (Dec 29): written and tested, waits for her
+  DATA: tools/convert.py reads the US cartridge alone (no share, no ver, no rom.jp any more). game.dat is FORMAT 3: 525 sections, each once, 25.6 MB; the old one ends the
+    new program with a message, so convert.py has to run before the build. sha1 6c8a90b8184904f89f828f4ce9ce46e93cacf19a.
+    Nothing the English game showed came from the Japanese cartridge but the kana on the pause screen.
+  GAME: JP, VER, language.c, language.h, battle_language.c, the language row on the pause screen, the PlayStation endings with Japanese writing: gone.
+    Saved games stay as long as they were (Game.none, where the names in the second language were), settings.sav too.
+  TESTED against the version before: 513 of 515 sections made here are the same bit for bit; the other two (menu_list_starts, technique_headings) lost their Japanese
+    places alone. Compiled code: 3912 functions the same; the 129 others looked at (lists renumbered, language code gone).
+    About 5700 pictures of old and new, all six menu screens, naming, shop, save, load, battle lists, world map, title: 0 differ. Pause screen: only the row is gone.
+  NOT TESTED HERE: the scenery part (field_sides) made anew in one go (too long for the test machine; its converter only lost its version test): the sha1 above checks it.
+  LEFT AS IT IS: src/ct, asm, config, setup.sh (the original's own build, both versions: a book to look things up in). References/Chrono Trigger (Japan).sfc is no longer read
+    by the game's tools; only setup.sh asks for it.
+  OPEN: builder/ (the author's installer for other people) still makes the data for two languages, which this game refuses. To do with a release, if there is ever one.
+  TOOLS: ChronoTrigger_work/step7-tools (asm.sh, acmp.py compare the compiled code; pk.sh the pictures; OPENM=2|3|6|0 opens shop, naming, save, load).
+HER WISH (Dec 29): the plasma TV / 60 Hz step is put off; it goes into the hand-off note at the end as outstanding. She plays on the computer.

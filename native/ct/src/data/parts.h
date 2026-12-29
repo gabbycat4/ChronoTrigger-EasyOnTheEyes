@@ -3,7 +3,7 @@
  * data/<name>_tables.{h,c}, whose data_bind_<name>() finds them. tools/convert.py reads this very file. A writer adds the
  * line of the part once both are there. No guard: it is included for each use.
  *
- * SOUND_PART is bound once, not again for the other language: it is read on the audio thread.
+ * SOUND_PART is one that is read on the audio thread.
  */
 PART(text)
 PART(scene_core)

@@ -11,10 +11,8 @@ To find the commands their lengths are needed, and the ways through a script.
 """
 import struct
 
-from . import pack as packing
 from .text import texts
 
-packing.share('own_scripts')
 
 SCRIPTS = 513
 FIRST_WORLD = 0x1F0
@@ -42,15 +40,15 @@ LENGTH = {command: length for length, commands in LENGTHS.items() for command in
 JUMP_AT = {0x12: 4, 0x13: 5, 0x14: 4, 0x15: 4, 0x16: 4, 0x18: 2, 0x1A: 2, 0x27: 2, 0x28: 2, 0xC9: 2, 0xCC: 3, 0xCF: 2, 0xD2: 2,
            **{command: 1 for command in (0x2D, 0x30, 0x31, *range(0x34, 0x3A), 0x3B, 0x3C, *range(0x3F, 0x45))}}
 
-# The lists of texts, for America and for Japan, and how many the scripts use of each.
+# The lists of texts, and how many the scripts use of each.
 TEXT_LISTS = (
-    (0xD8D000, 0xDED000, 78), (0xD8DD80, 0xF70290, 254), (0xDEC000, 0xF6AD10, 187), (0xDEE300, 0xDEEE00, 145),
-    (0xF6A000, 0xF8F000, 106), (0xF6B230, 0xFCBF1C, 144), (0xF70000, 0xF70000, 217), (0xF701B2, 0xF701B2, 110),
-    (0xF70290, 0xF70608, 128), (0xF74900, 0xF77000, 240), (0xF74AE0, 0xF771E0, 178), (0xF74C44, 0xF77344, 179),
-    (0xF74DAA, 0xF774AA, 187), (0xF74F20, 0xF77620, 244), (0xF75108, 0xF77808, 175), (0xF84650, 0xF85000, 247),
-    (0xF84850, 0xF85200, 256), (0xF84A50, 0xF85400, 166), (0xF9B000, 0xF9B000, 197), (0xF9B18A, 0xF9B234, 247),
-    (0xFCBA00, 0xFCBC00, 203), (0xFCBB96, 0xFCBD96, 196), (0xFF4460, 0xD8F000, 81), (0xFF5860, 0xF9B18A, 85),
-    (0xFF6B00, 0xF70494, 186), (0xFF8400, 0xDEE700, 39))
+    (0xD8D000, 78), (0xD8DD80, 254), (0xDEC000, 187), (0xDEE300, 145),
+    (0xF6A000, 106), (0xF6B230, 144), (0xF70000, 217), (0xF701B2, 110),
+    (0xF70290, 128), (0xF74900, 240), (0xF74AE0, 178), (0xF74C44, 179),
+    (0xF74DAA, 187), (0xF74F20, 244), (0xF75108, 175), (0xF84650, 247),
+    (0xF84850, 256), (0xF84A50, 166), (0xF9B000, 197), (0xF9B18A, 247),
+    (0xFCBA00, 203), (0xFCBB96, 196), (0xFF4460, 81), (0xFF5860, 85),
+    (0xFF6B00, 186), (0xFF8400, 39))
 OWN_TEXTS = 3                                   # an item, money, nothing: what a chest says
 
 # EventMemory (src/data/field_scripts_tables.h): the first address and how many bytes, with the number of what they are.
@@ -117,12 +115,12 @@ def commands_of(script, objects):
 def build(rom, pack):
     records = [rom.bytes(0xF60000 + n * 14, 14) for n in range(FIRST_WORLD)]
     used = {struct.unpack_from('<H', record, 8)[0] for record in records}
-    lists = {rom.ver(us, jp): number for number, (us, jp, _) in enumerate(TEXT_LISTS)}
+    lists = {place: number for number, (place, _) in enumerate(TEXT_LISTS)}
 
     scripts = []
-    for number, place in enumerate(rom.u24(rom.ver(0xFCF9F0, 0xF6A000), SCRIPTS)):
+    for number, place in enumerate(rom.u24(0xFCF9F0, SCRIPTS)):
         # Places that nobody comes to name scripts that are not there.
-        if number not in used or 231 <= number <= 235 or 320 <= number <= 322 and not rom.jp:
+        if number not in used or 231 <= number <= 235 or 320 <= number <= 322:
             scripts.append(b'')
             continue
         block = bytearray(rom.unpack(place))
@@ -137,6 +135,6 @@ def build(rom, pack):
     pack.blocks('place_scripts', scripts)
     pack.raw('own_scripts', rom.bytes(0xC05D37, 25 + 24 + 6))
 
-    for number, (us, jp, count) in enumerate(TEXT_LISTS):
-        pack.blocks('dialogue_texts_%02d' % number, texts(rom, rom.ver(us, jp), count))
-    pack.blocks('chest_texts', texts(rom, rom.ver(0xDEFF00, 0xF6AC10), OWN_TEXTS))
+    for number, (place, count) in enumerate(TEXT_LISTS):
+        pack.blocks('dialogue_texts_%02d' % number, texts(rom, place, count))
+    pack.blocks('chest_texts', texts(rom, 0xDEFF00, OWN_TEXTS))

@@ -340,7 +340,7 @@ Flow MenuEquipScrollItems(void)
             wearable_scroll--;
             row--;
         }
-        MenuEquipDrawRow(menu_at(LAYER_3, COLUMN, ROW_BEHIND), wearable_items[row], wearable_counts[row]);
+        MenuEquipDrawRow(menu_at(LAYER_3, COLUMN, ROW_BEHIND), wearable_items[row]);
         MenuShow(SHOW_LAYER_3_SCREEN);
         MenuCursorSound();
         if (repeat_afresh) {

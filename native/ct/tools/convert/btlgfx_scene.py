@@ -5,12 +5,8 @@ import functools
 import struct
 
 from . import field_sides, last_battle_eras
-from . import pack as packing
 from .pictures import cells
 
-packing.share('scene_pictures', 'last_battle_maps', 'scene_colours', 'scene_other_colours', 'scene_colour_sets',
-              'scene_starts',
-              'scene_waves', 'scene_wide_maps', 'scene_side_art', 'scene_side_art.starts')
 
 PICTURES, SET_COLOURS, SETS, WAVE_LINES = 5, 14, 9, 32
 

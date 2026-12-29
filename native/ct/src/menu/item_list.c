@@ -1,5 +1,5 @@
 /* item_list.c: the bag's list on the item screen: moving the hand in it, turning and gliding it, and writing its
-   rows. English has one thing in a row, Japanese two side by side. */
+   rows. */
 #include "menu/menu_items.h"
 
 u8 bag_cursor, bag_scroll, item_chosen, item_place;
@@ -15,7 +15,7 @@ enum {
 /*
  * @routine C2:B04B MenuItemListWrite
  * @routine C2:AE75 MenuItemListDrawPlace
- * WHAT IT DOES: Writes the thing at one place of the bag with its count, in English with what kind of thing it is. What
+ * WHAT IT DOES: Writes the thing at one place of the bag with its count and what kind of thing it is. What
  * can be used in the menus is in another colour. An empty place gets blanks. Hands back the place behind it.
  */
 static MenuPlace MenuItemListWrite(MenuPlace at, unsigned place)
@@ -24,7 +24,7 @@ static MenuPlace MenuItemListWrite(MenuPlace at, unsigned place)
     u8 item = game.bag_items[place % BAG_PLACES];
 
     if (item == 0 || item >= ITEMS) {
-        for (unsigned n = VER(24, 12); n != 0; n--) {
+        for (unsigned n = 24; n != 0; n--) {
             at = MenuLetterWrite(at, LETTER_BLANK, 0);
         }
         return at;
@@ -35,9 +35,6 @@ static MenuPlace MenuItemListWrite(MenuPlace at, unsigned place)
     at = MenuItemNameWrite(at, item);
     menu_cells[at++] = menu_letter_cell(COUNT_SIGN, letter_look);
     at = MenuNumberWrite(at, game.bag_counts[place % BAG_PLACES], NUMBER_DIGITS(2));
-    if (JP) {
-        return at;
-    }
     at++;
     MenuFill(at, KIND_LETTERS, (Cell){ 0 });
     return MenuTextWrite(at, block(&menu_item_kinds, item).at, KIND_LETTERS);
@@ -52,7 +49,7 @@ static void MenuItemListDrawRow(unsigned row, unsigned page_row)
 {
     enum { GAP = 2 };
     unsigned place = (bag_scroll + row) * bag_places_a_row();
-    MenuPlace at = menu_at(LAYER_1, VER(5, 3), (int)(FIRST_ROW + page_row * ROWS_APART));
+    MenuPlace at = menu_at(LAYER_1, 5, (int)(FIRST_ROW + page_row * ROWS_APART));
 
     for (unsigned n = 0; n < bag_places_a_row(); n++) {
         at = MenuItemListWrite(at, place + n) + GAP;
@@ -110,8 +107,7 @@ static void MenuItemListShow(void)
     MenuItemListKeepCursor();
 }
 
-/* The hand wants to leave the list downwards. Two things stand side by side in Japanese, and there the way right from
-   the last one leads down too, the way left from the first one up. */
+/* The hand wants to leave the list downwards. */
 static bool goes_down(void)
 {
     if ((pressed_directions & (PRESSED_DOWN | PRESSED_UP)) != 0) {
@@ -172,7 +168,6 @@ static bool glide(void)
  * @routine C2:AC3A MenuItemListMove
  * WHAT IT DOES: Moves the hand in the bag's list, behind MenuReadButtons: by pages, by rows, and with the list at its
  * edges.
- * HOW: In Japanese the hand's column is kept while pages are turned.
  */
 Flow MenuItemListMove(void)
 {

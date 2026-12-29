@@ -1,10 +1,7 @@
 """field_numbers.py: numbers that the field, the battle's display, the menus and the scenes reckon with
-(src/data/field_numbers_tables.h). Both versions have the same.
+(src/data/field_numbers_tables.h).
 """
-from . import pack as packing
 
-packing.share('ground_slopes', 'quarter_directions', 'facing_of_angle', 'sine_table', 'fine_sine_table', 'random_numbers',
-              'small_wave_offsets')
 
 SLOPES = 22
 

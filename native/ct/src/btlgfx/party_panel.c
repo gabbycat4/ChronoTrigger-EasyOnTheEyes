@@ -63,7 +63,7 @@ static void put_points(unsigned member)
 
     put_three_digits(row, at->hp, fighter->hp, colour);
     if (battle_menu.gauges == GAUGES_NONE) {
-        put(row, at->hp + SIGN_AT, VER(0xE0, 0xED), colour);
+        put(row, at->hp + SIGN_AT, 0xE0, colour);
         put_three_digits(row, at->hp + MOST_AT, fighter->hp_most, colour);
     } else {
         put(row, at->hp + SIGN_AT, LETTER_SIGN, colour);
@@ -115,7 +115,7 @@ static void put_enemy_names(void)
 
     for (unsigned n = 0; n < LISTED_KINDS; n++) {
         if (listed_kind_counts[n] != 0) {
-            window_name(PAGE_PANEL, line, COLUMN, &kind_name_rows[n], VER(KIND_NAME_LETTERS, 8), TEXT_WHITE);
+            window_name(PAGE_PANEL, line, COLUMN, &kind_name_rows[n], KIND_NAME_LETTERS, TEXT_WHITE);
             line++;
         }
     }

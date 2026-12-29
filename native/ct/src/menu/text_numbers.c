@@ -30,7 +30,7 @@ MenuPlace MenuNumberWrite(MenuPlace at, u32 number, u8 how)
             blanks = false;
         }
         blanks = blanks && digit == 0;
-        menu_cells[at++] = menu_letter_cell(blanks ? LETTER_BLANK : (u8)(digit + VER(0xD4, 0x73)), letter_look);
+        menu_cells[at++] = menu_letter_cell(blanks ? LETTER_BLANK : (u8)(digit + 0xD4), letter_look);
     }
     return at;
 }
@@ -64,14 +64,14 @@ MenuPlace MenuTimeWrite(MenuPlace at, const PlayTime *time)
  */
 MenuPlace MenuItemNameWrite(MenuPlace at, u8 item)
 {
-    return MenuTextWrite(at, item_names[item], VER(11, 9));
+    return MenuTextWrite(at, item_names[item], 11);
 }
 
 /* The same for a technique. The sign that some have as their first letter can be left out. */
 MenuPlace MenuTechNameWrite(MenuPlace at, u8 technique, bool picture)
 {
     const u8 *name = technique_names[technique];
-    u8 letters = VER(11, 8);
+    u8 letters = 11;
 
     if (!picture && name[0] == NAME_PICTURE) {
         name++;

@@ -2,9 +2,9 @@
 last words."""
 from convert.scene_program import PART, Program, dots, map_cells, words
 
-LETTERS, LETTER_BYTES, PAGE_LETTERS, PAGE_LETTER_BYTES = (0xAE, 0xB4), 0x200, 0x300, 0x36 * 16
-STARS, STAR_COLOURS = (0x33, 0x33), (0x39, 0x39)
-LAST_WORDS, LAST_WORDS_MAP, LAST_COLOURS, STANDING = (0x8D, 0x93), (0xD5, 0xD5), (0xA8, 0xAE), 0xA1A1
+LETTERS, LETTER_BYTES, PAGE_LETTERS, PAGE_LETTER_BYTES = 0xAE, 0x200, 0x300, 0x36 * 16
+STARS, STAR_COLOURS = 0x33, 0x39
+LAST_WORDS, LAST_WORDS_MAP, LAST_COLOURS, STANDING = 0x8D, 0xD5, 0xA8, 0xA1A1
 MAP_ROWS = 8
 ROLLS = (0xAB1A, 0xB099)                # over the stars; the longer one of the ending flight
 PAGES, PAGE_NAMES, PAGE_DUTIES = 5, 0x6CAC, 0x6CB6
@@ -78,16 +78,16 @@ def lists(pack, name, all_lists):
 
 def build(rom, pack):
     program = Program(rom)
-    letters = program.piece(*LETTERS)
+    letters = program.piece(LETTERS)
     pack.raw('roll_letters', widened(letters[:LETTER_BYTES]), 64)
     pack.raw('page_letters', widened(letters[PAGE_LETTERS - 0x200:][:PAGE_LETTER_BYTES]), 64)
-    pack.raw('star_tiles', dots(program.piece(*STARS), 4), 64)
-    pack.numbers('star_colours', 'u16', words(program.plain(32, *STAR_COLOURS)))
-    pack.raw('last_words_tiles', dots(program.piece(*LAST_WORDS), 4), 64)
-    pack.raw('last_words_map', map_cells(program.piece(*LAST_WORDS_MAP)[:2 * COLUMNS * MAP_ROWS]), 6)
-    pack.numbers('last_words_colours', 'u16', words(program.plain(32, *LAST_COLOURS)))
+    pack.raw('star_tiles', dots(program.piece(STARS), 4), 64)
+    pack.numbers('star_colours', 'u16', words(program.plain(32, STAR_COLOURS)))
+    pack.raw('last_words_tiles', dots(program.piece(LAST_WORDS), 4), 64)
+    pack.raw('last_words_map', map_cells(program.piece(LAST_WORDS_MAP)[:2 * COLUMNS * MAP_ROWS]), 6)
+    pack.numbers('last_words_colours', 'u16', words(program.plain(32, LAST_COLOURS)))
     pack.records('last_words_parts', PART, program.parts(STANDING, large=True))
     for name, at in zip(('roll_short', 'roll_long'), ROLLS):
         pack.numbers(name, 'u8', sum(roll(program, at), []))
-    lists(pack, 'page_names', [page_names(program, program.own(at)) for at in program.u16(PAGE_NAMES, PAGES)])
-    lists(pack, 'page_duties', [page_duties(program, program.own(at)) for at in program.u16(PAGE_DUTIES, PAGES)])
+    lists(pack, 'page_names', [page_names(program, at) for at in program.u16(PAGE_NAMES, PAGES)])
+    lists(pack, 'page_duties', [page_duties(program, at) for at in program.u16(PAGE_DUTIES, PAGES)])

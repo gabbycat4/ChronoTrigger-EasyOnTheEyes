@@ -8,8 +8,7 @@
 enum { EXCHANGE_SONG = 0x3E };
 enum { SONG_TURNED_DOWN = 1 };          /* a volume: at 0 the song would end */
 
-/* What has become of the song that played as the screen was opened. It stays so when the screen opens anew in the other
-   language, and until the song is given back. */
+/* What has become of the song that played as the screen was opened. It stays so until the song is given back. */
 typedef enum SongState { SONG_PLAYS_ON, SONG_FADES, SONG_CHANGED } SongState;
 static u8 song_state;                   /* SongState */
 static u8 song_before;

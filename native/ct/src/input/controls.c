@@ -64,7 +64,7 @@ static bool key_pressed(u8 key)
     return key_down(key) && !(keys_before[key >> 5] >> (key & 31) & 1);
 }
 
-/* What keys do while a name is given; all others are letters, or in Japanese what they are in the game. */
+/* What keys do while a name is given; all others are letters. */
 static const struct { u8 key; Action action; } typing_keys[] = {
     { KEY_UP, ACTION_UP }, { KEY_DOWN, ACTION_DOWN }, { KEY_LEFT, ACTION_LEFT }, { KEY_RIGHT, ACTION_RIGHT },
     { KEY_SPACE, ACTION_CONFIRM }, { KEY_TAB, ACTION_NEXT }
@@ -109,7 +109,7 @@ static void follow_keys(const nshvc_input *input)
     if (key_down(KEY_ALT)) {
         keys_down[KEY_RETURN >> 5] &= ~(1u << (KEY_RETURN & 31));
     }
-    if (typing_letters()) {
+    if (typing_on()) {
         keep_letters();
     }
 }
@@ -211,7 +211,7 @@ static u16 key_actions(void)
             }
         }
     }
-    for (unsigned action = 0; action < ACTIONS && !typing_letters(); action++) {
+    for (unsigned action = 0; action < ACTIONS && !typing_on(); action++) {
         if (key_down(bindings.keys[action]) && !(typing_on() && is_typing_key(bindings.keys[action]))) {
             on |= (u16)(1u << action);
         }

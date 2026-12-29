@@ -134,7 +134,7 @@ void FieldRunTextWindow(void);
 void FieldMoveChoice(void);             /* the hand of a choice; or the button that lets a text go on */
 void FieldDialogueStart(u8 text, bool own_text, DialoguePlace place);   /* for current_object */
 void FieldDialogueClose(void);          /* at once: a battle begins */
-void FieldDialogueAgain(void);          /* it is still wanted, from its beginning: after a menu, in another language */
+void FieldDialogueAgain(void);          /* it is still wanted, from its beginning: after a menu */
 /* window_tile_map.c */
 void FieldMakeWindowFrame(void);        /* into the rows FIELD_DIALOGUE_ROWS on of layers 1 and 3 */
 void FieldMakeLetterMap(void);

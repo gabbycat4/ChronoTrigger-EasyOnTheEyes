@@ -7,9 +7,8 @@
 #include "menu/menu_core.h"
 #include "menu/menu_gear.h"
 #include "menu/menu_party.h"
-#include "system/language.h"
 
-u8 name_letter_column, name_letter_row, name_letter_page;
+u8 name_letter_column, name_letter_row;
 u8 name_length;
 
 enum { LETTERS_MOST = NAME_LETTERS - 1 };       /* the last of a name's places is its end */
@@ -19,17 +18,8 @@ enum { MARK_ABOVE, MARK_BELOW, HAND_BEHIND_NOTICE };
 /* What changes from line to line: the shading, and with it which layers are seen, the mode and the letters' place. */
 enum { LINES_OF_LETTERS = 0x1D, LINES_NOTICE_PLACE = 5, LINES_NOTICE_LAYERS = 6,
        LINES_WITH_NOTICE = LINES_OF_LETTERS | 1 << LINES_NOTICE_PLACE | 1 << LINES_NOTICE_LAYERS };
-/* The Japanese letters have two pages, 128 lines apart. */
-enum { PAGE_LINES = 128, PAGE_FRAMES = 32 };
 
 /* ---- the hand among the letters ---- */
-
-static void show_page(void)
-{
-    enum { ENGLISH_SCROLL = 3 };
-
-    picture.layer[LAYER_1].scroll_y = JP ? (s16)(SCROLL_TOP + name_letter_page * PAGE_LINES) : ENGLISH_SCROLL;
-}
 
 static void hand_on_letter(void)
 {
@@ -41,27 +31,11 @@ static void hand_on_letter(void)
  * @routine C2:E2A0 MenuNameUp
  * @routine C2:E2AA MenuNameDown
  * @routine C2:E2B4 MenuNameSetRow
- * WHAT IT DOES: Moves the hand a row up or down among the letters: round from the last to the first, or in Japanese on
- * to the other page, where there is one that way. True: the page is another one and has to glide there.
+ * WHAT IT DOES: Moves the hand a row up or down among the letters, round from the last to the first.
  */
-static bool move_row(int way)
+static void move_row(int way)
 {
-    int row = name_letter_row + way;
-
-    if (row >= 0 && row < NAME_LETTER_ROWS) {
-        name_letter_row = (u8)row;
-        return false;
-    }
-    if (!JP) {
-        name_letter_row = way < 0 ? NAME_LETTER_ROWS - 1 : 0;
-        return false;
-    }
-    if (name_letter_page == (way > 0)) {
-        return false;
-    }
-    name_letter_page = way > 0;
-    name_letter_row = way > 0 ? 0 : NAME_LETTER_ROWS - 1;
-    return true;
+    name_letter_row = (u8)((name_letter_row + NAME_LETTER_ROWS + way) % NAME_LETTER_ROWS);
 }
 
 /*
@@ -77,70 +51,24 @@ static void move_column(int way)
     name_letter_column = (u8)((name_letter_column + columns + way) % columns);
 }
 
-/* The page buttons turn the Japanese letters at once. */
-static bool turn_page(void)
-{
-    if (!JP) {
-        return false;
-    }
-    list_top = scroll_bar_position;
-    if (!MenuPageList()) {
-        return false;
-    }
-    name_letter_page = list_top != 0;
-    show_page();
-    return true;
-}
-
 /*
  * @routine C2:E267 MenuNameMove
- * WHAT IT DOES: Moves the hand among the letters as the pad says. True: the other page has to glide in.
+ * WHAT IT DOES: Moves the hand among the letters as the pad says.
  */
-static bool MenuNameMove(void)
+static void MenuNameMove(void)
 {
     u8 column = name_letter_column, row = name_letter_row;
-    bool other_page = false;
 
-    if (turn_page()) {
-        MenuCursorSound();
-        return false;
-    }
     switch (direction_number) {
     case GOES_LEFT: move_column(-1); break;
     case GOES_RIGHT: move_column(1); break;
-    case GOES_UP: other_page = move_row(-1); break;
-    case GOES_DOWN: other_page = move_row(1); break;
+    case GOES_UP: move_row(-1); break;
+    case GOES_DOWN: move_row(1); break;
     default: break;
     }
-    if (column != name_letter_column || row != name_letter_row || other_page) {
+    if (column != name_letter_column || row != name_letter_row) {
         MenuCursorSound();
     }
-    return other_page;
-}
-
-/*
- * @routine_jp C2:E3DE MenuNameScroll
- * WHAT IT DOES: Glides the Japanese letters from one page to the other, four lines a frame, while the hand goes from
- * the last row to the first or back and the arrows go along.
- */
-static Flow MenuNameScroll(void)
-{
-    enum { BEGIN, GLIDING };
-    enum { LINES_A_FRAME = PAGE_LINES / PAGE_FRAMES, HAND_LINES = (NAME_LETTER_ROWS - 1) * NAME_LETTER_DOTS };
-    struct { u8 left; } *k;
-    FlowStep *step = FLOW_ENTER(k);
-    int way = name_letter_page != 0 ? 1 : -1;
-
-    if (step->at == BEGIN) {
-        k->left = PAGE_FRAMES;
-        step->at = GLIDING;
-    }
-    k->left--;
-    scroll_bar_position = (u8)(scroll_bar_position + way);
-    show_page();
-    picture.layer[LAYER_1].scroll_y = (s16)(picture.layer[LAYER_1].scroll_y - way * k->left * LINES_A_FRAME);
-    hand_places[0].y = (u8)(name_letter_y(name_letter_row) + way * k->left * HAND_LINES / PAGE_FRAMES);
-    return k->left != 0 ? flow_wait() : flow_done();
 }
 
 /* ---- the name as it grows ---- */
@@ -176,7 +104,7 @@ static u8 letter_under_hand(void)
 {
     unsigned columns = name_letter_columns();
 
-    return menu_name_letters[(name_letter_page * NAME_LETTER_ROWS + name_letter_row) * columns + name_letter_column];
+    return menu_name_letters[name_letter_row * columns + name_letter_column];
 }
 
 static void take_letter_away(void)
@@ -244,7 +172,7 @@ static bool take_typing(void)
         }
         if (typed == TYPED_ERASE) {
             take_letter_away();
-        } else if (letter != LETTER_BLANK && !JP) {
+        } else if (letter != LETTER_BLANK) {
             if (name_length == 0) {
                 memset(text_entered_name, LETTER_BLANK, LETTERS_MOST);
             }
@@ -264,7 +192,7 @@ static bool take_typing(void)
  */
 static void MenuNameTrim(u8 *name)
 {
-    const u8 blank = VER(0xEF, 0xFF);
+    const u8 blank = 0xEF;
     unsigned length = 0;
 
     memset(name, 0, NAME_LETTERS);
@@ -317,7 +245,6 @@ static void MenuNameFinish(void)
         return;
     }
     memcpy(game.names[member_row], name, NAME_LETTERS);
-    language_name_given(&game, member_row);
     menu_screen = SCREEN_LEAVE;
     menu_step = 0;
 }
@@ -327,18 +254,16 @@ static void MenuNameFinish(void)
 /*
  * @routine C2:E545 MenuNameMakeTable
  * @routine C2:E54A MenuNameMakePage
- * WHAT IT DOES: Writes the letters that a name can have, each two columns and two rows from the next. The second page
- * of the Japanese ones stands below the first.
+ * WHAT IT DOES: Writes the letters that a name can have, each two columns and two rows from the next.
  */
 static void write_letters(void)
 {
     enum { FIRST_ROW = 11, APART = 2 };
     const u8 *letter = menu_name_letters;
-    int rows = VER(1, 2) * NAME_LETTER_ROWS;
 
     letter_look = 0;
-    for (int row = 0; row < rows; row++) {
-        MenuPlace at = menu_at(LAYER_1, VER(6, 4), FIRST_ROW + row * APART);
+    for (int row = 0; row < NAME_LETTER_ROWS; row++) {
+        MenuPlace at = menu_at(LAYER_1, 6, FIRST_ROW + row * APART);
 
         for (unsigned column = 0; column < name_letter_columns(); column++) {
             at = MenuLetterWrite(at, *letter++, NO_LIMIT);
@@ -347,44 +272,15 @@ static void write_letters(void)
     }
 }
 
-/* The arrows beside the Japanese letters, which say that there is another page. */
-static void start_arrows(void)
-{
-    enum { COLUMN = 0xDD, LINE = 0x48, STEP = 0x03C0 };
-
-    if (!JP) {
-        return;
-    }
-    list_top = 0;
-    list_rows_shown = PAGE_FRAMES;
-    list_last_top = PAGE_FRAMES;
-    list_first_cursor = 0;
-    list_last_cursor = 0;
-    scroll_bar_position = 0;
-    scroll_bar_end = PAGE_FRAMES;
-    scroll_bar_step = STEP;
-    scroll_bar_column = COLUMN;
-    scroll_bar_line = LINE;
-    MenuStartScrollBar();
-}
-
 /* The two lines of the notice that says how to enter a name. */
 static void write_notice(void)
 {
     enum { COLUMN = 5, ROW = 11, LINE_ROWS = 2, WIDTH = 24, MARGIN = 1 };
-    enum { FIRST_WIDTH_JAPANESE = 11, SECOND_WIDTH_JAPANESE = 21 };
     const u8 look = LOOK_IN_FRONT | 4 * LOOK_FIRST_PALETTE;
-    MenuPlace first = menu_at(LAYER_3, COLUMN + VER(0, MARGIN), ROW), second = first + LINE_ROWS * MENU_ROW;
-    u16 how = VER(NOTICE_NAME, NOTICE_NAME_SECOND_LINE);        /* it names the button, or for a finger the tick */
+    MenuPlace first = menu_at(LAYER_3, COLUMN, ROW), second = first + LINE_ROWS * MENU_ROW;
+    u16 how = NOTICE_NAME;        /* it names the button, or for a finger the tick */
     const BlockSet *how_texts = touch_text(&menu_notices, &how);
 
-    if (JP) {
-        (void)MenuTextDraw(&menu_front_tiles, FRONT_NOTICE, 1, &menu_notices, NOTICE_NAME);
-        (void)MenuTextDraw(&menu_front_tiles, FRONT_NOTICE + HELP_TILES, 1, how_texts, (u8)how);
-        (void)MenuTextTilesPlace(first, FRONT_NOTICE, FIRST_WIDTH_JAPANESE, look);
-        (void)MenuTextTilesPlace(second, FRONT_NOTICE + HELP_TILES, SECOND_WIDTH_JAPANESE, look);
-        return;
-    }
     (void)MenuTextDraw(&menu_front_tiles, FRONT_NOTICE, 2, how_texts, (u8)how);
     (void)MenuTextTilesPlace(first, FRONT_NOTICE, WIDTH, look);
     (void)MenuTextTilesPlace(second, FRONT_NOTICE + HELP_TILES + MARGIN, WIDTH, look);
@@ -415,24 +311,22 @@ static void hand_behind_notice(void)
  * WHAT IT DOES: Draws the screen for a name: the letters, the character's face, the name as it is, and the marks where
  * the next letter goes. The first time in a game the notice that says what to do lies over it until a button is
  * pressed.
- * HOW: The upper lines, with face and name, stand still while the Japanese letters glide below them.
  */
 static void MenuNameDraw(void)
 {
-    enum { FACE_COLUMN = 11, FACE_ROW = 2, FACE_PALETTE = 5, STANDS_STILL = 0x1F0 };
+    enum { FACE_COLUMN = 11, FACE_ROW = 2, FACE_PALETTE = 5, STANDS_STILL = 0x1F0, LETTERS_SCROLL = 3 };
 
     menu_cursor = 0;
     name_length = 0;
-    name_letter_column = name_letter_row = name_letter_page = 0;
+    name_letter_column = name_letter_row = 0;
     MenuCommandsRun(LIST_NAME);
     layers_below_notice();
     write_letters();
-    show_page();
+    picture.layer[LAYER_1].scroll_y = LETTERS_SCROLL;
     hand_on_letter();
     picture.layer[LAYER_3].scroll_y = STANDS_STILL;
     MenuShiftColumns(SHIFTS_THIRD, false, 0, SCREEN_COLUMNS, SHOW_1 | SHOW_2, SCROLL_TOP);
     MenuFaceShow(menu_at(LAYER_1, FACE_COLUMN, FACE_ROW), member_row, FACE_PALETTE);
-    start_arrows();
     memcpy(text_entered_name, game.names[member_row], NAME_LETTERS);
     MenuBuildWindowShading();
     write_notice();
@@ -508,26 +402,17 @@ Flow MenuNameNoticeStep(void)
  */
 Flow MenuNameStep(void)
 {
-    enum { ASK, OTHER_PAGE };
-    FlowStep *step = FLOW_ENTER_PLAIN();
     bool finished;
 
-    if (step->at == ASK) {
-        leave_button_held = false;      /* nobody leaves without a name: it would take the letters away */
-        MenuReadButtons();
-        if (MenuNameMove()) {
-            step->at = OTHER_PAGE;
-        }
-        hand_on_letter();
-    }
-    if (step->at == OTHER_PAGE && MenuNameScroll() == FLOW_WAITS) {
-        return FLOW_WAITS;
-    }
+    leave_button_held = false;          /* nobody leaves without a name: it would take the letters away */
+    MenuReadButtons();
+    MenuNameMove();
+    hand_on_letter();
     MenuNameButtons();
     finished = take_typing() || (pad_new & BUTTON_START) != 0;
     MenuNameMark();
     if (finished) {
         MenuNameFinish();
     }
-    return flow_done();
+    return FLOW_DONE;
 }

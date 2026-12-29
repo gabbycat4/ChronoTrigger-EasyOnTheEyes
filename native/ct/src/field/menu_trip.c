@@ -65,7 +65,7 @@ void FieldComeBackFromMenu(void)
 {
     bool waves = field_screen.waves[LAYER_3];
 
-    FieldFindRecord();                          /* the language can have changed */
+    FieldFindRecord();
     FieldLoadTileGraphics();
     MapLoadLayer3Tiles();
     MapLoadColours();

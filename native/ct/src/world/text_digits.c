@@ -13,7 +13,7 @@
  */
 void TextSayNumber(TextWriter *writer, u32 number)
 {
-    const u16 digit_0 = VER(0xD4, 0x73);        /* its letter; the others follow */
+    const u16 digit_0 = 0xD4;        /* its letter; the others follow */
     u8 digits = 1;
 
     for (u32 rest = number / 10; rest != 0; rest /= 10) {

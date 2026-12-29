@@ -1,6 +1,5 @@
 /* pause_saved.c: the quick save as the menu shows a saved game (pause_saved.h). */
 #include "pause/pause_saved.h"
-#include "system/language.h"
 
 /* ---- letters ---- */
 
@@ -10,20 +9,20 @@ static int at(int letters)
     return letters * LETTER_DOTS;
 }
 
-/* A word of the menus' in each language's letter codes. */
-typedef struct MenuWord { u8 count; u8 english[7], japanese[7]; } MenuWord;
-static const MenuWord word_time = { 4, { 0xB3, 0xA8, 0xAC, 0xA4 }, { 0x3C, 0x3A, 0xF7, 0x38 } };
-static const MenuWord word_money = { 1, { 0xA6 }, { 0x39 } };
+/* A word of the menus', in letter codes. */
+typedef struct MenuWord { u8 count; u8 letters[7]; } MenuWord;
+static const MenuWord word_time = { 4, { 0xB3, 0xA8, 0xAC, 0xA4 } };
+static const MenuWord word_money = { 1, { 0xA6 } };
 static const MenuWord word_saves = {
-    7, { 0xB2, 0xBA, 0xCF, 0xBE, 0xFF, 0xEE, 0xFF }, { 0x9A, 0xE5, 0x44, 0x8B, 0xAD, 0x99, 0xA9 }
+    7, { 0xB2, 0xBA, 0xCF, 0xBE, 0xFF, 0xEE, 0xFF }
 };
-static const MenuWord word_level = { 2, { 0xAB, 0xB5 }, { 0xF4, 0x3D } };
-static const MenuWord word_hp = { 2, { 0xA7, 0xAF }, { 0xF6, 0xF8 } };
-static const MenuWord word_mp = { 2, { 0xAC, 0xAF }, { 0xF7, 0xF8 } };
+static const MenuWord word_level = { 2, { 0xAB, 0xB5 } };
+static const MenuWord word_hp = { 2, { 0xA7, 0xAF } };
+static const MenuWord word_mp = { 2, { 0xAC, 0xAF } };
 
 static void put_word(ArtScreen *screen, int column, int row, const MenuWord *word)
 {
-    art_codes(screen, at(column), at(row), VER(word->english, word->japanese), word->count, COLOUR_WHITE);
+    art_codes(screen, at(column), at(row), word->letters, word->count, COLOUR_WHITE);
 }
 
 enum { BLANK = 0xFF, MOST_DIGITS = 7 };
@@ -31,7 +30,7 @@ enum { BLANK = 0xFF, MOST_DIGITS = 7 };
 /* A number with blanks before it, but always a last digit. */
 static void put_number(ArtScreen *screen, int column, int row, u32 number, unsigned digits)
 {
-    const u8 zero = VER(0xD4, 0x73);
+    const u8 zero = 0xD4;
     u8 codes[MOST_DIGITS];
 
     for (unsigned i = digits; i > 0; i--) {
@@ -144,25 +143,21 @@ static void put_figures(ArtScreen *screen, const Game *saved)
 /* ---- the question ---- */
 
 /* The menu's own question with its answers, the like of it for loading, or that the game is saved. Its three lines are
-   closer together than the answers, and the kana's marks stand between them. */
+   closer together than the answers. */
 static void put_question(ArtScreen *screen, PausePage page)
 {
     enum { LINES = 3, X = 188, Y = 60, DOWN = 12 };
-    static const char *const english[][LINES] = {
+    static const char *const lines[][LINES] = {
         [PAGE_SAVE] = { "Erase", "old", "save?" }, [PAGE_LOAD] = { "Load", "this", "save?" },
         [PAGE_SAVED] = { "Game", "saved.", "" }
     };
-    static const char *const japanese[][LINES] = {
-        [PAGE_SAVE] = { "これをけして", "かきこんでも", "いいですか?" },
-        [PAGE_LOAD] = { "これを", "ロードして", "いいですか?" }, [PAGE_SAVED] = { "セーブ", "しました", "" }
-    };
 
     for (int line = 0; line < LINES; line++) {
-        art_text(screen, X, Y + line * DOWN, VER(english[page][line], japanese[page][line]), COLOUR_WHITE);
+        art_text(screen, X, Y + line * DOWN, lines[page][line], COLOUR_WHITE);
     }
     if (page != PAGE_SAVED) {
-        art_text(screen, SAVED_ANSWERS_X, SAVED_YES_Y, VER("Yes", "はい"), COLOUR_WHITE);
-        art_text(screen, SAVED_ANSWERS_X, SAVED_NO_Y, VER("No", "いいえ"), COLOUR_WHITE);
+        art_text(screen, SAVED_ANSWERS_X, SAVED_YES_Y, "Yes", COLOUR_WHITE);
+        art_text(screen, SAVED_ANSWERS_X, SAVED_NO_Y, "No", COLOUR_WHITE);
     }
 }
 
@@ -177,7 +172,6 @@ void saved_draw(ArtScreen *screen, const Game *saved, PausePage page)
         return;
     }
     shown = *saved;
-    language_names_fit(&shown);
     for (unsigned i = 0; i < COUNT(boxes); i++) {
         art_window(screen, &boxes[i], shown.settings.window_design);
     }

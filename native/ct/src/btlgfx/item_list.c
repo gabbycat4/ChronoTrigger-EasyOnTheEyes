@@ -1,5 +1,4 @@
-/* item_list.c: the window of the items: the lines in view, and moving through them. English has an item in a line and
-   Japanese two. */
+/* item_list.c: the window of the items: the lines in view, and moving through them. */
 #include "btlgfx/btlgfx_menus.h"
 #include "data/btlgfx_windows_tables.h"
 #include "data/text_tables.h"
@@ -17,30 +16,27 @@ static bool may_use(const BattleItem *item)
  * @routine C1:09B0 BattleGfxDrawItemLine
  * WHAT IT DOES: Draws an item of the list at its place in the window: its name and how many there are, grey when the
  *   active member cannot use it. Nothing for an empty place.
- * HOW: English leaves out the picture that a name begins with, and has the word for an item at the line's end.
+ * HOW: The picture that a name begins with is left out, and the word for an item stands at the line's end.
  */
 static void BattleGfxDrawItemLine(const BattleItem *item, unsigned line, unsigned half)
 {
     enum { NAME = 3, LETTER_TIMES = 0x5F, WORD_COLUMN = 22, WORD_ROW = 5, WORD_AT = 2, WORD_LETTERS = 4 };
-    unsigned letters = VER(10, 9), first = NAME + half * ITEMS_APART, row = 2 * line + 1;
-    unsigned sign = first + VER(11, 9);
+    unsigned letters = 10, first = NAME + half * ITEMS_APART, row = 2 * line + 1;
+    unsigned sign = first + 11;
     u8 colour = may_use(item) ? TEXT_WHITE : TEXT_GREY;
     NumberLetters count;
-    NameRows name;
+    NameRow name;
 
     if (item->count == 0 || item->item == 0 || item->item >= ITEM_NAMES) {
         return;
     }
-    name = BattleGfxSplitMarks(item_names[item->item] + VER(1, 0), letters);
+    name = BattleGfxNameRow(item_names[item->item] + 1, letters);
     window_name(PAGE_ITEMS, line, first, &name, letters, colour);
     count = BattleGfxTwoDigits(item->count);
     BattleGfxBlankZeros(&count);
     put_letter(PAGE_ITEMS, row, sign, LETTER_TIMES, colour);
     window_letters(PAGE_ITEMS, row, sign + 1, &count.digits[2], 2, colour);
-    if (!JP) {
-        window_letters(PAGE_ITEMS, row, WORD_COLUMN, &command_words[WORDS_TECHNIQUE][WORD_ROW][WORD_AT], WORD_LETTERS,
-                       colour);
-    }
+    window_letters(PAGE_ITEMS, row, WORD_COLUMN, &command_words[WORDS_TECHNIQUE][WORD_ROW][WORD_AT], WORD_LETTERS, colour);
 }
 
 /*

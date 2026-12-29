@@ -39,8 +39,6 @@ typedef enum Movie {
     MOVIE_OCEAN_PALACE,                 /* Crono stands up against Lavos */
     MOVIE_ENDING,                       /* the wedding */
     MOVIE_ENDING_LAST,                  /* the year 1005 */
-    /* The same two with the writing that the Japanese version has in them. MoviePlay takes them by itself. */
-    MOVIE_ENDING_WRITTEN, MOVIE_ENDING_LAST_WRITTEN,
     MOVIES
 } Movie;
 

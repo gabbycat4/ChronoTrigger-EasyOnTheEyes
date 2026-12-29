@@ -19,7 +19,7 @@ enum {
 typedef enum TitleParts {
     TITLE_UPPER_HALF, TITLE_LOWER_HALF, /* of the large letter that comes in on an arc */
     TITLE_LINE, TITLE_FOOT, TITLE_FOOT_REST,
-    TITLE_LATE_LINE,                    /* none in the Japanese version */
+    TITLE_LATE_LINE,
     TITLE_GROUP,                        /* the first of TITLE_GROUPS */
     TITLE_PART_LISTS = TITLE_GROUP + TITLE_GROUPS
 } TitleParts;

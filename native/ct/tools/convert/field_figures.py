@@ -2,16 +2,12 @@
 put together from them, the animations, the colours, and who has which.
 
 The cartridge has four lists of 256 places in bank E4: tiles, poses, animations' poses and their times. A record of looks names
-an entry of each. It is the same in both versions.
+an entry of each.
 """
 import struct
 
-from . import pack as packing
 from .pictures import tiles
 
-packing.share('figure_tiles', 'figure_tiles.starts', 'figure_poses', 'figure_poses.starts', 'figure_animations',
-              'figure_animation_poses', 'figure_animation_times', 'figure_colours', 'character_looks', 'person_looks',
-              'enemy_looks', 'enemy_bodies')
 
 FIGURES, POSE_SETS, ANIMATIONS, COLOURS = 248, 231, 192, 253
 SPRITES = (4, 8, 12, 24)                        # by the two bits of a figure's size

@@ -88,7 +88,7 @@ void MenuTechShowUser(void)
     member_row = tech_member_row();
     (void)MenuCopyChosenMember();
     menu_figures[FIGURE_ALONE] = (MenuFigure){
-        .there = true, .list = FIGURES_CHARACTERS, .number = member_copy.number, .x = VER(28, 36), .y = 56,
+        .there = true, .list = FIGURES_CHARACTERS, .number = member_copy.number, .x = 28, .y = 56,
         .facing = menu_figures[member_copy.number % CHARACTERS].facing, .palette = FIGURE_PALETTE + FIGURE_ALONE
     };
     MenuFigureLoad(FIGURE_ALONE);
@@ -126,7 +126,7 @@ void MenuTechOpenTargets(void)
     member_row = tech_member_row();
     (void)MenuCopyChosenMember();
     MenuTechCost();
-    MenuTechDrawMember(menu_at(LAYER_1, VER(5, 6), PANEL_ROW));
+    MenuTechDrawMember(menu_at(LAYER_1, 5, PANEL_ROW));
     MenuShiftColumns(SHIFTS_THIRD, false, TECH_TARGET_COLUMN, TECH_TARGET_COLUMNS, SHOW_1, DOWN);
     MenuTechDrawTargets();
     target_can_use = false;

@@ -9,7 +9,6 @@
 #include "scene/scene_state.h"
 #include "scene/scene_video.h"
 #include "sound/sound.h"
-#include "system/language.h"
 #include "system/system.h"
 
 enum {
@@ -215,8 +214,7 @@ static void begin(void)
  * @routine 7E:3000 SceneRun
  * WHAT IT DOES: Runs the scene that scene_request names from its first frame to its last.
  * HOW: Sets the scene up, does a first frame's work and lets the frame work go on until the end mark is set. Then the
- * light goes off and the music is stopped. The original started the field anew itself; here the caller goes on. The
- * title begins again when the player has chosen the other language. Behind the staff roll of the ending flight come the
+ * light goes off and the music is stopped. The original started the field anew itself; here the caller goes on. Behind the staff roll of the ending flight come the
  * two movies of the end, and then the flight's last picture stands again.
  */
 Flow SceneRun(void)
@@ -247,10 +245,6 @@ Flow SceneRun(void)
         // fall through
     case STANDS:
     case RUNS:
-        if (scene_title_shows && language_may_change()) {
-            language_change();
-            begin();
-        }
         if (!scene_over) {
             if (step->at == RUNS && (flight.scene == SCENE_FLIGHT || flight.scene == SCENE_FLIGHT_SECOND)
                 && FlightIsOver()) {

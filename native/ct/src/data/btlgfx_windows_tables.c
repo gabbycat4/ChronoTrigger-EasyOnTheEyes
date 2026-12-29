@@ -9,7 +9,7 @@ const Cell (*message_frame)[32];
 const Cell (*command_window_frame)[7];
 const u8 (*command_words)[6][7];
 const u8 (*technique_window_side)[9];
-const TechniqueHeading *technique_headings;
+const u8 (*technique_headings)[HEADING_LETTERS];
 const u8 *message_times;
 const u8 *message_sounds;
 BlockSet battle_messages, enemy_speeches, technique_helps;

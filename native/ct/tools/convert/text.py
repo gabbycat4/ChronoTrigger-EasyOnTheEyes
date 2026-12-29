@@ -3,7 +3,7 @@ names that a text can put in.
 
 For every part that has texts for the program:
 
-    pack.blocks('help_texts', texts(rom, rom.ver(0xCC2EB1, 0xCC2E3F), 120))
+    pack.blocks('help_texts', texts(rom, 0xCC2EB1, 120))
 
 A text is kept as the cartridge has it, codes and all, cut off behind its end code.
 """
@@ -40,9 +40,9 @@ def texts(rom, place, count=None):
 def glyphs(rom):
     """Each letter as 12 rows of 12 dots, 0 to 3. The font is in two parts, the left 8 dots of every letter and the right 4,
     where two letters share a byte. A row is two bytes, one for each bit of the dots."""
-    count = rom.ver(256, 768)
+    count = 256
     wide = rom.bytes(0xFF2060, count * 24)
-    narrow = rom.bytes(rom.ver(0xFF3860, 0xFF6860), count * 12)
+    narrow = rom.bytes(0xFF3860, count * 12)
     out = bytearray()
     for glyph in range(count):
         for row in range(GLYPH_ROWS):
@@ -57,16 +57,14 @@ def glyphs(rom):
 
 
 def widths(rom, count):
-    """How far the pen goes on. Every Japanese letter is 12 dots wide. The English table begins with letter 0xA0; those before
+    """How far the pen goes on. The table begins with letter 0xA0; those before
     it are empty and in no text."""
-    if rom.jp:
-        return [12] * count
     return [0] * 0xA0 + rom.u8(0xC260E6, 96)
 
 
 def common_words(rom):
     """The words that a text has as one code: their letters, without the number of letters before them."""
-    place = rom.ver(0xDEFA00, 0xF6A610)
+    place = 0xDEFA00
     bank, words, first, n = place & 0xFF0000, [], 0x10000, 0
     while (place & 0xFFFF) + n * 2 < first:
         at = rom.u16(place + n * 2)[0]
@@ -85,9 +83,8 @@ def build(rom, pack):
     pack.raw('text_glyphs', dots, GLYPH_ROWS * GLYPH_COLUMNS)
     pack.numbers('text_glyph_widths', 'u8', widths(rom, count))
     pack.blocks('text_common_words', common_words(rom))
-    # A name of an item begins with its picture. Those that are shorter end with 0xEF in English and 0xFF in Japanese.
-    pack.raw('item_names', rom.bytes(0xCC0B5E, 242 * rom.ver(11, 9)), rom.ver(11, 9))
-    pack.raw('technique_names', rom.bytes(rom.ver(0xCC15C4, 0xCC13E0), 117 * rom.ver(11, 8)), rom.ver(11, 8))
-    pack.raw('enemy_names', rom.bytes(rom.ver(0xCC6500, 0xCC6700), 251 * rom.ver(11, 8)), rom.ver(11, 8))
-    if not rom.jp:
-        pack.raw('text_second_nickname', rom.bytes(0xC26146, 5))
+    # A name of an item begins with its picture. Those that are shorter end with 0xEF.
+    pack.raw('item_names', rom.bytes(0xCC0B5E, 242 * 11), 11)
+    pack.raw('technique_names', rom.bytes(0xCC15C4, 117 * 11), 11)
+    pack.raw('enemy_names', rom.bytes(0xCC6500, 251 * 11), 11)
+    pack.raw('text_second_nickname', rom.bytes(0xC26146, 5))

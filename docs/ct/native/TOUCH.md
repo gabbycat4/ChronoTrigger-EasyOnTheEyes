@@ -1,5 +1,7 @@
 # Played by touch
 
+> Easy on the Eyes is in English alone (step 7): what is said here of Japanese and of two languages is the original port's.
+
 What is seen on the picture is touched itself: an answer, a command, a line of a list, a member, an enemy, an era. Beside
 the picture stand controls only for what has no picture of its own, and each only while it does something. Nothing is done
 by a gesture that cannot be seen. The console's buttons are nowhere, and there is no way to bring them up.

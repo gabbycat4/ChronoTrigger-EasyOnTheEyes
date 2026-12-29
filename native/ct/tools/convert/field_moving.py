@@ -1,13 +1,10 @@
 """field_moving.py: what moves by itself in a place (src/data/field_moving_tables.h): tiles that go through eight pictures, and
-runs of colours that turn or go through pictures of their own. Both versions have the same.
+runs of colours that turn or go through pictures of their own.
 """
 import struct
 
-from . import pack as packing
 from .pictures import tiles
 
-packing.share('moving_tile_sheets', 'moving_tile_sheets.starts', 'place_moving_tiles', 'place_moving_colours',
-              'moving_colour_pictures', 'moving_colour_lists')
 
 SETS, TILE_SLOTS, COLOUR_SLOTS = 64, 12, 6
 STEPS = 8

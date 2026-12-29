@@ -137,7 +137,7 @@ the certified decompilation, routine by routine: no processor instructions
 run, and there is no imitated video chip, transfer, sound chip or bus. The
 decompilation stays as it is, the record the native game was written from.
 
-- **English and Japanese** in one program, changed while you play.
+- **English** alone in this version (Easy on the Eyes); the original port has Japanese too.
 - **The picture takes the window's shape**, from 8:7 to 32:9, with new scenery
   made of the game's own art where a place ends; 4:3 is the original's picture
   ([WIDE_VIEW.md](docs/ct/native/WIDE_VIEW.md)).

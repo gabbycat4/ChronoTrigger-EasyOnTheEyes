@@ -1,7 +1,6 @@
 /*
  * event_movies.c: the movies that belong into a place (docs/ct/native/MOVIES.md). The scripts have no command for them,
- * so each is known by the command it comes in front of: the place and the position in its script, which are the same in
- * both languages.
+ * so each is known by the command it comes in front of: the place and the position in its script.
  */
 #include "field/field_events.h"
 #include "field/field_frame.h"

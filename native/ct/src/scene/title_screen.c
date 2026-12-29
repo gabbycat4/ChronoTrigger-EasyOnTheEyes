@@ -224,18 +224,11 @@ void SceneTitleDrawLine(void)
  * @routine 7E:5D32 SceneTitleDrawLateLine
  * WHAT IT DOES: A frame task: draws the line about the licence for a time, and lets the buttons end the title a second
  * before it goes.
- * HOW: The Japanese title has neither, and its buttons are free from the start. The script is one for both.
  */
 void SceneTitleDrawLateLine(void)
 {
     enum { LAST_SECOND = 60 };
 
-    if (JP) {
-        SceneAddFrameTask(RUN_TITLE_LEAVE_BY_BUTTON);
-        scene_no_restart = false;
-        SceneEndTask();
-        return;
-    }
     draw_list(TITLE_LATE_LINE, 0x90, 0xB0);
     title.late_line_frames--;
     if (title.late_line_frames == 0) {
