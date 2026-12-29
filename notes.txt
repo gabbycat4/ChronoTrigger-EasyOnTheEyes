@@ -152,7 +152,7 @@ STEP 4b, THE GENTLE CAMERA AND EVEN DIAGONALS: DONE Dec 29. She chose Gentle and
     Mended: a rest counts as getting on. My tests had looked at places only, never at which picture somebody wears; now they do (step4b-tools/anim.py).
     TESTED, four diagonals run and walked: changes of animation of the leader while running 116 before, 0 now; changes of pose 36, as in the original.
 
-STEP 6, SAVE STATES (Dec 29, before step 5, her wish): written and tested, waits for her eyes
+STEP 6, SAVE STATES (before step 5, her wish): DONE Dec 29. She says: it worked fantastic
   Eleven quick saves (system/quick_save.c): F5 (quick.sav, the one there was), 1 to 9 (state1.sav to state9.sav), Undo (undo.sav), beside the saved games, 4 to 8 MB each.
   F5 saves at once while playing: the game stands still for one or two steps (the sound program puts its copy aside) and 10 ms; a small note "Saved" comes softly at
     the left edge and goes by itself. Not at the title.
@@ -164,3 +164,9 @@ STEP 6, SAVE STATES (Dec 29, before step 5, her wish): written and tested, waits
   eyes.sav is version 2: older choices are forgotten once, and the usual ones hold: Calm, Gentle, Even.
   TESTED: F5, run away, load: the same dot of the map; Undo: back where she was. In a fight, in the middle of an attack. Yellow goes to its place, dim says why not.
     A file from before the dates. Saving over an old one.   NOT TESTED: F5 in a movie, a full disk.
+
+STEP 6b, F6 AND THE TRIGGERS (Dec 29, her wish): written and tested, waits for her
+  F5 or the left trigger saves, F6 or the right trigger loads that one at once, without a question; Undo keeps what was played. A small note says Saved, Loaded,
+  Nothing saved or Older version. At the title only loading. Whoever gives one of the four to an action on the pause screen has it for that alone (input/controls.c).
+  A trigger counts from half way on, and again only when it was let back to a quarter: a finger that rests half way does not load over and over.
+  TESTED with a made-up controller and with keys: save, run away, load: the same dot, and it walks on. A trigger that trembles round the half: one load.

@@ -10,7 +10,8 @@
 enum { CONTROLLERS = 8, KEY_WORDS = 8, KEYS = 256, CONTROLS = 16 };
 enum {
     KEY_BACKSPACE = 0x08, KEY_TAB = 0x09, KEY_RETURN = 0x0D, KEY_ALT = 0x12, KEY_ESCAPE = 0x1B, KEY_SPACE = 0x20,
-    KEY_LEFT = 0x25, KEY_UP = 0x26, KEY_RIGHT = 0x27, KEY_DOWN = 0x28, KEY_F11 = 0x7A, KEY_F12 = 0x7B
+    KEY_LEFT = 0x25, KEY_UP = 0x26, KEY_RIGHT = 0x27, KEY_DOWN = 0x28, KEY_F5 = 0x74, KEY_F6 = 0x75,
+    KEY_F11 = 0x7A, KEY_F12 = 0x7B
 };
 /* The left stick's directions, beside the buttons' own bits. */
 enum { STICK_UP = 1 << 16, STICK_DOWN = 1 << 17, STICK_LEFT = 1 << 18, STICK_RIGHT = 1 << 19 };
@@ -121,6 +122,15 @@ static u32 stick_way(float value, u32 before, u32 low, u32 high)
     return value >= (before & high ? STICK_OFF : STICK_ON) ? high : 0;
 }
 
+/* A trigger is a button from half way on, and stays one until it is well back: a finger that rests half way does not press
+   it over and over. */
+static u32 trigger_stays(float pulled, const Controller *controller, u32 button)
+{
+    const float well_back = 0.25f;
+
+    return pulled > well_back ? (controller->down | controller->rest) & button : 0;
+}
+
 static void follow_controller(const nshvc_input *input, unsigned c)
 {
     Controller *controller = &controllers[c];
@@ -137,6 +147,8 @@ static void follow_controller(const nshvc_input *input, unsigned c)
     controller->stick = stick_way(input->controller[c].lx, controller->stick, STICK_LEFT, STICK_RIGHT)
         | stick_way(input->controller[c].ly, controller->stick, STICK_UP, STICK_DOWN);
     now = input->controller[c].buttons | controller->stick;
+    now |= trigger_stays(input->controller[c].lt, controller, NSHVC_CTL_LT);
+    now |= trigger_stays(input->controller[c].rt, controller, NSHVC_CTL_RT);
     if (controller->is_new) {
         controller->rest = now;
     }
@@ -278,17 +290,24 @@ bool controls_escape_pressed(void)
     return key_pressed(KEY_ESCAPE);
 }
 
-bool controls_save_pressed(void)
+/* A key, or a button of any controller, that does something beside the actions. One that an action has is that one's. */
+static bool shortcut_pressed(u8 key, u16 control)
 {
-    enum { KEY_F5 = 0x74 };
+    bool pressed = false;
 
     for (unsigned action = 0; action < ACTIONS; action++) {
-        if (bindings.keys[action] == KEY_F5) {
-            return false;
-        }
+        key = bindings.keys[action] == key ? 0 : key;
+        control = bindings.controls[action] == control ? 0 : control;
     }
-    return key_pressed(KEY_F5);
+    for (unsigned c = 0; c < CONTROLLERS; c++) {
+        pressed = pressed || (controllers[c].down & ~controllers[c].before & control) != 0;
+    }
+    return pressed || (key != 0 && key_pressed(key));
 }
+
+bool controls_save_pressed(void) { return shortcut_pressed(KEY_F5, NSHVC_CTL_LT); }
+
+bool controls_load_pressed(void) { return shortcut_pressed(KEY_F6, NSHVC_CTL_RT); }
 
 bool controls_pause_pressed(void)
 {

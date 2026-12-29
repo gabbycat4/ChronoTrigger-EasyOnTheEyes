@@ -340,33 +340,54 @@ static void run_screen(const nshvc_input *input)
     }
 }
 
-/* ---- F5: a quick save while the game is played ---- */
+/* ---- F5 and F6: the quick save and its load while the game is played ---- */
 
-/* The game stands still for the few updates that the sound program needs to put its copy aside. */
-static u8 saves_since;                  /* updates; 0: it does not */
+typedef enum AtOnce { DOES_NOTHING, SAVES, LOADS } AtOnce;
+static AtOnce at_once;
+/* The game stands still for the few updates that the sound program needs to put its copy aside: the load keeps what is
+   played too. */
+static u8 waited;                       /* updates */
 
-static void save_at_once(void)
+static void go_on_at_once(void)
 {
     enum { WAITS_MOST = 30 };
 
-    if (!sound_state_ready() && saves_since < WAITS_MOST) {
-        saves_since++;
+    if (!sound_state_ready() && waited < WAITS_MOST) {
+        waited++;
         return;
     }
-    panel_note(quick_save_make(SLOT_QUICK) ? "Saved" : "Not saved");
-    saves_since = 0;
+    if (at_once == SAVES) {
+        panel_note(quick_save_make(SLOT_QUICK) ? "Saved" : "Not saved");
+    } else {
+        panel_note(quick_save_load(SLOT_QUICK, !scene_title_shows) ? "Loaded" : "Not loaded");
+    }
+    at_once = DOES_NOTHING;
     hold_sound(false);
+}
+
+static void begin_at_once(AtOnce what)
+{
+    if (what == LOADS && !quick_save_can_load(SLOT_QUICK)) {
+        panel_note(quick_save_game(SLOT_QUICK) == NULL ? "Nothing saved" : "Older version");
+        return;
+    }
+    at_once = what;
+    waited = 0;
+    hold_sound(true);
 }
 
 bool pause_update(const nshvc_input *input)
 {
-    if (saves_since != 0) {
-        save_at_once();
+    if (at_once != DOES_NOTHING) {
+        go_on_at_once();
         return true;
     }
     if (!open && controls_save_pressed() && !scene_title_shows) {
-        saves_since = 1;
-        hold_sound(true);
+        begin_at_once(SAVES);
+    } else if (!open && controls_load_pressed()) {
+        begin_at_once(LOADS);
+    }
+    if (at_once != DOES_NOTHING) {
         return true;
     }
     if (open) {
@@ -379,7 +400,7 @@ bool pause_update(const nshvc_input *input)
 
 bool pause_is_up(void)
 {
-    return open || saves_since != 0;
+    return open || at_once != DOES_NOTHING;
 }
 
 void pause_draw(void)

@@ -42,7 +42,10 @@ void controls_let_go(void);                             /* nothing held now coun
 
 /* A bit for each Action, on the keys and the controllers. What the touch controls hold is touch_held. */
 u16 controls_held(void);
-bool controls_save_pressed(void);                       /* F5, unless an action has it */
+/* The quick save and its load while the game is played: F5 and F6, and a controller's left and right trigger, unless an
+   action has them. */
+bool controls_save_pressed(void);
+bool controls_load_pressed(void);
 bool controls_pause_pressed(void);                      /* Escape, or ACTION_PAUSE, the touch controls' too */
 
 /* ---- changing them ---- */
