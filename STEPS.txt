@@ -1,6 +1,11 @@
 # CHRONO TRIGGER - commands (fish), one block at a time. If something stops: send Claude the last lines.
 # NEVER "git pull" here, and never "git add ." or "git add -A".
 
+# Nothing to do. 1.0.0 is released. Next, some day: the plasma TV (~/Projects/ChronoTrigger_HANDOFF_Dec29_2026.txt, section 3).
+# For a new version run 33 to 35 below again, with the new number.
+
+# ---------------- DONE (Dec 28, 29), do not run again ----------------
+
 # 32. THE FRAME RATE ROW: build and look.  Escape, "Comfort", Frame Rate: Smooth 240 or 60
 cd ~/Projects/ChronoTriggerRecomp
 env CC=clang ../nativeshvc/tools/nshvc-build linux native/ct 2>&1 | tail -5
@@ -24,8 +29,6 @@ gh release create v1.0.0 ChronoTrigger-EasyOnTheEyes-x86_64.AppImage ChronoTrigg
 gh repo edit gabbycat4/ChronoTrigger-EasyOnTheEyes --description "Chrono Trigger as a native Linux program: 240 pictures a second, gentle camera, still softening, calm flashes, save states. Easy on the eyes. AppImage. Bring your own ROM."
 gh repo view gabbycat4/ChronoTrigger-EasyOnTheEyes --web
 #    a later version: raise packaging/linux/VERSION, blocks 33 to 35 with the new number
-
-# ---------------- DONE (Dec 28, 29), do not run again ----------------
 
 # 30. STEP 7, ENGLISH ONLY: make the game's data anew from the US ROM alone (some minutes), check it, build, play
 cd ~/Projects/ChronoTriggerRecomp

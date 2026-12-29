@@ -199,7 +199,8 @@ STEP 7, ENGLISH ONLY: DONE Dec 29, committed. Her convert.py made exactly the ex
   TOOLS: ChronoTrigger_work/step7-tools (asm.sh, acmp.py compare the compiled code; pk.sh the pictures; OPENM=2|3|6|0 opens shop, naming, save, load).
 HER WISH (Dec 29): the plasma TV / 60 Hz step is put off; it goes into the hand-off note at the end as outstanding. She plays on the computer.
 
-STEP 9, FRAME RATE ROW, APPIMAGE, README (Dec 29): written and tested, waits for her
+STEP 9, FRAME RATE ROW, APPIMAGE, README: DONE Dec 29. 1.0.0 is released; the AppImage ran well on her PC, she says the page looks fantastic
+  Next, some day: the plasma TV version. Plan: ~/Projects/ChronoTrigger_HANDOFF_Dec29_2026.txt
   FRAME RATE (Comfort page, COMFORT_PICTURES): Smooth (usual) or 60. 60 draws every picture with between = 1: each step where it has come to, all else as before.
     The number behind Smooth is counted (eyes/rate.c), as the engine does not say it. TESTED: 60 is the picture of the whole step, 160 of 160.
   APPIMAGE (packaging/linux): AppRun asks for the ROM (kdialog or zenity, or a terminal), ct-data (make_data.c with the Builder's converter, now for the US cartridge alone)
