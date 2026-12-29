@@ -23,7 +23,8 @@ typedef enum PauseColour {
     COLOUR_DIM,                         /* a choice that is not in force */
     COLOUR_LARGE,                       /* the large letters */
     COLOUR_YELLOW,                      /* in English: what a setting stands at, in the settings' bottom line */
-    PAUSE_COLOURS
+    PAUSE_COLOURS,
+    COLOUR_GREEN = PAUSE_COLOURS        /* not of the game: the yellow with little red (pause/pause_art.c) */
 } PauseColour;
 enum { PAUSE_LETTER_COLOURS = 4 };
 extern const u16 (*pause_letter_colours)[PAUSE_LETTER_COLOURS];

@@ -219,6 +219,22 @@ unsigned art_large_codes(const char *text, u8 new_line, u8 *codes, unsigned most
 
 /* ---- small ---- */
 
+static const u16 *colours_of(PauseColour colour)
+{
+    enum { RED = 31, LESS = 3 };
+    static u16 green[PAUSE_LETTER_COLOURS];
+
+    if (colour != COLOUR_GREEN) {
+        return pause_letter_colours[colour];
+    }
+    for (unsigned n = 0; n < PAUSE_LETTER_COLOURS; n++) {
+        u16 yellow = pause_letter_colours[COLOUR_YELLOW][n];
+
+        green[n] = (u16)((yellow & ~RED) | (yellow & RED) / LESS);
+    }
+    return green;
+}
+
 static void put_letter(ArtScreen *screen, int x, int y, Letter letter, PauseColour colour)
 {
     const Tile *tiles = letter.kana ? pause_letters_kana : pause_letters_latin;
@@ -226,9 +242,9 @@ static void put_letter(ArtScreen *screen, int x, int y, Letter letter, PauseColo
     if (letter.code < PAUSE_FIRST_LETTER || letter.code == BLANK) {
         return;
     }
-    art_tile(screen, x, y, &tiles[letter.code - PAUSE_FIRST_LETTER], pause_letter_colours[colour], false);
+    art_tile(screen, x, y, &tiles[letter.code - PAUSE_FIRST_LETTER], colours_of(colour), false);
     if (letter.mark != 0) {
-        art_tile(screen, x, y - TILE, &tiles[letter.mark - PAUSE_FIRST_LETTER], pause_letter_colours[colour], false);
+        art_tile(screen, x, y - TILE, &tiles[letter.mark - PAUSE_FIRST_LETTER], colours_of(colour), false);
     }
 }
 
@@ -262,7 +278,7 @@ void art_codes(ArtScreen *screen, int x, int y, const u8 *codes, unsigned count,
 
 static void put_glyph(ArtScreen *screen, int x, int y, const Glyph *glyph, PauseColour colour)
 {
-    const u16 *colours = pause_letter_colours[colour];
+    const u16 *colours = colours_of(colour);
 
     for (int row = 0; row < GLYPH_ROWS; row++) {
         for (int column = 0; column < GLYPH_COLUMNS; column++) {

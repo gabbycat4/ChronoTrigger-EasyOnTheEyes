@@ -49,11 +49,16 @@ size_t sound_state_size(void)
     return OUTLOOK_BYTES + state_group_size(STATE_OF_SOUND);
 }
 
+bool sound_state_ready(void)
+{
+    return atomic_load(&held_for) == SoundMessagesSent();
+}
+
 bool sound_state_copy(u8 *state)
 {
     SoundOutlook outlook = SoundOutlookNow();
 
-    if (atomic_load(&held_for) != SoundMessagesSent()) {
+    if (!sound_state_ready()) {
         return false;
     }
     memcpy(state, &outlook, OUTLOOK_BYTES);

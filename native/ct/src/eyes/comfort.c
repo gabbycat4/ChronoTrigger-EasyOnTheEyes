@@ -4,8 +4,9 @@
 #include "eyes/comfort.h"
 #include "nshvc/nshvc.h"
 
-/* A new row goes to the end, and FILE_VERSION stays: a file from before is shorter or has 0 there, which is what is usual. */
-enum { FILE_VERSION = 1, ROWS_MOST = 32 };
+/* A new row goes to the end, and FILE_VERSION stays: a file from before has 0 there, which is what is usual. It goes up when
+   something else becomes usual. */
+enum { FILE_VERSION = 2, ROWS_MOST = 32 };
 typedef struct SavedComfort {
     u32 version;
     u8 rows[ROWS_MOST];

@@ -49,14 +49,15 @@ static const ItemWords item_words[ITEMS] = {
         { { "Default", "そうさを" }, { "Controls", "もとにもどす" } },
         { "All controls as they were", "そうさをはじめのものにします" }
     },
-    [ITEM_SAVE] = { { { "Quick Save", "クイックセーブ" } }, { "Save right here", "このばでセーブします" } },
+    [ITEM_SAVE] = { { { "Save State", "クイックセーブ" } }, { "Save right here", "このばでセーブします" } },
     [ITEM_LOAD] = {
-        { { "Quick Load", "クイックロード" } }, { "Go on from the quick save", "クイックセーブからつづけます" }
+        { { "Load State", "クイックロード" } }, { "Go on from a save state", "クイックセーブからつづけます" }
     },
     [ITEM_WINDOW] = { { { "Fullscreen", "ぜんがめん" }, { "Windowed", "ウィンドウ" } }, { "Screen", "がめん" } },
     [ITEM_LANGUAGE] = { { { "English", "English" }, { "にほんご", "にほんご" } }, { "Language", "ことば" } },
     [ITEM_EYES] = { { { "Comfort", "Comfort" } }, { "Easy on the Eyes", "Easy on the Eyes" } },
     [ITEM_BACK] = { { { "Back", "もどる" } }, { "Back to the first page", "もどる" } },
+    [ITEM_LIST_BACK] = { { { "Back", "もどる" } }, { "Back to the first page", "もどる" } },
     [ITEM_TITLE] = {
         { { "Quit to", "タイトルに" }, { "Title", "もどる" } },
         { "Unsaved progress is lost", "セーブしていないぶんはきえます" }
@@ -66,8 +67,9 @@ static const ItemWords item_words[ITEMS] = {
     }
 };
 static const Words words[PAUSE_WORDS] = {
-    [SAYS_NO_QUICK_SAVE] = { "No quick save yet", "クイックセーブがありません" },
-    [SAYS_OTHER_VERSION] = { "Saved by another version", "べつのバージョンのセーブです" },
+    [SAYS_NO_QUICK_SAVE] = { "No save state yet", "クイックセーブがありません" },
+    [SAYS_EMPTY] = { "Nothing is saved here", "クイックセーブがありません" },
+    [SAYS_OTHER_VERSION] = { "Older version: cannot be loaded", "べつのバージョンのセーブです" },
     [SAYS_NOT_WRITTEN] = { "Could not be saved", "セーブできませんでした" },
     [SAYS_NOT_LOADED] = { "Could not be loaded", "ロードできませんでした" }
 };
@@ -136,6 +138,16 @@ static const char *eyes_choice(PauseItem item)
     return eyes_rows[row].choices[comfort_of(row)];
 }
 
+/* The two lists of the quick saves: what each is called, when it was made, the leader's level and the time played. */
+static const ArtBox slots_box = { 8, 16, 30, 20 };
+enum {
+    SLOTS_X = 24, SLOTS_TITLE_Y = 24, SLOTS_FIRST_Y = 38, SLOTS_DOWN = 11, SLOTS_WIDE = 27 * LETTER_DOTS,
+    SLOT_DATE_X = SLOTS_X + 5 * LETTER_DOTS, SLOT_LEVEL_X = SLOT_DATE_X + 13 * LETTER_DOTS,
+    SLOT_TIME_X = SLOT_LEVEL_X + 3 * LETTER_DOTS
+};
+
+static bool is_slot(PauseItem item) { return item >= ITEM_SLOT && item < ITEM_LIST_BACK; }
+
 /* Without the controls: one list in the middle, each item as high as a finger needs. */
 enum {
     SHORT_ROWS = 3, SHORT_DOWN = SHORT_ROWS * LETTER_DOTS, SHORT_COLUMNS = 21, SHORT_BOX_X = 44, SHORT_X = 72,
@@ -149,6 +161,9 @@ bool panel_offers(PausePage page, PauseItem item)
     }
     if (is_comfort(item) || item == ITEM_BACK) {
         return page == PAGE_EYES;
+    }
+    if (is_slot(item) || item == ITEM_LIST_BACK) {      /* nobody saves over what a load has kept */
+        return page == PAGE_LOAD_LIST || (page == PAGE_SAVE_LIST && item != (PauseItem)(ITEM_SLOT + SLOT_UNDO));
     }
     if (page != PAGE_FIRST || item == ITEM_NONE) {
         return false;
@@ -217,6 +232,9 @@ static Place item_place(PauseItem item)
             EYES_X, EYES_FIRST_Y + ((int)item - ITEM_COMFORT) * EYES_DOWN, EYES_WIDE, 1, LETTER_DOTS / 2, EYES_DOWN
         };
     }
+    if (is_slot(item) || item == ITEM_LIST_BACK) {
+        return (Place){ SLOTS_X, SLOTS_FIRST_Y + ((int)item - ITEM_SLOT) * SLOTS_DOWN, SLOTS_WIDE, 1, 2, SLOTS_DOWN };
+    }
     if (!controls_can_change()) {
         return short_place(item);
     }
@@ -239,11 +257,12 @@ static int hand_line(PauseItem item)
 typedef struct Range { unsigned first, end; } Range;
 static const Range rows_range = { 0, ACTIONS }, list_range = { ITEM_RESUME, ITEM_QUIT + 1 };
 static const Range answers_range = { ITEM_YES, ITEM_NO + 1 }, eyes_range = { ITEM_COMFORT, ITEM_BACK + 1 };
+static const Range slots_range = { ITEM_SLOT, ITEM_LIST_BACK + 1 };
 
 static Range range_of(PauseItem item)
 {
     return (unsigned)item < ACTIONS ? rows_range : item <= ITEM_QUIT ? list_range
-           : item <= ITEM_NO ? answers_range : eyes_range;
+           : item <= ITEM_NO ? answers_range : item <= ITEM_BACK ? eyes_range : slots_range;
 }
 
 static PauseItem next_in_list(PausePage page, PauseItem from, bool up)
@@ -406,13 +425,15 @@ static void draw_row(ArtScreen *screen, Action action, const PauseShows *shows)
     art_text(screen, KEY_X, place.y, key, COLOUR_WHITE);
 }
 
+static bool any_to_load(void) { return quick_save_newest() != SLOTS || quick_save_can_load(SLOT_UNDO); }
+
 /* Of two things to choose from the one in force is white and the other dim, as in the game's settings. */
 static PauseColour label_colour(PauseItem item, unsigned line)
 {
     if (is_choice(item)) {
         return line == in_force(item) ? COLOUR_WHITE : COLOUR_DIM;
     }
-    return item == ITEM_LOAD && !quick_save_can_load() ? COLOUR_DIM : COLOUR_WHITE;
+    return item == ITEM_LOAD && !any_to_load() ? COLOUR_DIM : COLOUR_WHITE;
 }
 
 /* The second line of a label is below the first, or behind it where there is room. */
@@ -437,13 +458,28 @@ static void draw_item(ArtScreen *screen, PauseItem item, const PauseShows *shows
     }
 }
 
+/* What the line at the foot says of a quick save. */
+static const char *slot_says(PausePage page, unsigned slot)
+{
+    static const char *const loads[] = {
+        [SLOT_EMPTY] = "Nothing is saved here", [SLOT_EXACT] = "Goes on from this very moment",
+        [SLOT_PLACE] = "Goes on from this place", [SLOT_LOST] = "Older version: cannot be loaded"
+    };
+
+    if (page == PAGE_SAVE_LIST) {
+        return quick_save_kind(slot) == SLOT_EMPTY ? "Save here" : "Save over this one";
+    }
+    return loads[quick_save_kind(slot)];
+}
+
 /* What the item is that the hand is on, and how it stands, as the settings say it: the name in white, the rest in
    yellow. In Japanese they have both in white. */
 static void draw_foot(ArtScreen *screen, const PauseShows *shows)
 {
     enum { APART = 8 };
     const char *says = is_comfort(shows->chosen) ? eyes_rows[shows->chosen - ITEM_COMFORT].says
-                                                 : in_words(&item_words[shows->chosen].says);
+                     : is_slot(shows->chosen) ? slot_says(shows->page, (unsigned)shows->chosen - ITEM_SLOT)
+                                              : in_words(&item_words[shows->chosen].says);
     char key[KEY_TEXT] = "";
     const char *stands = key;
     int x;
@@ -501,6 +537,54 @@ static void draw_eyes(ArtScreen *screen, const PauseShows *shows)
     draw_foot(screen, shows);
 }
 
+/* A green one goes on from its very moment, a yellow one from its place, and a dim one cannot be loaded. */
+static void draw_slot(ArtScreen *screen, unsigned slot, int y)
+{
+    static const PauseColour colours[] = {
+        [SLOT_EMPTY] = COLOUR_DIM, [SLOT_EXACT] = COLOUR_GREEN, [SLOT_PLACE] = COLOUR_YELLOW, [SLOT_LOST] = COLOUR_DIM
+    };
+    enum { TEXT = 24, MOST_HOURS = 99, MOST_MINUTES = 59 };
+    const Game *saved = quick_save_game(slot);
+    PauseColour colour = colours[quick_save_kind(slot)];
+    char text[TEXT];
+
+    snprintf(text, sizeof text, slot == SLOT_QUICK ? "F5" : slot == SLOT_UNDO ? "Undo" : "%u", slot);
+    art_text(screen, SLOTS_X, y, text, COLOUR_WHITE);
+    if (saved == NULL) {
+        art_text(screen, SLOT_DATE_X, y, "Empty", COLOUR_DIM);
+        return;
+    }
+    art_text(screen, SLOT_DATE_X, y, quick_save_date(slot, text) ? text : "No date", colour);
+    if ((saved->march[0] & NOBODY) == 0 && saved->march[0] < CHARACTERS) {
+        snprintf(text, sizeof text, "%2u", (unsigned)saved->characters[saved->march[0]].level % 100);
+        art_text(screen, SLOT_LEVEL_X, y, text, colour);
+    }
+    if (saved->time.past_hundred_hours) {
+        snprintf(text, sizeof text, "%d:%d", MOST_HOURS, MOST_MINUTES);
+    } else {
+        snprintf(text, sizeof text, "%u%u:%u%u", saved->time.hour_tens % 10u, saved->time.hour_ones % 10u,
+                 saved->time.minute_tens % 10u, saved->time.minute_ones % 10u);
+    }
+    art_text(screen, SLOT_TIME_X, y, text, colour);
+}
+
+static void draw_slots(ArtScreen *screen, const PauseShows *shows)
+{
+    art_window(screen, &slots_box, game.settings.window_design);
+    art_text(screen, SLOTS_X, SLOTS_TITLE_Y, shows->page == PAGE_SAVE_LIST ? "Save State" : "Load State", COLOUR_WHITE);
+    art_text(screen, SLOT_LEVEL_X, SLOTS_TITLE_Y, "Lv", COLOUR_WHITE);
+    art_text(screen, SLOT_TIME_X, SLOTS_TITLE_Y, "Time", COLOUR_WHITE);
+    for (unsigned slot = 0; slot < SLOTS; slot++) {
+        PauseItem item = (PauseItem)(ITEM_SLOT + slot);
+
+        if (panel_offers(shows->page, item)) {
+            draw_slot(screen, slot, item_place(item).y);
+        }
+    }
+    draw_item(screen, ITEM_LIST_BACK, shows);
+    draw_foot(screen, shows);
+}
+
 static void draw_screen(ArtScreen *screen, const PauseShows *shows)
 {
     art_clear(screen);
@@ -508,8 +592,10 @@ static void draw_screen(ArtScreen *screen, const PauseShows *shows)
         draw_first_page(screen, shows);
     } else if (shows->page == PAGE_EYES) {
         draw_eyes(screen, shows);
+    } else if (shows->page == PAGE_SAVE_LIST || shows->page == PAGE_LOAD_LIST) {
+        draw_slots(screen, shows);
     } else {
-        saved_draw(screen, quick_save_game(), shows->page);
+        saved_draw(screen, quick_save_game(shows->slot), shows->page);
     }
     if (panel_offers(shows->page, shows->chosen)) {
         art_hand(screen, item_place(shows->chosen).x, hand_line(shows->chosen));
@@ -597,4 +683,88 @@ void panel_show(const PauseShows *shows)
 void panel_hide(void)
 {
     nshvc_overlay_set(OVERLAY, (nshvc_image){ 0 }, NULL, 0);
+}
+
+/* ---- a note over the game ---- */
+
+enum { NOTE_OVERLAY = NSHVC_OVERLAYS - 1, NOTE_LETTERS = 24 };
+/* In updates, of which there are 60 a second. */
+enum { NOTE_COMES = 12, NOTE_GOES = 36, NOTE_STAYS = 120 };
+
+static struct {
+    char text[NOTE_LETTERS + 1];
+    u64 since;
+    bool on, made;                      /* its picture is made with the first one that shows it */
+    nshvc_image image;
+    u32 wide, high;                     /* the image's pixels */
+} note;
+
+void panel_note(const char *text)
+{
+    snprintf(note.text, sizeof note.text, "%s", text);
+    note.since = nshvc_updates();
+    note.on = true;
+    note.made = false;
+}
+
+static bool make_note(const Screen *at)
+{
+    static ArtScreen drawn;
+    ArtBox box = { 0, 0, (u8)(art_letters(note.text) + 4), 4 };
+    u32 wide = (u32)ceilf(at->dot_wide * (float)(box.columns * LETTER_DOTS));
+    u32 high = (u32)ceilf(at->dot_high * (float)(box.rows * LETTER_DOTS));
+    u32 *dots;
+
+    if (wide == 0 || high == 0) {
+        return false;
+    }
+    if (note.image.id == 0 || wide != note.wide || high != note.high) {
+        nshvc_image image = nshvc_image_create(wide, high, NSHVC_IMAGE_RGBA);
+
+        if (image.id == 0) {
+            return false;
+        }
+        note.image = image;
+        note.wide = wide;
+        note.high = high;
+    }
+    dots = malloc((size_t)wide * high * sizeof *dots);
+    if (dots == NULL) {
+        return false;
+    }
+    art_clear(&drawn);
+    art_window(&drawn, &box, game.settings.window_design);
+    art_text(&drawn, 2 * LETTER_DOTS, 3 * LETTER_DOTS / 2, note.text, COLOUR_WHITE);
+    for (u32 y = 0; y < high; y++) {
+        for (u32 x = 0; x < wide; x++) {
+            unsigned row = (unsigned)(((float)y + 0.5f) / at->dot_high), column = (unsigned)(((float)x + 0.5f) / at->dot_wide);
+
+            dots[(size_t)y * wide + x] = row < SCREEN_LINES && column < SCREEN_WIDTH ? drawn.dots[row][column] : 0;
+        }
+    }
+    nshvc_image_write(note.image, dots);
+    free(dots);
+    return true;
+}
+
+void panel_note_draw(bool hidden)
+{
+    enum { ASIDE = 8, DOWN = 72 };      /* from the window's own edge, and below a battle's windows */
+    Screen at = find_screen();
+    float left = roundf(at.dot_wide * ASIDE), top = at.top + roundf(at.dot_high * DOWN), alpha;
+    u64 age = nshvc_updates() - note.since;
+
+    if (!note.on) {
+        return;
+    }
+    if (hidden || age >= NOTE_COMES + NOTE_STAYS + NOTE_GOES || (!note.made && !make_note(&at))) {
+        note.on = false;
+        nshvc_overlay_set(NOTE_OVERLAY, (nshvc_image){ 0 }, NULL, 0);
+        return;
+    }
+    note.made = true;
+    alpha = age < NOTE_COMES ? (float)(age + 1) / NOTE_COMES
+          : age < NOTE_COMES + NOTE_STAYS ? 1 : (float)(NOTE_COMES + NOTE_STAYS + NOTE_GOES - age) / NOTE_GOES;
+    nshvc_overlay_set(NOTE_OVERLAY, note.image, (const float[]){ left, top, left + (float)note.wide, top, left,
+                                                                 top + (float)note.high }, alpha > 1 ? 1 : alpha);
 }

@@ -132,14 +132,14 @@ STEP 4a, CALM FLASHES AND THE COMFORT PAGE: DONE Dec 29. She says: Frog gets man
     CT_GLIDE=0 and Original: 900 of 900 pictures as the author's.
   OPEN: a hop that a script does in steps of two frames (Nizbel) still shows its halves.
 
-STEP 4b, THE GENTLE CAMERA AND EVEN DIAGONALS (Dec 29): written and tested, waits for her eyes
+STEP 4b, THE GENTLE CAMERA AND EVEN DIAGONALS: DONE Dec 29. She chose Gentle and Even as the usual ones
   CAMERA (eyes/ease.c, field/field_camera.c, world/map_scroll.c): Gentle (usual), Soft, Instant. The shown camera is at the weighted middle of the places that the
     game's camera had in the last 13 (Gentle) or 27 (Soft) frames. So it never overshoots, both directions ease together, and it ends exactly where the game's is.
     Behind by 6 dots walking and 12 running (Gentle), 13 and 26 (Soft); at rest after 0.2 and 0.45 s.
     Only the picture: field_map and field_screen are unchanged. The ease goes into Layer.fine and so to all who stand on the ground. Backdrops of half speed have half.
     It goes by the steps of MapLayerTravel, so a view that a script puts elsewhere is a cut; so is coming out of the dark. It shows nothing past a place's edge
     that the game's camera would not (FieldEaseWithin). The black edges go along with their fractions (PictureCut.fine_...).
-  DIAGONALS (map_scroll_frame.c): Original (usual) or Even. Even: on a slanting way the whole party rests in 2 frames of 7: 0.714 dots each way, 1.01 altogether.
+  DIAGONALS (map_scroll_frame.c): Original (usual) or Even. Even (the usual one from step 6 on): on a slanting way the whole party rests in 2 frames of 7: 0.714 dots each way, 1.01 altogether.
     Every step made is the original's own on whole dots, so walls, doors and scripts see nothing new. This one changes the game a little, the only row that does.
     The picture takes 7 frames together (party) and 7 or a multiple (camera), so nothing of the rests is seen. Along a wall it is full speed.
   TESTED: biggest change of the ground's speed in one step, walking, running, stopping, diagonals: Instant 2.0 dots, Gentle 0.28, Soft 0.14. World map: 1.0, 0.14, 0.07.
@@ -151,3 +151,16 @@ STEP 4b, THE GENTLE CAMERA AND EVEN DIAGONALS (Dec 29): written and tested, wait
     which the party rests, picture_run (field/party_pictures.c) took him for somebody who runs against a wall (ANIMATION_RUN_HELD). Only the leader, only running.
     Mended: a rest counts as getting on. My tests had looked at places only, never at which picture somebody wears; now they do (step4b-tools/anim.py).
     TESTED, four diagonals run and walked: changes of animation of the leader while running 116 before, 0 now; changes of pose 36, as in the original.
+
+STEP 6, SAVE STATES (Dec 29, before step 5, her wish): written and tested, waits for her eyes
+  Eleven quick saves (system/quick_save.c): F5 (quick.sav, the one there was), 1 to 9 (state1.sav to state9.sav), Undo (undo.sav), beside the saved games, 4 to 8 MB each.
+  F5 saves at once while playing: the game stands still for one or two steps (the sound program puts its copy aside) and 10 ms; a small note "Saved" comes softly at
+    the left edge and goes by itself. Not at the title.
+  Pause screen: Save State and Load State open a list: date and time, the leader's level, the time played. Green: the very moment. Yellow: made by an older build, goes to
+    the place. Dim: older build and made in a fight or a scene, cannot be loaded. Then the page with the faces asks, as before.
+  Undo: before every load the game that is played is kept there by itself (not at the title). Loading Undo changes the two, so it can be gone to and fro.
+  The date is in StateHead (DATE_MARK), so files from before are still read: they have no date and are yellow or dim.
+  EVERY NEW BUILD makes the older states yellow or dim: their memory fits only the program that made them. Normal saves are for good.
+  eyes.sav is version 2: older choices are forgotten once, and the usual ones hold: Calm, Gentle, Even.
+  TESTED: F5, run away, load: the same dot of the map; Undo: back where she was. In a fight, in the middle of an attack. Yellow goes to its place, dim says why not.
+    A file from before the dates. Saving over an old one.   NOT TESTED: F5 in a movie, a full disk.

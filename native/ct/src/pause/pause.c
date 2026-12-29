@@ -4,7 +4,9 @@
 #include "movie/movie.h"
 #include "pause/pause.h"
 #include "pause/pause_panel.h"
+#include "scene/scene.h"
 #include "sound/sound.h"
+#include "sound/sound_state.h"
 #include "system/quick_save.h"
 #include "system/settings.h"
 #include "system/system.h"
@@ -124,52 +126,86 @@ static void go_to(PausePage page, PauseItem chosen)
     shows.chosen = chosen;
 }
 
+static PauseItem slot_item(unsigned slot) { return (PauseItem)(ITEM_SLOT + slot); }
+
 static void make_quick_save(void)
 {
-    if (quick_save_make()) {
+    if (quick_save_make(shows.slot)) {
         go_to(PAGE_SAVED, ITEM_NONE);
     } else {
-        go_to(PAGE_FIRST, ITEM_SAVE);
+        go_to(PAGE_SAVE_LIST, slot_item(shows.slot));
         shows.says = SAYS_NOT_WRITTEN;
     }
 }
 
-/* Over an older one only when that has been shown and asked about. */
-static void ask_to_save(void)
+/* The first empty one that has a number, or the one made last. */
+static void list_to_save(void)
 {
-    if (quick_save_game() != NULL) {
-        go_to(PAGE_SAVE, ITEM_YES);
-    } else {
-        make_quick_save();
+    unsigned slot = SLOT_FIRST;
+
+    while (slot <= SLOT_LAST && quick_save_game(slot) != NULL) {
+        slot++;
     }
+    if (slot > SLOT_LAST) {
+        slot = quick_save_newest() != SLOTS ? quick_save_newest() : SLOT_FIRST;
+    }
+    go_to(PAGE_SAVE_LIST, slot_item(slot));
 }
 
-static void ask_to_load(void)
+static void list_to_load(void)
 {
-    if (quick_save_can_load()) {
+    unsigned newest = quick_save_newest();
+
+    go_to(PAGE_LOAD_LIST, slot_item(newest != SLOTS ? newest : quick_save_can_load(SLOT_UNDO) ? (unsigned)SLOT_UNDO
+                                                                                              : (unsigned)SLOT_QUICK));
+}
+
+/* Over an older one only when that has been shown and asked about. */
+static void choose_slot(unsigned slot)
+{
+    shows.slot = (u8)slot;
+    if (shows.page == PAGE_SAVE_LIST) {
+        if (quick_save_game(slot) != NULL) {
+            go_to(PAGE_SAVE, ITEM_YES);
+        } else {
+            make_quick_save();
+        }
+    } else if (quick_save_can_load(slot)) {
         go_to(PAGE_LOAD, ITEM_YES);
     } else {
-        shows.says = quick_save_game() == NULL ? SAYS_NO_QUICK_SAVE : SAYS_OTHER_VERSION;
+        shows.says = quick_save_game(slot) == NULL ? SAYS_EMPTY : SAYS_OTHER_VERSION;
     }
 }
 
 /* From another page back to where the screen was. */
 static void leave_page(void)
 {
-    go_to(PAGE_FIRST, shows.page == PAGE_SAVE ? ITEM_SAVE : shows.page == PAGE_LOAD ? ITEM_LOAD
-                      : shows.page == PAGE_EYES ? ITEM_EYES : ITEM_RESUME);
+    switch (shows.page) {
+    case PAGE_SAVE:
+    case PAGE_SAVED:
+        go_to(PAGE_SAVE_LIST, slot_item(shows.slot));
+        break;
+    case PAGE_LOAD:
+        go_to(PAGE_LOAD_LIST, slot_item(shows.slot));
+        break;
+    default:
+        go_to(PAGE_FIRST, shows.page == PAGE_SAVE_LIST ? ITEM_SAVE : shows.page == PAGE_LOAD_LIST ? ITEM_LOAD
+                          : shows.page == PAGE_EYES ? ITEM_EYES : ITEM_RESUME);
+        break;
+    }
+    shows.says = SAYS_NOTHING;
 }
 
 /* It is loaded while the sound still stands, which then goes on with the one that was loaded. A quick save made in
-   a movie comes back into it. */
+   a movie comes back into it. What is played now is kept, but at the title nothing is. */
 static void answer_yes(void)
 {
     if (shows.page == PAGE_SAVE) {
         make_quick_save();
-    } else if (quick_save_load()) {
+    } else if (quick_save_load(shows.slot, !scene_title_shows)) {
         close_screen();
     } else {
-        go_to(PAGE_FIRST, ITEM_LOAD);
+        go_to(PAGE_LOAD_LIST, slot_item(shows.slot));
         shows.says = SAYS_NOT_LOADED;
     }
 }
@@ -185,6 +221,10 @@ static void choose(PauseItem item)
         next_choice(item, false);
         return;
     }
+    if (item >= ITEM_SLOT && item < ITEM_LIST_BACK) {
+        choose_slot((unsigned)item - ITEM_SLOT);
+        return;
+    }
     switch (item) {
     case ITEM_RESUME:
         close_screen();
@@ -194,16 +234,17 @@ static void choose(PauseItem item)
         controls_changed();
         break;
     case ITEM_SAVE:
-        ask_to_save();
+        list_to_save();
         break;
     case ITEM_LOAD:
-        ask_to_load();
+        list_to_load();
         break;
     case ITEM_YES:
         answer_yes();
         break;
     case ITEM_NO:
     case ITEM_BACK:
+    case ITEM_LIST_BACK:
         leave_page();
         break;
     case ITEM_WINDOW:
@@ -299,8 +340,35 @@ static void run_screen(const nshvc_input *input)
     }
 }
 
+/* ---- F5: a quick save while the game is played ---- */
+
+/* The game stands still for the few updates that the sound program needs to put its copy aside. */
+static u8 saves_since;                  /* updates; 0: it does not */
+
+static void save_at_once(void)
+{
+    enum { WAITS_MOST = 30 };
+
+    if (!sound_state_ready() && saves_since < WAITS_MOST) {
+        saves_since++;
+        return;
+    }
+    panel_note(quick_save_make(SLOT_QUICK) ? "Saved" : "Not saved");
+    saves_since = 0;
+    hold_sound(false);
+}
+
 bool pause_update(const nshvc_input *input)
 {
+    if (saves_since != 0) {
+        save_at_once();
+        return true;
+    }
+    if (!open && controls_save_pressed() && !scene_title_shows) {
+        saves_since = 1;
+        hold_sound(true);
+        return true;
+    }
     if (open) {
         run_screen(input);
     } else if (controls_pause_pressed()) {
@@ -311,11 +379,12 @@ bool pause_update(const nshvc_input *input)
 
 bool pause_is_up(void)
 {
-    return open;
+    return open || saves_since != 0;
 }
 
 void pause_draw(void)
 {
+    panel_note_draw(open);
     if (open) {
         panel_show(&shows);
     } else if (drawn) {

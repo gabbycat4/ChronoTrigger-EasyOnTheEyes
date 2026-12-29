@@ -1,7 +1,8 @@
-/* quick_save.c: the quick save: its file, and bringing it back (quick_save.h). */
+/* quick_save.c: the quick saves: their files, and bringing them back (quick_save.h). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "data/data.h"
 #include "field/field.h"
@@ -33,16 +34,26 @@ typedef struct StateHead {
     u32 program, data;                  /* the prints of the build and of its data */
     u32 state_bytes, sound_bytes;       /* no bytes of sound: it was not known */
     u32 print;                          /* of all the bytes behind it */
+    u32 mark;                           /* DATE_MARK: it has a date. Files from before have none */
+    int64_t made;                           /* seconds since 1970 */
 } StateHead;
+enum { DATE_MARK = 0x45544144 };
 typedef struct FileHead { QuickSave quick; StateHead state; } FileHead;
 enum { STATE_AT = (sizeof(FileHead) + 15) / 16 * 16 };
 
-static const char quick_file[] = "quick.sav";
+static const char *const files[SLOTS] = {
+    "quick.sav", "state1.sav", "state2.sav", "state3.sav", "state4.sav", "state5.sav", "state6.sav", "state7.sav",
+    "state8.sav", "state9.sav", "undo.sav"
+};
 
-static FileHead head;                   /* of the file that is there */
-static bool there;                      /* and it is good */
-static bool same_build;                 /* it has a state, which this build can load */
-static bool wanted;                     /* its place is to be loaded as the game starts */
+typedef struct Slot {
+    FileHead head;                      /* of the file that is there */
+    bool there;                         /* and it is good */
+    bool same_build;                    /* it has a state, which this build can load */
+} Slot;
+static Slot slots[SLOTS];
+static bool wanted;                     /* this one's place is to be loaded as the game starts */
+static QuickSave wanted_place;
 static u32 program, game_data;          /* this run's prints */
 
 static u32 sum_of(const QuickSave *save)
@@ -57,28 +68,72 @@ static u32 sum_of(const QuickSave *save)
     return sum;
 }
 
-static void read_head(void)
+static void read_head(unsigned slot)
 {
-    const QuickSave *quick = &head.quick;
+    Slot *of = &slots[slot];
+    const QuickSave *quick = &of->head.quick;
+    const StateHead *state = &of->head.state;
     int bytes;
 
-    memset(&head, 0, sizeof head);
-    bytes = nshvc_save_read(quick_file, &head, sizeof head);
-    there = bytes == (int)sizeof head && quick->version == FILE_VERSION && quick->size == sizeof *quick
+    memset(of, 0, sizeof *of);
+    bytes = nshvc_save_read(files[slot], &of->head, sizeof of->head);
+    of->there = bytes == (int)sizeof of->head && quick->version == FILE_VERSION && quick->size == sizeof *quick
         && quick->check == sum_of(quick);
-    same_build = there && head.state.state_bytes != 0 && head.state.program == program && head.state.data == game_data;
+    of->same_build = of->there && state->mark == DATE_MARK && state->state_bytes != 0 && state->program == program
+        && state->data == game_data;
 }
 
 void quick_save_start(void)
 {
     program = program_print();
     game_data = data_print();
-    read_head();
+    for (unsigned slot = 0; slot < SLOTS; slot++) {
+        read_head(slot);
+    }
 }
 
-const Game *quick_save_game(void)
+const Game *quick_save_game(unsigned slot)
 {
-    return there ? &head.quick.game : NULL;
+    return slots[slot].there ? &slots[slot].head.quick.game : NULL;
+}
+
+SlotKind quick_save_kind(unsigned slot)
+{
+    const Slot *of = &slots[slot];
+
+    return !of->there ? SLOT_EMPTY : of->same_build ? SLOT_EXACT : of->head.quick.has_place ? SLOT_PLACE : SLOT_LOST;
+}
+
+bool quick_save_date(unsigned slot, char text[SAVE_DATE])
+{
+    static const char months[12][4] = {
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    };
+    time_t made = (time_t)slots[slot].head.state.made;
+    const struct tm *when;
+
+    if (!slots[slot].there || slots[slot].head.state.mark != DATE_MARK) {
+        return false;
+    }
+    when = localtime(&made);
+    if (when == NULL) {
+        return false;
+    }
+    snprintf(text, SAVE_DATE, "%s %2u %02u:%02u", months[(unsigned)when->tm_mon % 12], (unsigned)when->tm_mday % 100,
+             (unsigned)when->tm_hour % 100, (unsigned)when->tm_min % 100);
+    return true;
+}
+
+unsigned quick_save_newest(void)
+{
+    unsigned newest = SLOTS;
+
+    for (unsigned slot = 0; slot < SLOT_UNDO; slot++) {
+        if (quick_save_can_load(slot) && (newest == SLOTS || slots[slot].head.state.made > slots[newest].head.state.made)) {
+            newest = slot;
+        }
+    }
+    return newest;
 }
 
 /* ---- making it ---- */
@@ -120,7 +175,7 @@ static size_t make_file(u8 *file)
     note_game(&made.quick);
     made.state = (StateHead){
         .program = program, .data = game_data, .state_bytes = (u32)state, .sound_bytes = (u32)sound,
-        .print = print_of(at, state + sound)
+        .print = print_of(at, state + sound), .mark = DATE_MARK, .made = (int64_t)time(NULL)
     };
     memcpy(file, &made, sizeof made);
     return STATE_AT + state + sound;
@@ -128,18 +183,18 @@ static size_t make_file(u8 *file)
 
 /* What stands in the file afterwards is looked at, as that is what will be loaded. One that could not be written leaves
    the older one as it was. */
-bool quick_save_make(void)
+bool quick_save_make(unsigned slot)
 {
     u8 *file = calloc(1, STATE_AT + state_copy_size() + sound_state_size());
     size_t bytes = file != NULL ? make_file(file) : 0;
-    bool written = bytes != 0 && nshvc_save_write(quick_file, file, (u32)bytes) == 0;
+    bool written = bytes != 0 && nshvc_save_write(files[slot], file, (u32)bytes) == 0;
 
     if (written) {
-        read_head();
-        written = there && memcmp(&head, file, sizeof head) == 0;
+        read_head(slot);
+        written = slots[slot].there && memcmp(&slots[slot].head, file, sizeof slots[slot].head) == 0;
     }
     if (!written) {
-        fprintf(stderr, "quick save: %s could not be written\n", quick_file);
+        fprintf(stderr, "quick save: %s could not be written\n", files[slot]);
     }
     free(file);
     return written;
@@ -147,19 +202,19 @@ bool quick_save_make(void)
 
 /* ---- loading it ---- */
 
-bool quick_save_can_load(void)
+bool quick_save_can_load(unsigned slot)
 {
-    return there && (same_build || head.quick.has_place);
+    return quick_save_kind(slot) == SLOT_EXACT || quick_save_kind(slot) == SLOT_PLACE;
 }
 
 /* The state in the place of the one there is. The saved games are not of it: they stay as they are now. The game is in
    the language it was in when the state was made, until it changes (language.h). */
-static bool take_state(u8 *state, u8 *sound)
+static bool take_state(u8 *state, size_t bytes, u8 *sound)
 {
     if (sound != NULL && !sound_state_unpack(sound)) {
         return false;
     }
-    if (!state_take(state, head.state.state_bytes)) {
+    if (!state_take(state, bytes)) {
         return false;
     }
     data_language(language_japanese);
@@ -169,8 +224,9 @@ static bool take_state(u8 *state, u8 *sound)
     return true;
 }
 
-static bool load_state(void)
+static bool load_state(const Slot *of, const char *name, bool keeps)
 {
+    const FileHead head = of->head;     /* undo.sav is written anew here, and may be the one that is loaded */
     size_t state = head.state.state_bytes, sound = head.state.sound_bytes, bytes = STATE_AT + state + sound;
     u8 *file;
     bool taken;
@@ -179,21 +235,30 @@ static bool load_state(void)
         return false;
     }
     file = malloc(bytes);
-    taken = file != NULL && nshvc_save_read(quick_file, file, (u32)bytes) == (int)bytes
-        && memcmp(file, &head, sizeof head) == 0 && print_of(file + STATE_AT, state + sound) == head.state.print
-        && take_state(file + STATE_AT, sound != 0 ? file + STATE_AT + state : NULL);
+    taken = file != NULL && nshvc_save_read(name, file, (u32)bytes) == (int)bytes
+        && memcmp(file, &head, sizeof head) == 0 && print_of(file + STATE_AT, state + sound) == head.state.print;
+    if (taken && keeps) {
+        (void)quick_save_make(SLOT_UNDO);
+    }
+    taken = taken && take_state(file + STATE_AT, state, sound != 0 ? file + STATE_AT + state : NULL);
     free(file);
     return taken;
 }
 
 /* When the state is not good after all, the place still is. */
-bool quick_save_load(void)
+bool quick_save_load(unsigned slot, bool keeps)
 {
-    if (same_build && load_state()) {
+    const Slot *of = &slots[slot];
+
+    if (of->same_build && load_state(of, files[slot], keeps)) {
         return true;
     }
-    if (!there || !head.quick.has_place) {
+    if (!of->there || !of->head.quick.has_place) {
         return false;
+    }
+    wanted_place = of->head.quick;
+    if (keeps) {
+        (void)quick_save_make(SLOT_UNDO);
     }
     wanted = true;
     system_restart();
@@ -206,9 +271,9 @@ bool quick_save_return(void)
         return false;
     }
     wanted = false;
-    game = head.quick.game;
+    game = wanted_place.game;
     language_names_fit(&game);
-    last_saved_place = head.quick.last_saved_place;
+    last_saved_place = wanted_place.last_saved_place;
     play_time_stopped = false;
     SoundRequest(SOUND_MONO, game.settings.mono, 0, 0);
     return true;

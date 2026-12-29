@@ -13,6 +13,7 @@
 void sound_state_start(void);           /* once, before the game */
 
 size_t sound_state_size(void);
+bool sound_state_ready(void);           /* it is paused, and has got to it */
 /* As a file has it. False: it is not paused, or has not got to it yet. `state` is on an 8 byte boundary. */
 bool sound_state_copy(u8 *state);
 bool sound_state_unpack(u8 *state);     /* back from a file; false: it is not good */

@@ -278,6 +278,18 @@ bool controls_escape_pressed(void)
     return key_pressed(KEY_ESCAPE);
 }
 
+bool controls_save_pressed(void)
+{
+    enum { KEY_F5 = 0x74 };
+
+    for (unsigned action = 0; action < ACTIONS; action++) {
+        if (bindings.keys[action] == KEY_F5) {
+            return false;
+        }
+    }
+    return key_pressed(KEY_F5);
+}
+
 bool controls_pause_pressed(void)
 {
     u16 pressed = held & (u16)~held_before;
