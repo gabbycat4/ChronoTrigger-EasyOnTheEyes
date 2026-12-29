@@ -165,8 +165,19 @@ STEP 6, SAVE STATES (before step 5, her wish): DONE Dec 29. She says: it worked 
   TESTED: F5, run away, load: the same dot of the map; Undo: back where she was. In a fight, in the middle of an attack. Yellow goes to its place, dim says why not.
     A file from before the dates. Saving over an old one.   NOT TESTED: F5 in a movie, a full disk.
 
-STEP 6b, F6 AND THE TRIGGERS (Dec 29, her wish): written and tested, waits for her
+STEP 6b, F6 AND THE TRIGGERS (her wish): DONE Dec 29. She says: works great
   F5 or the left trigger saves, F6 or the right trigger loads that one at once, without a question; Undo keeps what was played. A small note says Saved, Loaded,
   Nothing saved or Older version. At the title only loading. Whoever gives one of the four to an action on the pause screen has it for that alone (input/controls.c).
   A trigger counts from half way on, and again only when it was let back to a quarter: a finger that rests half way does not load over and over.
   TESTED with a made-up controller and with keys: save, run away, load: the same dot, and it walks on. A trigger that trembles round the half: one load.
+
+STEP 5, STILL SOFTENING (Dec 29): written and tested, waits for her eyes
+  Recipe: ~/Projects/EasyOnTheEyes_StillSoften.txt. Comfort page, row Softening: Off, Light 30, Medium 40 (usual), Strong 50.
+  ENGINE: nshvc_screen.soften, 0 to 1. The picture is drawn into the frame target, and one more program (P_SOFTEN, soften.frag) takes it into the window: 3 by 3 of the
+    WINDOW's pixels, 1 2 1 both ways. At 0 it is drawn straight into the window as before. Overlays (pause screen, the note, touch buttons) stay sharp.
+    The compiled shader was only added to rr_spv.h, rr_msl.h and rr_hlsl.h; rr_dxil.h (Windows, D3D12) needs dxc and does NOT have it: Linux only.
+  GAME: eyes/still.c: strength x (1 - speed of the shown camera, dots a step), at most 1/16 of the way a step. Turned planes (mode 7) are not softened.
+    Fights, menus and the title count as standing. CT_GLIDE=0 has none of it.
+  TESTED: Off: 320 of 320 pictures as before, bit for bit; CT_GLIDE=0: 320 of 320. Medium: the picture is the recipe's to half a step of brightness (place, fight, a gate,
+    world map). Fades out within 16 steps when she sets out; while walking on the picture is bit for bit the sharp one, so nothing jumps.
+  NOT TESTED: the time it takes on the real graphics card at 1440p and 240 Hz: pace log, STEPS.txt block 28.

@@ -8,7 +8,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "eyes/comfort.h"
 #include "eyes/glide.h"
+#include "eyes/still.h"
 #include "field/field_video.h"
 #include "video/picture.h"
 #include "video/picture_lines.h"
@@ -706,7 +708,9 @@ void picture_draw(void)
         .show_top = tall ? 0 : picture_rows_above(),
         .show_bottom = SCREEN_LINES + (tall ? 2 * rows : picture_rows_above()),
         .brightness = picture.brightness, .blank = picture.off,
-        .at_window = glide_on()         /* what stands still looks the same whether somebody goes or not */
+        /* what stands still looks the same whether somebody goes or not, and as it is softened */
+        .at_window = glide_on() || (glide_wanted() && comfort_of(COMFORT_SOFTENING) != SOFTENING_OFF),
+        .soften = still_softening()
     };
 
     if (picture.cut_on) {

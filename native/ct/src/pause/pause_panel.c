@@ -115,7 +115,7 @@ enum {
 };
 static const Words text_eyes_title = { "Easy on the Eyes", "Easy on the Eyes" };
 /* The rows by Comfort: the name, what the line at the foot says of it, and the choices. */
-enum { CHOICES_MOST = 3 };
+enum { CHOICES_MOST = 4 };
 static const struct { const char *name, *says, *choices[CHOICES_MOST]; } eyes_rows[COMFORTS] = {
     [COMFORT_FLASHES] = {
         "Flashes", "Critical, boss end:", { [FLASHES_CALM] = "Calm", [FLASHES_ORIGINAL] = "Original" }
@@ -126,6 +126,10 @@ static const struct { const char *name, *says, *choices[CHOICES_MOST]; } eyes_ro
     },
     [COMFORT_SLANTS] = {
         "Diagonals", "Walking speed:", { [SLANTS_ORIGINAL] = "Original", [SLANTS_EVEN] = "Even" }
+    },
+    [COMFORT_SOFTENING] = {
+        "Softening", "While standing still:",
+        { [SOFTENING_MEDIUM] = "Medium", [SOFTENING_STRONG] = "Strong", [SOFTENING_OFF] = "Off", [SOFTENING_LIGHT] = "Light" }
     }
 };
 

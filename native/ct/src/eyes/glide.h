@@ -19,6 +19,8 @@
 
 void glide_start(float between);        /* before a picture is drawn: 0 the last step but one, 1 the last */
 bool glide_on(void);                    /* this picture glides */
+bool glide_wanted(void);                /* any may */
+float glide_speed(void);                /* how far the ground has gone in the last step, in dots; 0 behind a cut */
 
 typedef struct GlideWay { s32 x, y; } GlideWay;         /* 256ths of a dot, to the right and down */
 GlideWay glide_layer(unsigned layer);           /* to be added to the layer's scroll */

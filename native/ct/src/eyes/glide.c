@@ -1,4 +1,5 @@
 /* glide.c: the picture between two steps of the game (glide.h). */
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -95,7 +96,7 @@ static s32 part_of(s32 way)
     return way < 0 ? -much : much;
 }
 
-static bool wanted(void)
+bool glide_wanted(void)
 {
     static int asked = -1;
 
@@ -123,7 +124,7 @@ void glide_start(float between)
             any = true;
         }
     }
-    on = wanted() && last->glides != GLIDES_NOT;
+    on = glide_wanted() && last->glides != GLIDES_NOT;
     back = 0;
     if (on && before->glides == last->glides && before->scene == last->scene && !is_jump(layer_way(ground()), JUMP_DOTS)) {
         back = between <= 0 ? PARTS : between >= 1 ? 0 : (s32)((1 - between) * PARTS + 0.5f);
@@ -133,6 +134,16 @@ void glide_start(float between)
 bool glide_on(void)
 {
     return on;
+}
+
+float glide_speed(void)
+{
+    GlideWay way = layer_way(ground());
+
+    if (!on || before->glides != last->glides || before->scene != last->scene || is_jump(way, JUMP_DOTS)) {
+        return 0;
+    }
+    return sqrtf((float)way.x * (float)way.x + (float)way.y * (float)way.y) / PARTS;
 }
 
 GlideWay glide_layer(unsigned layer)
