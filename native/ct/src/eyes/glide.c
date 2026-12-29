@@ -4,16 +4,20 @@
 
 #include "eyes/glide.h"
 
-enum { PARTS = 256, JUMP_DOTS = 16, ROUND_DOTS = 1024, FIGURES = 256 };
+/* A layer that drifts by itself can be faster than the ground ever is. */
+enum { PARTS = 256, JUMP_DOTS = 16, DRIFT_DOTS = 40, PLACE_DOTS = 1024 };
 
 /* What of a step's picture moves. */
 typedef struct Step {
-    bool glides, cut_on;
+    u8 glides;                          /* Glides */
+    bool cut_on;
     u16 scene;
     GlideWay layer[LAYERS];             /* where each stands, in 256ths */
     PictureCut cut;
-    bool there[FIGURES];                /* by Sprite.figure */
-    GlideWay figure[FIGURES];
+    GlideWay round[LAYERS];             /* and after how much it comes round */
+    bool there[FIGURES_KNOWN];                /* by Sprite.figure */
+    u16 since[FIGURES_KNOWN];
+    GlideWay figure[FIGURES_KNOWN];
 } Step;
 
 static Step steps[2];
@@ -29,44 +33,57 @@ static void look(Step *to)
     to->scene = picture.scene;
     to->cut_on = picture.cut_on;
     to->cut = picture.cut;
-    if (!to->glides) {
+    for (unsigned i = 0; i < LAYERS; i++) {
+        to->round[i] = (GlideWay){ PLACE_DOTS * PARTS, PLACE_DOTS * PARTS };
+    }
+    if (to->glides == GLIDES_NOT) {
         return;
     }
     for (unsigned i = 0; i < LAYERS; i++) {
         const Layer *layer = &picture.layer[i];
 
-        to->layer[i] = (GlideWay){ layer->scroll_x * PARTS + layer->fine_x, layer->scroll_y * PARTS + layer->fine_y };
+        to->layer[i] = (GlideWay){ layer->scroll_x * PARTS + layer->scroll_x_part + layer->fine_x,
+                                   layer->scroll_y * PARTS + layer->scroll_y_part + layer->fine_y };
+        if (to->glides == GLIDES_WORLD && layer->map != NULL) {
+            to->round[i] = (GlideWay){ layer->map->width * 8 * PARTS, layer->map->height * 8 * PARTS };
+        }
     }
     for (unsigned i = 0; i < SPRITES; i++) {
         const Sprite *sprite = &picture.sprites[i];
 
         if (sprite->shown && sprite->figure != 0 && !to->there[sprite->figure]) {
             to->there[sprite->figure] = true;
+            to->since[sprite->figure] = sprite->figure_since;
             to->figure[sprite->figure] = (GlideWay){
-                sprite->stands_x * PARTS + sprite->fine_x, sprite->stands_y * PARTS + sprite->fine_y
+                sprite->stands_x * PARTS + sprite->x_part + sprite->fine_x,
+                sprite->stands_y * PARTS + sprite->y_part + sprite->fine_y
             };
         }
     }
 }
 
-static bool is_jump(GlideWay way)
+static bool is_jump(GlideWay way, int dots)
 {
-    return abs(way.x) > JUMP_DOTS * PARTS || abs(way.y) > JUMP_DOTS * PARTS;
+    return abs(way.x) > dots * PARTS || abs(way.y) > dots * PARTS;
 }
 
-/* The shorter way round: a layer's scroll goes round at ROUND_DOTS. */
-static s32 round_way(s32 way)
+/* The shorter way round. */
+static s32 round_way(s32 way, s32 all)
 {
-    enum { ALL = ROUND_DOTS * PARTS };
+    way = (way % all + all) % all;
+    return way >= all / 2 ? way - all : way;
+}
 
-    way = (way % ALL + ALL) % ALL;
-    return way >= ALL / 2 ? way - ALL : way;
+/* The layer that people stand on. */
+static unsigned ground(void)
+{
+    return last->glides == GLIDES_WORLD ? LAYER_2 : LAYER_1;
 }
 
 static GlideWay layer_way(unsigned layer)
 {
-    return (GlideWay){ round_way(before->layer[layer].x - last->layer[layer].x),
-                       round_way(before->layer[layer].y - last->layer[layer].y) };
+    return (GlideWay){ round_way(before->layer[layer].x - last->layer[layer].x, last->round[layer].x),
+                       round_way(before->layer[layer].y - last->layer[layer].y, last->round[layer].y) };
 }
 
 /* So much of a way as is still to go. Rounded the same whichever way it leads: the ground and who stands on it go
@@ -106,9 +123,9 @@ void glide_start(float between)
             any = true;
         }
     }
-    on = wanted() && last->glides;
+    on = wanted() && last->glides != GLIDES_NOT;
     back = 0;
-    if (on && before->glides && before->scene == last->scene && !is_jump(layer_way(LAYER_1))) {
+    if (on && before->glides == last->glides && before->scene == last->scene && !is_jump(layer_way(ground()), JUMP_DOTS)) {
         back = between <= 0 ? PARTS : between >= 1 ? 0 : (s32)((1 - between) * PARTS + 0.5f);
     }
 }
@@ -120,12 +137,13 @@ bool glide_on(void)
 
 GlideWay glide_layer(unsigned layer)
 {
-    GlideWay way = layer_way(layer), fine = { picture.layer[layer].fine_x, picture.layer[layer].fine_y };
+    GlideWay way, fine = { picture.layer[layer].fine_x, picture.layer[layer].fine_y };
 
     if (!on) {
         return (GlideWay){ 0, 0 };
     }
-    if (back == 0 || is_jump(way)) {
+    way = layer_way(layer);
+    if (back == 0 || is_jump(way, layer == ground() ? JUMP_DOTS : DRIFT_DOTS)) {
         return fine;
     }
     return (GlideWay){ fine.x + part_of(way.x), fine.y + part_of(way.y) };
@@ -133,7 +151,7 @@ GlideWay glide_layer(unsigned layer)
 
 GlideWay glide_sprite(const Sprite *sprite)
 {
-    GlideWay ground = layer_way(LAYER_1), way, fine = { sprite->fine_x, sprite->fine_y };
+    GlideWay under, way, fine = { sprite->fine_x, sprite->fine_y };
 
     if (!on || sprite->figure == 0) {
         return (GlideWay){ 0, 0 };
@@ -141,12 +159,16 @@ GlideWay glide_sprite(const Sprite *sprite)
     if (back == 0) {
         return fine;
     }
-    way = (GlideWay){ -ground.x, -ground.y };
-    if (before->there[sprite->figure]) {
+    under = layer_way(ground());
+    way = sprite->on_ground ? (GlideWay){ -under.x, -under.y } : (GlideWay){ 0, 0 };
+    if (before->there[sprite->figure] && before->since[sprite->figure] == last->since[sprite->figure]) {
         GlideWay own = { before->figure[sprite->figure].x - last->figure[sprite->figure].x,
                          before->figure[sprite->figure].y - last->figure[sprite->figure].y };
 
-        if (!is_jump((GlideWay){ own.x - way.x, own.y - way.y })) {
+        if (last->glides == GLIDES_WORLD && sprite->on_ground) {        /* whoever is seen round the world's edge */
+            own = (GlideWay){ round_way(own.x, last->round[LAYER_2].x), round_way(own.y, last->round[LAYER_2].y) };
+        }
+        if (!is_jump((GlideWay){ own.x - way.x, own.y - way.y }, JUMP_DOTS)) {
             way = own;
         }
     }

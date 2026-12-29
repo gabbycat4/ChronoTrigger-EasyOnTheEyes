@@ -92,13 +92,15 @@ typedef struct Sprite {
     u8 set;                             /* 0: picture.sprite_tiles; else picture.more_sprite_tiles[set - 1] */
     u8 x_part, y_part;                  /* 256ths of a dot more to the right and down */
     /* for a picture that glides (eyes/glide.h) */
-    u8 figure;                          /* whose part it is; 0: nobody's, and it stays */
+    u16 figure;                         /* whose part it is, below FIGURES_KNOWN; 0: nobody's, and it stays */
+    u16 figure_since;                   /* another number for each who has had that one */
+    bool on_ground;                     /* it stands on the ground, else on the screen */
     s16 stands_x, stands_y;             /* the spot on the screen that the figure stands on */
     s16 fine_x, fine_y;                 /* and what its true place is more, in 256ths of a dot */
 } Sprite;
 
 /* None of these is a number of the console's: nothing has to be left out or to take turns. */
-enum { SPRITES = 1024, SPRITE_PALETTES = 256, SPRITE_SETS_MORE = 15 };
+enum { FIGURES_KNOWN = 1280, SPRITES = 1024, SPRITE_PALETTES = 256, SPRITE_SETS_MORE = 15 };
 
 /* ---- what is turned, tilted or scaled ----
  *
@@ -182,6 +184,10 @@ typedef struct Mode7 {
                                            its colour, so that parts of it lie over sprites or under them */
 } Mode7;
 
+/* A place's layers go round after 1024 dots, with the rows of the windows below (field/field_video.h); a world's at the
+   edges of their maps. */
+typedef enum Glides { GLIDES_NOT, GLIDES_PLACE, GLIDES_WORLD } Glides;
+
 typedef enum { REGION_NEVER, REGION_OUTSIDE, REGION_INSIDE, REGION_ALWAYS } ColourRegion;
 
 enum { SIDE_GROUND_CELLS = 4, SIDE_GROUND_FIRST = 7, SIDE_GROUND_END = 215 };
@@ -196,8 +202,8 @@ typedef struct Picture {
     u8 brightness;                      /* 0 to 15 */
     bool off;                           /* the screen is black */
 
-    bool glides;                        /* it is a place's, and may be drawn between two steps (eyes/glide.h) */
-    u16 scene;                          /* another number after each cut */
+    u8 glides;                          /* Glides: it may be drawn between two steps (eyes/glide.h) */
+    u16 scene;                          /* another number after each picture_reset */
 
     bool cut_on;                        /* all outside `cut` is black, whatever layers, lines and windows say: a place that
                                            is smaller than the picture */

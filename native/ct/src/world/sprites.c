@@ -15,6 +15,8 @@ typedef struct Shown {
     bool on_map, large;
     u8 palette, depth;
     u16 tile, picture, parts;
+    u16 figure, since;                  /* for a picture that glides: whose it is */
+    s32 true_x, true_y;                 /* and its place, 16.16 */
 } Shown;
 
 enum { MOVING_SPRITES = 512 };          /* the tiles that a picture's parts can name go round here */
@@ -75,7 +77,9 @@ void WorldShowPictureParts(const WorldObject *object, u16 number, unsigned parts
         .x = (s16)x, .y = (s16)y, .x_part = (u8)x_part, .y_part = (u8)y_part,
         .on_map = object->on_map, .large = object->large,
         .palette = object->palette, .depth = object->depth,
-        .tile = object->tile, .picture = number, .parts = (u16)parts
+        .tile = object->tile, .picture = number, .parts = (u16)parts,
+        .figure = object >= world_objects && object < world_objects + WORLD_OBJECTS ? (u16)(object - world_objects + 1) : 0,
+        .since = object->since, .true_x = object->x, .true_y = object->y
     };
 }
 
@@ -120,6 +124,23 @@ static void add_sprite(Sprite sprite)
     sprites_used++;
 }
 
+/* What an object on the map that had its turn before the ground moved is off by, in 256ths of a dot: for a picture that
+   glides (eyes/glide.h). */
+typedef struct GlideMore { s16 x, y; } GlideMore;
+
+static GlideMore glide_more(const Shown *of)
+{
+    int x = of->true_x >> 8, y = of->true_y >> 8;
+
+    if (!of->on_map) {
+        return (GlideMore){ 0, 0 };
+    }
+    x = WorldOnScreenX(x >> 8) * 256 + (x & 0xFF) - picture.layer[LAYER_2].scroll_x_part - (of->x * 256 + of->x_part);
+    y = WorldOnScreenY(y >> 8) * 256 + (y & 0xFF) - picture.layer[LAYER_2].scroll_y_part - (of->y * 256 + of->y_part);
+    /* never so far, but where it is just as near the other way round the world */
+    return (GlideMore){ (s16)(x > -0x4000 && x < 0x4000 ? x : 0), (s16)(y > -0x4000 && y < 0x4000 ? y : 0) };
+}
+
 /*
  * @routine C2:0D08 WorldLayOutPicture
  *
@@ -127,6 +148,7 @@ static void add_sprite(Sprite sprite)
  */
 static void lay_out(const Shown *of, int x, int y)
 {
+    GlideMore more = glide_more(of);
     int size = of->large ? picture.sprite_large : picture.sprite_small;
     const WorldPart *part = &world_parts[world_pictures[of->picture].first];
 
@@ -140,7 +162,9 @@ static void lay_out(const Shown *of, int x, int y)
         add_sprite((Sprite){
             .x = (s16)left, .y = (s16)top, .x_part = of->x_part, .y_part = of->y_part,
             .tile = (part->tile + of->tile) % MOVING_SPRITES, .palette = of->palette, .priority = of->depth,
-            .hflip = part->hflip, .vflip = part->vflip, .large = of->large, .shown = true
+            .hflip = part->hflip, .vflip = part->vflip, .large = of->large, .shown = true,
+            .figure = of->figure, .figure_since = of->since, .on_ground = of->on_map,
+            .stands_x = (s16)x, .stands_y = (s16)y, .fine_x = more.x, .fine_y = more.y
         });
     }
 }

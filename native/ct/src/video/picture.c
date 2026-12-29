@@ -496,7 +496,10 @@ void figure_flip(Figure *figure, bool across, bool down)
 
 void picture_reset(void)
 {
+    static u16 scene;
+
     memset(&picture, 0, sizeof picture);
+    picture.scene = ++scene;
     picture.off = true;
     picture.mode = 1;
     picture.sprite_small = 8;

@@ -160,7 +160,7 @@ static void add_object(u8 number)
             .x = (s16)(object->screen_x + part->dx), .y = (s16)(object->screen_y + part->dy),
             .tile = object_tile(number, n), .palette = (u8)(FIELD_FIGURE_PALETTES + number),
             .priority = object->look.size == LOOK_HUGE ? HUGE_PRIORITY : priority, .large = true, .shown = true,
-            .figure = (u8)(number + 1), .stands_x = object->screen_x, .stands_y = object->screen_y,
+            .figure = (u16)(number + 1), .on_ground = true, .stands_x = object->screen_x, .stands_y = object->screen_y,
             .fine_x = object_fine[number].x, .fine_y = object_fine[number].y
         };
     }

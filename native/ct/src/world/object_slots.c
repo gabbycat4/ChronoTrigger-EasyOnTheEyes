@@ -70,6 +70,7 @@ void WorldClearObjects(void)
  */
 static WorldObject *fill_place(unsigned from, WorldObjectKind kind)
 {
+    static u16 started;
     WorldObject *object = &spare;
 
     for (unsigned n = from; n < WORLD_OBJECTS; n++) {
@@ -82,6 +83,7 @@ static WorldObject *fill_place(unsigned from, WorldObjectKind kind)
     object->kind = (u8)kind;
     object->state = 0;
     object->frames = 0;
+    object->since = ++started;
     return object;
 }
 

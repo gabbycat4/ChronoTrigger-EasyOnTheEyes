@@ -3,6 +3,7 @@
 #include "menu/menu.h"
 #include "system/game.h"
 #include "world/world.h"
+#include "world/world_craft.h"
 #include "world/world_effects.h"
 #include "world/world_map.h"
 #include "world/world_objects.h"
@@ -25,4 +26,5 @@ void WorldFrameWork(void)
         WorldShowLayers();
     }
     WorldLayOutSprites();
+    picture.glides = world_shown == SHOWS_WORLD && !world_tilted_ground.on ? GLIDES_WORLD : GLIDES_NOT;
 }

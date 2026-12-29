@@ -73,7 +73,7 @@ STEP 3b, THE PEOPLE (Dec 28): in, committed; she saw the cook in the Truce inn w
     90,283 even steps of walkers, 55,727 of them at speeds that are not whole dots: every one shown exactly as long as it is.
     CT_GLIDE=0: 900 of 900 pictures as before, bit for bit.
 
-STEP 3b, SECOND PART: WALKERS WHO HALT (Dec 28): written and tested, waits for her eyes
+STEP 3b, SECOND PART: WALKERS WHO HALT: DONE Dec 28. She says: it looked good, compared with a video of the original too
   Her video (240 pictures a second, measured): the room does not move. The cook goes 7/16 dot a step, then on the last tile of each walk one dot, three steps
   of standing, one dot, three steps ..., and now and then he halts for 3 steps in the middle of a walk.
   That is the game's own: a script has its turn every 4 frames (script_delay), and ObjectStepToMiddle goes one dot a turn (field/event_object_walk.c).
@@ -84,3 +84,15 @@ STEP 3b, SECOND PART: WALKERS WHO HALT (Dec 28): written and tested, waits for h
     1.4 % of the steps before (and 4.3 % of just 7/16), none now but where somebody is put elsewhere.
   Also mended: in a rare case somebody who stood rocked to and fro by 1/16 dot for good (1 % of the looks). Now 0 of 594,054 who stand are between dots.
   OPEN: party members whom a story scene walks have the same halts; they are not smoothed, as the camera belongs to them. Look at it with step 4.
+
+STEP 3d, THE WORLD MAP (Dec 28): written and tested, waits for her eyes
+  The same glide (eyes/glide.c). A world's objects know their places in fractions already (16.16), and so do its clouds.
+  New: picture.glides says of which kind the picture is (a place goes round after 1024 dots, a world at its map's edges, 1536 by 1024).
+  Sprites have a name with a number for each who has had it (WorldObject.since), as places for objects are used again; and on_ground: signs, the year and
+  names of places stand on the screen. picture_reset gives each new screen another scene, so a cut stays a cut.
+  Not gliding: the era's map, the dial of time, the tilted ground of one scene.
+  TESTED in a scratch copy, 239.79 Hz made-up screen: all eight worlds, walking in the four directions: ground and party 1/4 dot in every picture, clouds and birds
+    evenly by their own speeds, over the world's edge too; nobody who stands moves against the ground.
+    CT_GLIDE=0: 300 of 300 pictures as before. Places: 150 of 150 as before, with and without the glide; 120 places, 143,234 looks at who stands: none slides.
+    Found and mended before it came here: a division by zero as a world opened.
+  NOT TESTED: flying (Epoch, Dactyls), scenes on the world map.

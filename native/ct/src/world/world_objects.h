@@ -70,6 +70,7 @@ typedef struct WorldWalk {
 typedef struct WorldObject {
     u8 kind;                            /* WorldObjectKind; OBJECT_NONE: a free place */
     u8 state;                           /* 0 in its first frame */
+    u16 since;                          /* another number for each that has had the place */
     u16 frames;                         /* since it began, or since `frames` was set back */
 
     /* the script (script_run.c) */

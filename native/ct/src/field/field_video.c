@@ -42,10 +42,7 @@ u8 FieldMixingByte(ColourMixing mixing)
  */
 void FieldPictureStart(void)
 {
-    static u16 scene;
-
     picture_reset();
-    picture.scene = ++scene;
     picture.wide = true;
     picture.tall = true;
     picture.mode = 1;
@@ -116,7 +113,7 @@ void FieldScreenShow(void)
     memset(picture.window_use, 0, sizeof picture.window_use);
     picture.window_main = picture.window_sub = 0;
     picture.cut_on = false;
-    picture.glides = false;
+    picture.glides = GLIDES_NOT;
 
     FieldViewFit();
     for (int layer = 0; layer < FIELD_LAYERS; layer++) {

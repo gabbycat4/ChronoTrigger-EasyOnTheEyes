@@ -150,12 +150,28 @@ static s32 parts_of(s32 place) { return place & (PARTS - 1); }
    line to go round. */
 static bool goes_round_in_sight(s32 scroll)
 {
-    return FieldRowScroll(scroll, picture_first_line(), FIELD_MAP_CELLS) + picture_last_line() + 2 >= FIELD_MAP_CELLS * 8;
+    return picture.glides == GLIDES_PLACE
+        && FieldRowScroll(scroll, picture_first_line(), FIELD_MAP_CELLS) + picture_last_line() + 2 >= FIELD_MAP_CELLS * 8;
 }
 
 static s32 glide_scroll_y(unsigned layer)
 {
     return picture.layer[layer].scroll_y * PARTS + picture.layer[layer].scroll_y_part + glide_layer(layer).y;
+}
+
+/* A gliding layer's whole scroll down on a line, and across: within the rows of the place, or the map of the world. */
+static s32 round_down(unsigned layer, s32 scroll, int line)
+{
+    int all = picture.layer[layer].map->height * 8;
+
+    return picture.glides == GLIDES_PLACE ? FieldRowScroll(scroll, line, FIELD_MAP_CELLS) : (scroll % all + all) % all;
+}
+
+static s32 round_across(unsigned layer, s32 scroll)
+{
+    int all = picture.layer[layer].map->width * 8;
+
+    return picture.glides == GLIDES_PLACE ? scroll : (scroll % all + all) % all;
 }
 
 /* Whether a layer that glides has another scroll on some lines than on others. */
@@ -198,9 +214,9 @@ static void draw_layers(void)
             if (glide_on()) {
                 s32 across = from->scroll_x * PARTS + from->scroll_x_part + glide_layer(i).x, down = glide_scroll_y(i);
 
-                to.scroll_x = whole_of(across);
+                to.scroll_x = round_across(i, whole_of(across));
                 to.scroll_x_sub = (s16)parts_of(across);
-                to.scroll_y = FieldRowScroll(whole_of(down), picture_first_line(), FIELD_MAP_CELLS) - picture_rows_above();
+                to.scroll_y = round_down(i, whole_of(down), picture_first_line()) - picture_rows_above();
                 to.scroll_y_sub = (s16)parts_of(down);
             }
             to.mosaic = from->mosaic;
@@ -458,13 +474,13 @@ static void draw_gliding_lines(unsigned layer)
                         ? value_there(NSHVC_LINE_SCROLL_X_SUB + layer, line, beside) : of->scroll_x_part;
             s32 y_parts = line_on[NSHVC_LINE_SCROLL_Y_SUB + layer]
                         ? value_there(NSHVC_LINE_SCROLL_Y_SUB + layer, line, beside) : of->scroll_y_part;
-            bool place = y + line + 1 < PLACE_ROWS || !line_on[NSHVC_LINE_SCROLL_Y + layer];
+            bool place = picture.glides != GLIDES_PLACE || y + line + 1 < PLACE_ROWS || !line_on[NSHVC_LINE_SCROLL_Y + layer];
             s32 across = x * PARTS + x_parts + (place ? way.x : 0), down = y * PARTS + y_parts + (place ? way.y : 0);
             int at = MARGIN_ROWS_MOST + line;
 
-            rooms[beside][ACROSS][at] = whole_of(across);
+            rooms[beside][ACROSS][at] = round_across(layer, whole_of(across));
             rooms[beside][ACROSS_PARTS][at] = parts_of(across);
-            rooms[beside][DOWN][at] = place ? FieldRowScroll(whole_of(down), line, FIELD_MAP_CELLS) : whole_of(down);
+            rooms[beside][DOWN][at] = place ? round_down(layer, whole_of(down), line) : whole_of(down);
             rooms[beside][DOWN_PARTS][at] = parts_of(down);
         }
     }
